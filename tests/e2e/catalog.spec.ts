@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
+import { hash } from "@node-rs/argon2";
 
 const run = process.env.JIBGO_E2E_RUN!.replaceAll("-", "");
 const origin = "http://localhost:3107";
@@ -7,6 +8,11 @@ const restaurant = { id: `cr${run}`, slug: `restaurant-test-${run}`, name: "Cuis
 const grocery = { id: `cg${run}`, slug: `epicerie-test-${run}`, name: "Épicerie de test" };
 const brik = { id: `cb${run}`, name: "Brik de test", selling: 7_500 };
 const harissa = { id: `ch${run}`, name: "Harissa de test", selling: 6_350 };
+const demoPassword = `catalog-test-${run}!`;
+const clientEmail = `catalog-client-${run}@jibgo.test`;
+const courierEmail = `catalog-courier-${run}@jibgo.test`;
+const clientId = `catalog-client-${run}`;
+const courierId = `catalog-courier-${run}`;
 const drink = { id: `cd${run}`, name: "Coca-Cola de test", selling: 3_500, image: "/catalog/mlewi-eljanoub/boissons/coca-cola.webp" };
 
 async function fixtures(action: "create" | "delete") {
@@ -14,6 +20,7 @@ async function fixtures(action: "create" | "delete") {
   await client.connect();
   try {
     if (action === "delete") {
+      await client.query('DELETE FROM "User" WHERE id = ANY($1)', [[clientId, courierId]]);
       await client.query('DELETE FROM "Store" WHERE id = ANY($1)', [[restaurant.id, grocery.id]]);
       return;
     }
@@ -37,6 +44,25 @@ async function fixtures(action: "create" | "delete") {
       'INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes", image) VALUES ($1, $2, \'coca-cola\', $3, \'Boissons\', $4, $5)',
       [drink.id, restaurant.id, drink.name, drink.selling, drink.image],
     );
+    const digest = await hash(demoPassword);
+    for (const [id, email] of [[clientId, clientEmail], [courierId, courierEmail]]) {
+      await client.query(
+        'INSERT INTO "User" (id, email, "firstName", "lastName", phone, "passwordHash", "emailVerified", "termsAcceptedAt", "privacyAcceptedAt", "updatedAt") VALUES ($1, $2, $3, $4, $5, $6, now(), now(), now(), now())',
+        [id, email, "Démo", "Catalogue", "+21620000000", digest],
+      );
+      await client.query('INSERT INTO "ClientProfile" ("userId") VALUES ($1)', [id]);
+      await client.query('INSERT INTO "UserRole" ("userId", role, approval, "updatedAt") VALUES ($1, \'CLIENT\', \'APPROVED\', now())', [id]);
+    }
+    await client.query('INSERT INTO "UserRole" ("userId", role, approval, "updatedAt") VALUES ($1, \'LIVREUR\', \'APPROVED\', now())', [courierId]);
+    await client.query('INSERT INTO "LivreurProfile" ("userId", "vehicleType") VALUES ($1, \'MOTORCYCLE\')', [courierId]);
+    for (let category = 1; category <= 8; category++) {
+      for (let item = 1; item <= 3; item++) {
+        await client.query(
+          'INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes", "sortOrder") VALUES ($1, $2, $3, $4, $5, 1000, $6)',
+          [`cat-${run}-${category}-${item}`, restaurant.id, `section-${category}-${item}`, `Test plat ${category}-${item}`, `Catégorie de test ${category}`, 100 + category * 3 + item],
+        );
+      }
+    }
     await client.query(
       'INSERT INTO "ProductSupplement" ("productId", slug, name, "sellingPriceMillimes", "sortOrder") VALUES ($1, $2, $3, $4, 0)',
       [brik.id, "fromage", "Fromage", 2_000],
@@ -56,10 +82,9 @@ test("shops by type and keeps a separately priced basket for each store", async 
   await page.getByRole("link", { name: "Restaurants", exact: true }).click();
   await expect(page.getByRole("link", { name: /Épicerie de test/ })).toHaveCount(0);
   await page.getByRole("link", { name: /Cuisine de test/ }).click();
-  await expect(page.getByText("1 avenue de test, Tunis")).toBeVisible();
-  await expect(page.getByRole("link", { name: /Appeler Cuisine de test/ })).toHaveAttribute("href", "tel:+21600000001");
-  await expect(page.getByRole("link", { name: "Itinéraire GPS" }))
-    .toHaveAttribute("href", "https://www.google.com/maps/dir/?api=1&destination=36.8%2C10.25&dir_action=navigate");
+  await expect(page.getByText("1 avenue de test, Tunis")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: /Appeler Cuisine de test/ })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Itinéraire GPS" })).toHaveCount(0);
   await page.getByRole("button", { name: brik.name, exact: true }).click();
   const details = page.getByRole("dialog", { name: brik.name });
   await expect(details.getByRole("checkbox", { name: "Œuf grillé" })).toBeChecked();
@@ -180,4 +205,63 @@ test("quotes server-side selling prices and rejects mixed shops", async ({ reque
     data: { storeId: restaurant.id, items: [{ productId: brik.id, quantity: 1 }, { productId: harissa.id, quantity: 1 }] },
   });
   expect(mixed.status()).toBe(409);
+});
+
+
+test("keeps category navigation sticky, centers the active category, and supports tapping categories", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(`/commerces/${restaurant.slug}`);
+  const nav = page.getByRole("navigation", { name: "Catégories du menu" });
+  await expect(nav.getByRole("link", { name: "Entrées" })).toHaveAttribute("aria-current", "location");
+  const fourth = nav.getByRole("link", { name: "Catégorie de test 4", exact: true });
+  await fourth.click();
+  await expect(fourth).toHaveAttribute("aria-current", "location");
+  await expect.poll(async () => Math.abs((await nav.boundingBox())!.y)).toBeLessThan(3);
+  await expect.poll(async () => {
+    const a = (await fourth.boundingBox())!;
+    const b = (await nav.boundingBox())!;
+    return Math.abs(a.x + a.width / 2 - b.x - b.width / 2);
+  }).toBeLessThan(5);
+
+  const sixth = nav.getByRole("link", { name: "Catégorie de test 6", exact: true });
+  await page.getByRole("heading", { name: "Catégorie de test 6", exact: true }).evaluate((heading) => {
+    heading.parentElement!.scrollIntoView({ block: "start", behavior: "instant" });
+  });
+  await expect(sixth).toHaveAttribute("aria-current", "location");
+  await expect(fourth).not.toHaveAttribute("aria-current", "location");
+  await expect(sixth).toHaveAttribute("data-variant", "default");
+});
+
+test("only approved pickup staff see restaurant phone, address and GPS; checkout does not expose pickup coordinates", async ({ browser }) => {
+  for (const [email, canView] of [[clientEmail, false], [courierEmail, true]] as const) {
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      await page.goto(`${origin}/login`);
+      await page.getByLabel("Adresse e-mail").fill(email);
+      await page.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
+      await page.getByRole("button", { name: "Se connecter" }).click();
+      await expect(page).toHaveURL(canView ? /\/livreur\/dashboard$/ : /\/client\/dashboard$/);
+      const response = await page.goto(`${origin}/commerces/${restaurant.slug}`);
+      const gps = page.getByRole("link", { name: "Itinéraire GPS" });
+      const phone = page.getByRole("link", { name: /Appeler Cuisine de test/ });
+      if (canView) {
+        await expect(gps).toHaveAttribute("href", "https://www.google.com/maps/dir/?api=1&destination=36.8%2C10.25&dir_action=navigate");
+        await expect(phone).toHaveAttribute("href", "tel:+21600000001");
+        await expect(page.getByText("1 avenue de test, Tunis")).toBeVisible();
+      } else {
+        await expect(gps).toHaveCount(0);
+        await expect(phone).toHaveCount(0);
+        const html = await response!.text();
+        expect(html).not.toContain("1 avenue de test, Tunis");
+        expect(html).not.toContain("+21600000001");
+        const basket = await page.goto(`${origin}/paniers/${restaurant.slug}`);
+        const body = await basket!.text();
+        expect(body).not.toContain("1 avenue de test, Tunis");
+        expect(body).not.toContain("+21600000001");
+        expect(body).not.toContain("storePoint");
+      }
+    } finally { await context.close(); }
+  }
 });

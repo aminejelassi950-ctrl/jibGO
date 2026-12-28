@@ -21,7 +21,8 @@ export default async function BasketPage({ params, searchParams }: {
   const [data, user, query] = await Promise.all([findStore(slug.data), currentUser(), searchParams]);
   if (!data) notFound();
 
-  const { products, latitude, longitude, ...store } = data;
+  const { products, id, name, slug: storeSlug, type, description, logo, cover } = data;
+  const store = { id, name, slug: storeSlug, type, description, logo, cover };
   const env = getEnv();
   const savedPoint = user ? await getLocation(user.id) : null;
 
@@ -40,7 +41,6 @@ export default async function BasketPage({ params, searchParams }: {
       google: Boolean(env.AUTH_GOOGLE_ID),
       maps: env.GOOGLE_MAPS_BROWSER_KEY ? { apiKey: env.GOOGLE_MAPS_BROWSER_KEY, mapId: env.GOOGLE_MAPS_MAP_ID ?? "DEMO_MAP_ID" } : null,
       savedPoint,
-      storePoint: latitude !== null && longitude !== null ? { lat: latitude, lng: longitude } : undefined,
       resume: query.checkout === "1",
     }} />
   </main>;

@@ -7,7 +7,7 @@ import { currentUser } from "@/modules/authorization/server";
 
 export async function PublicHeader() {
   const user = await currentUser();
-  return <header className={`border-b border-[#eef0eb] bg-white ${user ? "sticky top-0 z-20" : ""}`}>
+  return <header data-jibgo-public-header className={`border-b border-[#eef0eb] bg-white ${user ? "sticky top-0 z-20" : ""}`}>
     <nav aria-label="Navigation principale" className="mx-auto flex min-h-[77px] max-w-[1280px] items-center justify-between gap-2 px-4 min-[360px]:gap-3 min-[360px]:px-5 md:px-12">
       <Brand compact={Boolean(user)} />
       <div className="hidden items-center gap-2 md:flex">

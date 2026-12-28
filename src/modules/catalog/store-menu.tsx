@@ -14,6 +14,7 @@ import type { CatalogProduct, CatalogStore } from "./repository";
 import { formatMillimes } from "./money";
 import { ProductDetails } from "./product-details";
 import { drinkCategory } from "./schema";
+import { MenuCategoryNav } from "./menu-category-nav";
 
 const roundButton = "size-11 rounded-full";
 type BasketItem = BrowserCart["items"][number];
@@ -22,8 +23,8 @@ function hasOptions(product: CatalogProduct) {
   return Boolean(product.ingredients.length || product.harissaDefault !== null || product.supplements.length);
 }
 
-export function StoreMenu({ store, products, checkout }: {
-  store: CatalogStore; products: CatalogProduct[]; checkout?: CheckoutContext;
+export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
+  store: CatalogStore; products: CatalogProduct[]; checkout?: CheckoutContext; stickyHeader?: boolean;
 }) {
   const cart = useCart(store.id);
   const quote = useCartQuote(cart);
@@ -79,13 +80,9 @@ export function StoreMenu({ store, products, checkout }: {
 
   return <div className={checkout ? "" : "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"}>
     {!checkout && <div className="min-w-0">
-      {!!groups.length && <nav aria-label="Catégories du menu" className="mb-6 flex gap-2 overflow-x-auto pb-2">
-        {groups.map(([category], index) => <Button key={category} asChild variant="outline" className="min-h-11 shrink-0 rounded-full">
-          <a href={`#menu-${index}`}>{category}</a>
-        </Button>)}
-      </nav>}
+      {!!groups.length && <MenuCategoryNav key={store.id} categories={groups.map(([category]) => category)} stickyHeader={stickyHeader} />}
       {!groups.length && <p className="rounded-2xl border bg-muted p-5 text-muted-foreground">Le menu de ce commerce sera bientôt disponible.</p>}
-      {groups.map(([category, entries], index) => <section key={category} id={`menu-${index}`} className="mb-8 scroll-mt-24">
+      {groups.map(([category, entries], index) => <section key={category} id={`menu-${index}`} className="mb-8" style={{ scrollMarginTop: "calc(var(--menu-sticky-top, 0px) + var(--menu-navigation-height, 60px) + 12px)" }}>
         <h2 className="mb-3 text-2xl font-extrabold tracking-tight">{category}</h2>
         <ul className="grid gap-3 xl:grid-cols-2">
           {entries.map((product) => <li key={product.id} className="flex min-h-28 gap-3 rounded-[20px] border bg-white p-3.5 sm:p-4">

@@ -7,15 +7,18 @@ import { findStore } from "@/modules/catalog/repository";
 import { storeSlugSchema, storeTypeLabels } from "@/modules/catalog/schema";
 import { StoreMenu } from "@/modules/catalog/store-menu";
 import { googleMapsDirectionsLink } from "@/modules/location/schema";
+import { currentUser } from "@/modules/authorization/server";
+import { hasRole } from "@/modules/authorization/policy";
 
 export const metadata = { title: "Menu" };
 
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const slug = storeSlugSchema.safeParse((await params).slug);
   if (!slug.success) notFound();
-  const data = await findStore(slug.data);
+  const [data, user] = await Promise.all([findStore(slug.data), currentUser()]);
   if (!data) notFound();
   const { products, address, phone, latitude, longitude, ...store } = data;
+  const canViewPickup = Boolean(user && (hasRole(user, "LIVREUR") || hasRole(user, "ADMIN")));
   const destination = latitude !== null && longitude !== null
     ? `${latitude},${longitude}`
     : address && `${store.name}, ${address}`;
@@ -40,7 +43,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
           {store.description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{store.description}</p>}
         </div>
       </div>
-      {(address || phone || destination) && <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t px-5 py-4 sm:px-7">
+      {canViewPickup && (address || phone || destination) && <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t px-5 py-4 sm:px-7">
         {address && <p className="flex items-start gap-2 text-sm font-semibold">
           <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
           <span>{address}</span>
@@ -59,6 +62,6 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         </div>
       </div>}
     </header>
-    <StoreMenu store={store} products={products} />
+    <StoreMenu store={store} products={products} stickyHeader={Boolean(user)} />
   </main>;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowLeft, Bike, LayoutDashboard, ShieldCheck, ShoppingBag, Store, UserRound } from "lucide-react";
+import { ArrowLeft, Bike, LayoutDashboard, ShieldCheck, ShoppingBag, Store } from "lucide-react";
+import { AccountHeader } from "@/components/shared/account-header";
 import { Brand } from "@/components/shared/brand";
-import { Logout } from "@/components/shared/logout";
 import { Button } from "@/components/ui/button";
 import { hasRole } from "@/modules/authorization/policy";
 import type { UserDto } from "@/modules/users/dto";
@@ -15,18 +15,12 @@ const navigation = [
 
 export function Workspace({ user, children }: { user: UserDto; children: React.ReactNode }) {
   return <div className="min-h-dvh bg-[#f8faf8]">
-    <header className="border-b bg-white">
+    <header className="sticky top-0 z-20 border-b bg-white">
       <div className="mx-auto flex min-h-18 max-w-[1280px] items-center justify-between gap-3 px-5 md:px-12">
         <Brand />
-        <div className="flex items-center gap-2">
-          <span className="hidden text-sm font-semibold text-muted-foreground sm:inline">{user.firstName ?? user.email}</span>
-          <Logout />
-        </div>
+        <AccountHeader firstName={user.firstName} lastName={user.lastName} image={user.image} onboardingComplete={user.onboardingComplete} />
       </div>
       {user.onboardingComplete && <nav aria-label="Mes espaces" className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-1.5 px-5 pb-2 md:px-12">
-        <Button variant="ghost" asChild className="min-h-11 rounded-full px-3 text-sm font-bold">
-          <Link href="/account"><UserRound aria-hidden /> Mon compte</Link>
-        </Button>
         {navigation.filter(({ role }) => hasRole(user, role)).map(({ role, label, href, icon: Icon }) =>
           <Button key={role} variant="ghost" asChild className="min-h-11 rounded-full px-3 text-sm font-bold"><Link href={href}><Icon aria-hidden /> {label}</Link></Button>)}
       </nav>}

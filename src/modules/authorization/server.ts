@@ -1,16 +1,17 @@
+import { cache } from "react";
 import { auth } from "@/auth";
 import { forbidden, unauthenticated } from "@/lib/errors";
 import { profileDto, type UserDto } from "@/modules/users/dto";
 import { getProfile } from "@/modules/users/repository";
 import { hasRole } from "./policy";
 
-export async function currentUser() {
+export const currentUser = cache(async () => {
   const id = (await auth())?.user.id;
   if (!id) return null;
   const profile = await getProfile(id);
   if (!profile?.emailVerified || profile.status !== "ACTIVE") return null;
   return profileDto(profile);
-}
+});
 
 export async function requireUser() {
   const user = await currentUser();

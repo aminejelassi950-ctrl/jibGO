@@ -54,7 +54,6 @@ function GoogleButton({ enabled }: { enabled: boolean }) {
 }
 
 export function LoginForm({ google, error }: { google: boolean; error: boolean }) {
-  const router = useRouter();
   const form = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
   const mutation = useMutation({
     async mutationFn({ email, password }: z.output<typeof loginSchema>) {
@@ -68,7 +67,7 @@ export function LoginForm({ google, error }: { google: boolean; error: boolean }
       if (!response.ok || !result.url || new URL(result.url, window.location.origin).searchParams.has("error")) {
         throw new Error(loginError);
       }
-      router.replace(continueTo);
+      window.location.replace(continueTo);
     },
   });
   return <>

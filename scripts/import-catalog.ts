@@ -12,7 +12,7 @@ async function main() {
     throw new Error(parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("\n"));
   }
 
-  const { products, supplements, ...input } = parsed.data;
+  const { products, supplements, location, ...input } = parsed.data;
   const assets = new Set([input.logo, input.cover, ...products.map(({ image }) => image)]);
   await Promise.all([...assets].map(async (asset) => {
     if (!asset) return;
@@ -24,8 +24,13 @@ async function main() {
   const database = db();
   try {
     await database.$transaction(async (tx) => {
+      const storeData = {
+        ...input,
+        latitude: location === null ? null : location?.lat,
+        longitude: location === null ? null : location?.lng,
+      };
       const store = await tx.store.upsert({
-        where: { slug: input.slug }, create: input, update: input, select: { id: true },
+        where: { slug: input.slug }, create: storeData, update: storeData, select: { id: true },
       });
       for (const { price, supplementSlugs, ...product } of products) {
         const data = { ...product, ...price };

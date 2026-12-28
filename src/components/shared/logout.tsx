@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 
 export function Logout() {
   const [pending, setPending] = useState(false);
-  return <Button variant="ghost" className="min-h-11 rounded-full px-2 font-bold sm:px-4" disabled={pending} onClick={async () => {
+  return <Button variant="ghost" className="min-h-11 min-w-11 rounded-full font-bold max-sm:px-0 sm:px-4"
+    aria-label="Quitter" title="Quitter" disabled={pending} onClick={async () => {
     setPending(true);
     try {
       await signOut({ redirectTo: "/" });
@@ -16,5 +17,5 @@ export function Logout() {
       toast.error("La déconnexion a échoué.");
       setPending(false);
     }
-  }}><LogOut aria-hidden /> Quitter</Button>;
+  }}><LogOut aria-hidden /><span className="hidden sm:inline">Quitter</span></Button>;
 }

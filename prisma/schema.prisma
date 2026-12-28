@@ -181,6 +181,10 @@ model Store {
   name        String
   type        StoreType
   description String?
+  phone       String?
+  address     String?
+  latitude    Float?
+  longitude   Float?
   logo        String?
   cover       String?
   published   Boolean    @default(false)

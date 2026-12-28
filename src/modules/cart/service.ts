@@ -2,6 +2,9 @@ import { db } from "@/lib/db";
 import { conflict } from "@/lib/errors";
 import { cartLineKey, type CartQuoteInput } from "./schema";
 
+const serviceFeeMillimes = 1_500;
+const deliveryFeeMillimes = 2_000;
+
 export async function quoteCart({ storeId, items }: CartQuoteInput) {
   const productIds = [...new Set(items.map(({ productId }) => productId))];
   const store = await db().store.findFirst({
@@ -38,7 +41,11 @@ export async function quoteCart({ storeId, items }: CartQuoteInput) {
       subtotalMillimes: quantity * sellingPriceMillimes,
     };
   });
-  return { lines, subtotalMillimes: lines.reduce((sum, line) => sum + line.subtotalMillimes, 0) };
+  const subtotalMillimes = lines.reduce((sum, line) => sum + line.subtotalMillimes, 0);
+  return {
+    lines, subtotalMillimes, serviceFeeMillimes, deliveryFeeMillimes,
+    totalMillimes: subtotalMillimes + serviceFeeMillimes + deliveryFeeMillimes,
+  };
 }
 
 export type CartQuote = Awaited<ReturnType<typeof quoteCart>>;

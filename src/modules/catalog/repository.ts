@@ -28,6 +28,7 @@ export function findStore(slug: string) {
     where: { slug, published: true },
     select: {
       ...storeCard,
+      phone: true, address: true, latitude: true, longitude: true,
       products: {
         where: { available: true },
         select: productCard,

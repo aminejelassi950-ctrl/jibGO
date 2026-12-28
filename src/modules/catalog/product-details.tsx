@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import type { CartCustomization } from "@/modules/cart/schema";
 import { formatMillimes } from "./money";
 import type { CatalogProduct, CatalogStore } from "./repository";
-import { maxSelectedSupplements } from "./schema";
+import { drinkCategory, maxSelectedSupplements } from "./schema";
 
 export function ProductDetails({ product, storeType, onClose, onAdd }: {
   product: CatalogProduct;
@@ -39,7 +39,8 @@ export function ProductDetails({ product, storeType, onClose, onAdd }: {
       </div>
       <div className="min-h-0 overflow-y-auto">
         {product.image && <div className="relative aspect-[4/3] bg-muted">
-          <Image src={product.image} alt={product.name} fill sizes="(max-width: 520px) calc(100vw - 32px), 480px" className="object-cover" />
+          <Image src={product.image} alt={product.name} fill sizes="(max-width: 520px) calc(100vw - 32px), 480px"
+            className={product.category === drinkCategory ? "bg-white object-contain p-3" : "object-cover"} />
         </div>}
         <div className="space-y-5 p-5">
           {product.description && !product.ingredients.length && <div>

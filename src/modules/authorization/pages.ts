@@ -7,3 +7,8 @@ export async function pageUser(allowIncomplete = false) {
   if (!allowIncomplete && !user.onboardingComplete) redirect("/onboarding");
   return user;
 }
+
+export async function redirectSignedInUser() {
+  const user = await currentUser();
+  if (user) redirect(user.onboardingComplete ? "/account" : "/onboarding");
+}

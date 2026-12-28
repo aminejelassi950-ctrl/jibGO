@@ -14,3 +14,8 @@ export function googleMapsLink({ lat, lng }: LocationPoint) {
   const query = new URLSearchParams({ api: "1", query: `${lat},${lng}` });
   return `https://www.google.com/maps/search/?${query}`;
 }
+
+export function googleMapsDirectionsLink(destination: string) {
+  const query = new URLSearchParams({ api: "1", destination, dir_action: "navigate" });
+  return `https://www.google.com/maps/dir/?${query}`;
+}

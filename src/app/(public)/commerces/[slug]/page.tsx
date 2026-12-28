@@ -1,11 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Store } from "lucide-react";
+import { ArrowLeft, MapPin, Navigation, Phone, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { findStore } from "@/modules/catalog/repository";
 import { storeSlugSchema, storeTypeLabels } from "@/modules/catalog/schema";
 import { StoreMenu } from "@/modules/catalog/store-menu";
+import { googleMapsDirectionsLink } from "@/modules/location/schema";
 
 export const metadata = { title: "Menu" };
 
@@ -14,7 +15,11 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
   if (!slug.success) notFound();
   const data = await findStore(slug.data);
   if (!data) notFound();
-  const { products, ...store } = data;
+  const { products, address, phone, latitude, longitude, ...store } = data;
+  const destination = latitude !== null && longitude !== null
+    ? `${latitude},${longitude}`
+    : address && `${store.name}, ${address}`;
+  const phoneLabel = phone?.replace(/^\+216(\d{2})(\d{3})(\d{3})$/, "+216 $1 $2 $3");
 
   return <main id="contenu" className="mx-auto min-h-[70dvh] max-w-[1280px] px-5 pt-5 pb-24 md:px-12 md:pt-8 lg:pb-16">
     <Button asChild variant="ghost" className="mb-4 min-h-11 rounded-full">
@@ -35,6 +40,24 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
           {store.description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{store.description}</p>}
         </div>
       </div>
+      {(address || phone || destination) && <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t px-5 py-4 sm:px-7">
+        {address && <p className="flex items-start gap-2 text-sm font-semibold">
+          <MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-primary" />
+          <span>{address}</span>
+        </p>}
+        <div className="flex flex-wrap items-center gap-2">
+          {phone && <Button asChild variant="outline" className="min-h-11 rounded-full">
+            <a href={`tel:${phone}`} aria-label={`Appeler ${store.name} au ${phoneLabel}`}>
+              <Phone aria-hidden /> {phoneLabel}
+            </a>
+          </Button>}
+          {destination && <Button asChild className="min-h-11 rounded-full">
+            <a href={googleMapsDirectionsLink(destination)} target="_blank" rel="noopener noreferrer">
+              <Navigation aria-hidden /> Itinéraire GPS
+            </a>
+          </Button>}
+        </div>
+      </div>}
     </header>
     <StoreMenu store={store} products={products} />
   </main>;

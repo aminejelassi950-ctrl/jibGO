@@ -1,8 +1,10 @@
 import { z } from "zod";
+import { locationSchema } from "@/modules/location/schema";
 
 export const storeTypeSchema = z.enum(["RESTAURANT", "GROCERY"]);
 export const storeSlugSchema = z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const storeTypeLabels = { RESTAURANT: "Restaurant", GROCERY: "Épicerie" } as const;
+export const drinkCategory = "Boissons";
 export const maxSellingPriceMillimes = 10_000_000;
 export const maxSelectedSupplements = 12;
 const millimes = z.number().int().min(0).max(maxSellingPriceMillimes);
@@ -60,6 +62,9 @@ export const catalogImportSchema = z.strictObject({
   name: text.max(120),
   type: storeTypeSchema,
   description: text.max(1_000).nullable().optional(),
+  phone: z.e164().nullable().optional(),
+  address: text.max(300).nullable().optional(),
+  location: locationSchema.nullable().optional(),
   logo: catalogImage.nullable().optional(),
   cover: catalogImage.nullable().optional(),
   published: z.boolean().optional(),

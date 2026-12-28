@@ -2,7 +2,10 @@
   "slug": "mlewi-eljanoub",
   "name": "Mlewi Eljanoub",
   "type": "RESTAURANT",
-  "description": "Mlewis salés et sucrés, avenue Khaled Ibn Walid, 2045 Tunis.",
+  "description": "Mlewis salés et sucrés.",
+  "phone": "+21653127525",
+  "address": "13 avenue Khaled Ibn El Walid, L’Aouina, 2045 Tunis",
+  "location": { "lat": 36.853722, "lng": 10.259889 },
   "logo": "/catalog/mlewi-eljanoub/logo.webp",
   "cover": "/catalog/mlewi-eljanoub/couverture.webp",
   "published": true,
@@ -166,6 +169,87 @@
       "image": "/catalog/mlewi-eljanoub/mlewi-chocolat.webp",
       "sortOrder": 130,
       "price": { "sellingPriceMillimes": 4300 }
+    },
+    {
+      "slug": "eau-minerale-50-cl",
+      "name": "Eau minérale 50 cl",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/eau-minerale-50-cl.webp",
+      "supplementSlugs": [],
+      "sortOrder": 140,
+      "price": { "sellingPriceMillimes": 1500 }
+    },
+    {
+      "slug": "coca-cola",
+      "name": "Coca-Cola",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/coca-cola.webp",
+      "supplementSlugs": [],
+      "sortOrder": 150,
+      "price": { "sellingPriceMillimes": 3500 }
+    },
+    {
+      "slug": "fanta-orange",
+      "name": "Fanta Orange",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/fanta-orange.webp",
+      "supplementSlugs": [],
+      "sortOrder": 160,
+      "price": { "sellingPriceMillimes": 3500 }
+    },
+    {
+      "slug": "boga-cidre",
+      "name": "Boga Cidre",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/boga-cidre.webp",
+      "supplementSlugs": [],
+      "sortOrder": 170,
+      "price": { "sellingPriceMillimes": 3500 }
+    },
+    {
+      "slug": "apla-24-cl",
+      "name": "Apla 24 cl",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/apla-24-cl.webp",
+      "supplementSlugs": [],
+      "sortOrder": 180,
+      "price": { "sellingPriceMillimes": 3500 }
+    },
+    {
+      "slug": "sprite-24-cl",
+      "name": "Sprite 24 cl",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/sprite-24-cl.webp",
+      "supplementSlugs": [],
+      "sortOrder": 190,
+      "price": { "sellingPriceMillimes": 3500 }
+    },
+    {
+      "slug": "citronnade",
+      "name": "Citronnade",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/citronnade.webp",
+      "supplementSlugs": [],
+      "sortOrder": 200,
+      "price": { "sellingPriceMillimes": 3000 }
+    },
+    {
+      "slug": "jus-kiwi",
+      "name": "Jus de kiwi",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/jus-kiwi.webp",
+      "supplementSlugs": [],
+      "sortOrder": 210,
+      "price": { "sellingPriceMillimes": 5000 }
+    },
+    {
+      "slug": "jus-fraise",
+      "name": "Jus de fraise",
+      "category": "Boissons",
+      "image": "/catalog/mlewi-eljanoub/boissons/jus-fraise.webp",
+      "supplementSlugs": [],
+      "sortOrder": 220,
+      "price": { "sellingPriceMillimes": 5000 }
     }
   ]
 }

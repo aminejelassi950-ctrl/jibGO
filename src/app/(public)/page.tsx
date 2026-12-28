@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Bike, MapPin, ShoppingBag, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { currentUser } from "@/modules/authorization/server";
 
 const spaces = [
   { icon: ShoppingBag, tone: "bg-[#e1f4ea] text-[#00634f]", title: "Client", description: "Préparez votre compte pour le lancement de JIBGO.", role: "CLIENT" },
@@ -9,9 +10,10 @@ const spaces = [
   { icon: Bike, tone: "bg-[#e8edfb] text-[#374f87]", title: "Livreur", description: "Indiquez votre véhicule et postulez pour livrer à La Marsa.", role: "LIVREUR" },
 ];
 
-export default function Home() {
+export default async function Home() {
+  const user = await currentUser();
   return <main id="contenu" className="mx-auto max-w-[1280px] px-5 md:px-12">
-    <section className="grid gap-3 pt-6 md:grid-cols-[1.06fr_1fr] md:gap-4 md:pt-11" aria-labelledby="accueil-titre">
+    <section className={`grid gap-3 pt-6 md:grid-cols-[1.06fr_1fr] md:gap-4 md:pt-11 ${user ? "pb-12" : ""}`} aria-labelledby="accueil-titre">
       <div className="flex flex-col items-start justify-center rounded-[28px] bg-[#f6f5ec] px-6 py-10 sm:px-10 md:px-10 lg:px-[52px] lg:py-16">
         <p className="inline-flex items-center gap-2 rounded-full border border-[#dae7d9] bg-[#e7f1e6] px-3.5 py-2 text-xs font-extrabold tracking-[.09em] text-[#065845] uppercase">
           <MapPin size={15} aria-hidden /> Bientôt à La Marsa
@@ -22,13 +24,13 @@ export default function Home() {
         </h1>
         <div aria-hidden className="mt-4 h-[5px] w-20 rounded-full bg-accent md:w-[105px]" />
         <p className="mt-5 max-w-[365px] text-base leading-[1.65] text-muted-foreground md:text-lg">
-          JIBGO prépare la livraison de repas à La Marsa. Créez votre espace pour nous rejoindre dès le lancement.
+          JIBGO prépare la livraison de repas à La Marsa. {!user && "Créez votre espace pour nous rejoindre dès le lancement."}
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
-          <Button asChild className="h-12 rounded-full px-5 text-sm font-bold md:h-13 md:px-6">
+          {!user && <Button asChild className="h-12 rounded-full px-5 text-sm font-bold md:h-13 md:px-6">
             <Link href="/register">Créer mon compte <ArrowRight size={18} aria-hidden /></Link>
-          </Button>
-          <Button variant="ghost" asChild className="h-12 rounded-full px-3.5 text-sm font-bold">
+          </Button>}
+          <Button variant={user ? "default" : "ghost"} asChild className="h-12 rounded-full px-4 text-sm font-bold">
             <Link href="/commerces">Voir les commerces <ArrowRight size={16} aria-hidden /></Link>
           </Button>
         </div>
@@ -41,7 +43,7 @@ export default function Home() {
         </picture>
       </figure>
     </section>
-    <section id="espaces" className="scroll-mt-8 pt-12 pb-14 md:pt-14 md:pb-20" aria-labelledby="espaces-titre">
+    {!user && <section id="espaces" className="scroll-mt-8 pt-12 pb-14 md:pt-14 md:pb-20" aria-labelledby="espaces-titre">
       <h2 id="espaces-titre" className="text-[31px] leading-tight font-extrabold tracking-[-.055em] md:text-[40px]">Un espace pour chacun.</h2>
       <ul className="mt-5 grid gap-3 md:grid-cols-3 md:gap-4">
         {spaces.map(({ icon: Icon, tone, title, description, role }) => <li key={role}>
@@ -55,6 +57,6 @@ export default function Home() {
           </Link>
         </li>)}
       </ul>
-    </section>
+    </section>}
   </main>;
 }

@@ -94,13 +94,15 @@ Visit JIBGO over HTTPS or localhost. In a supported browser, use **Install app**
 
 The public catalog is at `/commerces`. To load a real menu, run `pnpm catalog:import /path/to/store.json` after migrating the database. The file accepts a `slug`, `name`, `type` (`RESTAURANT` or `GROCERY`), `published`, and a `products` array. Each product has a `slug`, `name`, `category`, and `price`. Optional `logo`, `cover`, and product `image` paths refer to assets under `public/catalog/`.
 
-Run `pnpm catalog:import catalog/mlewi-eljanoub.json` to load Mlewi Eljanoub with its logo, cover, ingredient lists, and 13 dishes. The [artwork notes](catalog/mlewi-eljanoub-artwork.md) record the screenshot references for the replacement photos.
+Run `pnpm catalog:import catalog/mlewi-eljanoub.json` to load Mlewi Eljanoub with its logo, cover, 13 dishes and 9 drinks. The drink prices and photos come from the [L’Aouina menu on Yassir](https://delivery.yassir.com/fr/restaurants/6671765b938e7a5ccf0d60ee/%D9%85%D9%84%D8%A7%D9%88%D9%8A-%D8%A7%D9%84%D8%AC%D9%86%D9%88%D8%A8-Aouina). The [artwork notes](catalog/mlewi-eljanoub-artwork.md) record the screenshot references for the replacement photos.
+
+Store manifests can include a `phone` in international E.164 format, an `address`, and a `location` with `lat` and `lng`. The menu page links to Google Maps directions using the coordinates when supplied or the address otherwise.
 
 Enter prices in integer millimes. Set `price.sellingPriceMillimes` when the final selling price is supplied. When both components are known, use `price.storePriceMillimes` and `price.commissionMillimes` to calculate the selling price. If all three are supplied, the import verifies that they agree. Keep store-cost data outside public assets. Reimporting updates matching store and product slugs and preserves products omitted from a partial import.
 
 Use `ingredients` for the list of removable ingredient names and `harissaDefault` for the initial level from 0 to 100. A null harissa level hides the slider. Define shared `supplements` on the store with a `slug`, `name`, and `price` for each option. Each imported product receives the shared list unless it supplies a subset in `supplementSlugs`. Use an empty list to turn off supplements on a product.
 
-Customers can keep one store in their cart at a time. Switching stores requires confirmation before replacing the cart. `/api/cart/quote` validates that all products belong to the selected store and returns current selling prices from PostgreSQL.
+The browser saves a separate basket per store. `/api/cart/quote` validates that all products belong to the selected store, reads current selling prices from PostgreSQL, and adds a 1,500 DT service fee and a 2,000 DT delivery fee once per basket.
 
 ## Hosting
 

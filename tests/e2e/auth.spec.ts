@@ -125,6 +125,40 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
 
   await signIn(page, email, password);
   await expect(page).toHaveURL(/\/client\/dashboard$/);
+  const header = page.getByRole("banner");
+  await expect(header.getByRole("link", { name: "Mon profil" })).toHaveAttribute("href", "/account");
+  await header.getByRole("link", { name: "JIBGO, accueil" }).click();
+  await expect(header.getByRole("link", { name: "Mon profil" })).toContainText("KM");
+  await expect(header.getByRole("link", { name: "Connexion" })).toHaveCount(0);
+  await expect(page.locator("a[href^='/register']")).toHaveCount(0);
+  await header.getByRole("link", { name: "Panier", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Mes paniers" })).toBeVisible();
+  await expect(page.getByText("Vos paniers sont vides.")).toBeVisible();
+  await page.evaluate(() => {
+    const item = { productId: "ccarttestitem", name: "Produit de test", quantity: 1, sellingPriceMillimes: 1_000 };
+    for (const store of [{ id: "ccarttestshopone", slug: "boutique-test", name: "Boutique de test" },
+      { id: "ccarttestshoptwo", slug: "restaurant-test", name: "Restaurant de test" }]) {
+      localStorage.setItem(`jibgo.cart.v2:${store.id}`, JSON.stringify({ store, items: [item] }));
+    }
+    window.dispatchEvent(new Event("jibgo:cart"));
+  });
+  await expect(header.getByRole("link", { name: "Panier, 2 articles" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Boutique de test/ })).toHaveAttribute("href", "/commerces/boutique-test#panier");
+  await expect(page.getByRole("link", { name: /Restaurant de test/ })).toHaveAttribute("href", "/commerces/restaurant-test#panier");
+
+  for (const path of ["/login", "/register?role=PROVIDER"]) {
+    const response = await page.request.get(path, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toBe("/account");
+  }
+  const signedInRegistration = await page.request.post("/api/auth/register", {
+    headers: sameOrigin, data: {
+      firstName: "Autre", lastName: "Marsa", email, phone: "22345678", password, confirmation: password,
+      acceptTerms: true, acceptPrivacy: true, role: "CLIENT",
+    },
+  });
+  expect(signedInRegistration.status()).toBe(409);
+
   let profile = (await (await me(page.request)).json()).data;
   expect(profile).toMatchObject({ email, phone: "+21622345678", roles: [{ role: "CLIENT", approval: "APPROVED" }] });
   expect(profile).not.toHaveProperty("passwordHash");
@@ -171,6 +205,9 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
   const signedOutContext = await browser.newContext({ storageState: await page.context().storageState(), baseURL: origin });
   await page.getByRole("button", { name: "Quitter" }).click();
   await expect(page).toHaveURL(`${origin}/`);
+  await expect(header.getByRole("link", { name: "Mon profil" })).toHaveCount(0);
+  await expect(header.getByRole("link", { name: "Connexion" })).toBeVisible();
+  await expect(header.getByRole("link", { name: "Inscription" })).toBeVisible();
   expect((await me(signedOutContext.request)).status()).toBe(401);
   await signedOutContext.close();
 });

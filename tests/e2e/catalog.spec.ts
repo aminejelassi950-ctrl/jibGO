@@ -7,6 +7,7 @@ const restaurant = { id: `cr${run}`, slug: `restaurant-test-${run}`, name: "Cuis
 const grocery = { id: `cg${run}`, slug: `epicerie-test-${run}`, name: "Épicerie de test" };
 const brik = { id: `cb${run}`, name: "Brik de test", selling: 7_500 };
 const harissa = { id: `ch${run}`, name: "Harissa de test", selling: 6_350 };
+const drink = { id: `cd${run}`, name: "Coca-Cola de test", selling: 3_500, image: "/catalog/mlewi-eljanoub/boissons/coca-cola.webp" };
 
 async function fixtures(action: "create" | "delete") {
   const client = new Client({ connectionString: process.env.TEST_E2E_DATABASE_URL });
@@ -21,12 +22,20 @@ async function fixtures(action: "create" | "delete") {
       [restaurant.id, restaurant.slug, restaurant.name, grocery.id, grocery.slug, grocery.name],
     );
     await client.query(
+      'UPDATE "Store" SET phone = $2, address = $3, latitude = $4, longitude = $5 WHERE id = $1',
+      [restaurant.id, "+21600000001", "1 avenue de test, Tunis", 36.8, 10.25],
+    );
+    await client.query(
       'INSERT INTO "Product" (id, "storeId", slug, name, category, "storePriceMillimes", "sellingPriceMillimes", description) VALUES ($1, $2, \'brik\', $3, \'Entrées\', 6000, $4, $9), ($5, $6, \'harissa\', $7, \'Épicerie\', NULL, $8, NULL)',
       [brik.id, restaurant.id, brik.name, brik.selling, harissa.id, grocery.id, harissa.name, harissa.selling, "Œuf grillé et thon."],
     );
     await client.query(
       'UPDATE "Product" SET ingredients = $2, "harissaDefault" = 50 WHERE id = $1',
       [brik.id, ["Œuf grillé", "Thon"]],
+    );
+    await client.query(
+      'INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes", image) VALUES ($1, $2, \'coca-cola\', $3, \'Boissons\', $4, $5)',
+      [drink.id, restaurant.id, drink.name, drink.selling, drink.image],
     );
     await client.query(
       'INSERT INTO "ProductSupplement" ("productId", slug, name, "sellingPriceMillimes", "sortOrder") VALUES ($1, $2, $3, $4, 0)',
@@ -40,35 +49,81 @@ async function fixtures(action: "create" | "delete") {
 test.beforeAll(() => fixtures("create"));
 test.afterAll(() => fixtures("delete"));
 
-test("shops by type, uses supplied prices, and requires confirmation to switch stores", async ({ page }) => {
+test("shops by type and keeps a separately priced basket for each store", async ({ page }) => {
   await page.goto("/commerces");
   await expect(page.getByRole("link", { name: /Cuisine de test/ })).toBeVisible();
   await expect(page.getByRole("link", { name: /Épicerie de test/ })).toBeVisible();
   await page.getByRole("link", { name: "Restaurants", exact: true }).click();
   await expect(page.getByRole("link", { name: /Épicerie de test/ })).toHaveCount(0);
   await page.getByRole("link", { name: /Cuisine de test/ }).click();
+  await expect(page.getByText("1 avenue de test, Tunis")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Appeler Cuisine de test/ })).toHaveAttribute("href", "tel:+21600000001");
+  await expect(page.getByRole("link", { name: "Itinéraire GPS" }))
+    .toHaveAttribute("href", "https://www.google.com/maps/dir/?api=1&destination=36.8%2C10.25&dir_action=navigate");
   await page.getByRole("button", { name: brik.name, exact: true }).click();
   const details = page.getByRole("dialog", { name: brik.name });
   await expect(details.getByRole("checkbox", { name: "Œuf grillé" })).toBeChecked();
   await details.getByRole("button", { name: /Ajouter au panier/ }).click();
   await expect(details).toHaveCount(0);
-  await expect(page.getByRole("complementary", { name: "Panier" }).getByText(brik.name)).toBeVisible();
-
-  await page.goto(`/commerces/${grocery.slug}`);
-  await page.getByRole("button", { name: `Ajouter ${harissa.name}`, exact: true }).click();
-  await expect(page.getByText("Un seul commerce par panier")).toBeVisible();
-  await page.getByRole("button", { name: "Garder mon panier" }).click();
   const cart = page.getByRole("complementary", { name: "Panier" });
   await expect(cart.getByText(brik.name)).toBeVisible();
-  await expect(cart.getByText(harissa.name)).toHaveCount(0);
+  await expect(cart.locator("dl").getByText("11,000 DT", { exact: true })).toBeVisible();
 
+  await page.goto(`/commerces/${grocery.slug}`);
+  await expect(page.getByRole("link", { name: "Itinéraire GPS" })).toHaveCount(0);
+  await expect(cart.getByText("Votre panier est vide.")).toBeVisible();
+  await expect(cart.getByText("Frais de service")).toHaveCount(0);
   await page.getByRole("button", { name: `Ajouter ${harissa.name}`, exact: true }).click();
-  await page.getByRole("button", { name: "Remplacer mon panier" }).click();
   await expect(cart.getByText(harissa.name)).toBeVisible();
   await expect(cart.getByText(brik.name)).toHaveCount(0);
+  await expect(cart.locator("dl").getByText("9,850 DT", { exact: true })).toBeVisible();
   await page.reload();
   await expect(cart.getByText(harissa.name)).toBeVisible();
-  await expect(cart.getByText("Sous-total")).toBeVisible();
+
+  await page.goto(`/commerces/${restaurant.slug}`);
+  await expect(cart.getByText(brik.name)).toBeVisible();
+  await expect(cart.getByText(harissa.name)).toHaveCount(0);
+  await expect(cart.getByText("Frais de service")).toBeVisible();
+  await expect(cart.locator("dl").getByText("1,500 DT", { exact: true })).toBeVisible();
+  await expect(cart.getByText("Frais de livraison")).toBeVisible();
+  await expect(cart.locator("dl").getByText("2,000 DT", { exact: true })).toBeVisible();
+});
+
+test("retains the previously saved basket when shopping in another store", async ({ page }) => {
+  await page.goto(`/commerces/${grocery.slug}`);
+  await page.evaluate(({ store, product }) => {
+    localStorage.setItem("jibgo.cart.v1", JSON.stringify({
+      store,
+      items: [{ productId: product.id, name: product.name, quantity: 1, sellingPriceMillimes: product.selling }],
+    }));
+  }, { store: restaurant, product: brik });
+  await page.getByRole("button", { name: `Ajouter ${harissa.name}`, exact: true }).click();
+
+  await page.goto(`/commerces/${restaurant.slug}`);
+  const cart = page.getByRole("complementary", { name: "Panier" });
+  await expect(cart.getByText(brik.name)).toBeVisible();
+  await cart.getByRole("button", { name: `Retirer un ${brik.name}` }).click();
+  await page.reload();
+  await expect(cart.getByText("Votre panier est vide.")).toBeVisible();
+
+  await page.goto(`/commerces/${grocery.slug}`);
+  await expect(cart.getByText(harissa.name)).toBeVisible();
+});
+
+test("adds a drink with its photo directly from the basket", async ({ page }) => {
+  await page.goto(`/commerces/${restaurant.slug}`);
+  const basket = page.getByRole("complementary", { name: "Panier" });
+  const drinks = basket.getByRole("list", { name: "Boissons disponibles" });
+  await basket.getByText("Ajouter une boisson", { exact: true }).click();
+  await expect(drinks.locator("img")).toBeVisible();
+  await drinks.getByRole("button", { name: `Ajouter ${drink.name} au panier` }).click();
+  const items = basket.getByRole("list", { name: "Articles du panier" });
+  await expect(items.getByText(drink.name)).toBeVisible();
+  await expect(items.locator("img")).toHaveAttribute("src", /coca-cola\.webp/);
+  await expect(basket.locator("dl").getByText("7,000 DT", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(items.getByText(drink.name)).toBeVisible();
+  await expect(items.locator("img")).toBeVisible();
 });
 
 test("keeps customized items separate and charges only selected supplements", async ({ page }) => {
@@ -116,6 +171,7 @@ test("quotes server-side selling prices and rejects mixed shops", async ({ reque
   expect(quote.status()).toBe(200);
   const { data } = await quote.json();
   expect(data.subtotalMillimes).toBe(15_000);
+  expect(data).toMatchObject({ serviceFeeMillimes: 1_500, deliveryFeeMillimes: 2_000, totalMillimes: 18_500 });
   expect(data.lines[0]).toMatchObject({ sellingPriceMillimes: brik.selling, quantity: 2 });
   expect(data.lines[0]).not.toHaveProperty("storePriceMillimes");
 

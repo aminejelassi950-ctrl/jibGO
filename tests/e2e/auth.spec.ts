@@ -308,6 +308,7 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
   const suffix = run.replaceAll("-", "");
   const storeId = `cps${suffix}`;
   const productId = `cpp${suffix}`;
+  const cataloguePhoto = "/catalog/mlewi-eljanoub/mlewi-thon.webp";
   const courierContext = await browser.newContext({ baseURL: origin, viewport: { width: 390, height: 844 } });
   const otherContext = await browser.newContext({ baseURL: origin });
   const client = new Client({ connectionString: process.env.TEST_E2E_DATABASE_URL });
@@ -332,21 +333,28 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
       [storeId, `course-test-${run}`],
     );
     await client.query(
-      `INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes")
-       VALUES ($1, $2, 'mlewi', 'Mlewi à livrer', 'Mlewis', 7500)`, [productId, storeId],
+      `INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes", image, ingredients, "harissaDefault")
+       VALUES ($1, $2, 'mlewi', 'Mlewi à livrer', 'Mlewis', 7500, $3, ARRAY['Thon', 'Olives'], 50)`,
+      [productId, storeId, cataloguePhoto],
+    );
+    await client.query(
+      `INSERT INTO "ProductSupplement" ("productId", slug, name, "sellingPriceMillimes", "sortOrder")
+       VALUES ($1, 'fromage', 'Fromage', 1000, 0)`, [productId],
     );
 
     await signIn(page, applicant, password);
     await expect(page).toHaveURL(/\/client\/dashboard$/);
     const place = async () => {
       const response = await page.request.post("/api/orders", { headers: sameOrigin, data: {
-        storeId, items: [{ productId, quantity: 1 }], requestId: randomUUID(), expectedTotalMillimes: 11000,
+        storeId, items: [{ productId, quantity: 2, customization: { harissaLevel: 0, removedIngredients: ["Olives"], supplementSlugs: ["fromage"] } }],
+        requestId: randomUUID(), expectedTotalMillimes: 20_500,
         phone: "22667788", location: { lat: 36.85372, lng: 10.25989 },
       } });
       expect(response.status()).toBe(201);
       return (await response.json()).data.id as string;
     };
     const orderId = await place();
+    await client.query('UPDATE "Product" SET image = NULL, ingredients = ARRAY[\'Cheddar\'] WHERE id = $1', [productId]);
     const action = `/api/courier/orders/${orderId}`;
     const update = (actor: APIRequestContext, url: string, status: string) =>
       actor.patch(url, { headers: sameOrigin, data: { status } });
@@ -363,6 +371,17 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
     await expect(rival.getByRole("heading", { name: "Commandes à livrer" })).toBeVisible();
     await courier.goto("/livreur/commandes");
     await courier.getByRole("link", { name: /Cuisine à livrer.*En attente/ }).click();
+    const articles = courier.getByRole("region", { name: "Articles commandés" });
+    await expect(articles.getByRole("img", { name: "Mlewi à livrer" })).toHaveAttribute("src", /mlewi-thon\.webp/);
+    await expect(articles.getByText("2 × 8,500 DT")).toBeVisible();
+    await expect(articles.getByText("17,000 DT", { exact: true })).toBeVisible();
+    await expect(articles.getByText("Ingrédients · Thon", { exact: true })).toBeVisible();
+    await expect(articles.getByText("Sans Olives", { exact: true })).toBeVisible();
+    await expect(articles.getByText("+ Fromage · 1,000 DT par article", { exact: true })).toBeVisible();
+    const totals = courier.getByRole("region", { name: "Récapitulatif" });
+    await expect(totals.getByText("Frais de service")).toBeVisible();
+    await expect(totals.getByText("Frais de livraison")).toBeVisible();
+    await expect(totals.getByText("20,500 DT", { exact: true })).toBeVisible();
     await expect(courier.getByRole("link", { name: /Appeler le restaurant/ })).toHaveAttribute("href", "tel:+21653100000");
     await expect(courier.getByRole("link", { name: "GPS restaurant" })).toHaveAttribute("href", /destination=36\.85%2C10\.25/);
     await expect(courier.getByRole("link", { name: "GPS client" })).toHaveCount(0);
@@ -377,7 +396,16 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
     await expect(courier.getByText("Récupérée", { exact: true })).toBeVisible();
     await expect(customerStatus.getByText("Récupérée", { exact: true })).toBeVisible({ timeout: 10_000 });
 
-    const race = `/api/courier/orders/${await place()}`;
+    await client.query('UPDATE "Product" SET image = $2, ingredients = ARRAY[\'Thon\', \'Olives\'] WHERE id = $1', [productId, cataloguePhoto]);
+    const legacyOrderId = await place();
+    await client.query(
+      `UPDATE "DeliveryOrder" SET items = (SELECT jsonb_agg(item - 'image' - 'ingredients' - 'supplements') FROM jsonb_array_elements(items) AS item)
+       WHERE id = $1`, [legacyOrderId],
+    );
+    await courier.goto(`/livreur/commandes/${legacyOrderId}`);
+    await expect(articles.getByRole("img", { name: "Mlewi à livrer" })).toHaveAttribute("src", /mlewi-thon\.webp/);
+    await expect(articles.getByText("Ingrédients du menu · Thon", { exact: true })).toBeVisible();
+    const race = `/api/courier/orders/${legacyOrderId}`;
     const responses = await Promise.all([update(courier.request, race, "ACCEPTED"), update(rival.request, race, "ACCEPTED")]);
     expect(responses.map((res) => res.status()).sort()).toEqual([200, 409]);
   } finally {

@@ -8,7 +8,7 @@ export const drinkCategory = "Boissons";
 export const maxSellingPriceMillimes = 10_000_000;
 export const maxSelectedSupplements = 12;
 const millimes = z.number().int().min(0).max(maxSellingPriceMillimes);
-const catalogImage = z.string().max(240).regex(/^\/catalog\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|jpe?g)$/);
+export const catalogImage = z.string().max(240).regex(/^\/catalog\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|jpe?g)$/);
 const priceSchema = z.strictObject({
   storePriceMillimes: millimes.nullable().optional(),
   commissionMillimes: millimes.optional(),

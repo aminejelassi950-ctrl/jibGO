@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { conflict, forbidden } from "@/lib/errors";
 import { hasRole } from "@/modules/authorization/policy";
 import { quoteCart } from "@/modules/cart/service";
+import { catalogImage } from "@/modules/catalog/schema";
 import { profileDto } from "@/modules/users/dto";
 import { lockUser, profileSelect } from "@/modules/users/repository";
 import { orderedItemsSchema, type CourierOrderUpdate, type DeliveryOrderInput } from "./schema";
@@ -47,8 +48,8 @@ export function placeOrder(userId: string, input: DeliveryOrderInput) {
       data: {
         userId, storeId: input.storeId, requestId: input.requestId, storeName: quote.storeName,
         phone: input.phone, latitude: input.location.lat, longitude: input.location.lng,
-        items: quote.lines.map(({ productId, name, quantity, sellingPriceMillimes, harissaLevel, removedIngredients, supplementNames }) => ({
-          productId, name, quantity, sellingPriceMillimes, harissaLevel, removedIngredients, supplementNames,
+        items: quote.lines.map(({ productId, name, image, quantity, sellingPriceMillimes, ingredients, harissaLevel, removedIngredients, supplementNames, supplements }) => ({
+          productId, name, image, quantity, sellingPriceMillimes, ingredients, harissaLevel, removedIngredients, supplementNames, supplements,
         })),
         subtotalMillimes: BigInt(quote.subtotalMillimes),
         serviceFeeMillimes: quote.serviceFeeMillimes, deliveryFeeMillimes: quote.deliveryFeeMillimes,
@@ -91,17 +92,43 @@ export async function findCourierOrder(courierId: string, id: string) {
     where: { id, ...courierScope(courierId) },
     select: {
       ...cardSelect, courierId: true, items: true, phone: true, latitude: true, longitude: true,
+      storeId: true, acceptedAt: true, pickedUpAt: true,
+      subtotalMillimes: true, serviceFeeMillimes: true, deliveryFeeMillimes: true,
       store: { select: { name: true, logo: true, address: true, phone: true, latitude: true, longitude: true } },
     },
   });
   if (!order) return null;
+  const items = orderedItemsSchema.safeParse(order.items).data ?? [];
+  const missingDetails = new Set(items.filter((item) => !item.image || item.ingredients === undefined).map(({ productId }) => productId));
+  const catalogue = missingDetails.size ? await db().product.findMany({
+    where: { storeId: order.storeId, id: { in: [...missingDetails] } },
+    select: { id: true, image: true, ingredients: true },
+  }) : [];
+  const byId = new Map(catalogue.map((product) => [product.id, product]));
+
   return {
     ...orderCard(order),
     pickup: order.store,
-    items: orderedItemsSchema.safeParse(order.items).data ?? [],
+    acceptedAt: order.acceptedAt,
+    pickedUpAt: order.pickedUpAt,
+    subtotalMillimes: Number(order.subtotalMillimes),
+    serviceFeeMillimes: order.serviceFeeMillimes,
+    deliveryFeeMillimes: order.deliveryFeeMillimes,
+    items: items.map((item) => {
+      const product = byId.get(item.productId);
+      return {
+        ...item,
+        image: item.image ?? catalogImage.safeParse(product?.image).data ?? null,
+        menuIngredients: item.ingredients === undefined
+          ? product?.ingredients.filter((ingredient) => !item.removedIngredients.includes(ingredient))
+          : undefined,
+      };
+    }),
     customer: order.courierId === courierId ? { phone: order.phone, lat: order.latitude, lng: order.longitude } : null,
   };
 }
+
+export type CourierOrder = NonNullable<Awaited<ReturnType<typeof findCourierOrder>>>;
 
 export function updateCourierOrder(courierId: string, id: string, status: CourierOrderUpdate) {
   return db().$transaction(async (tx) => {

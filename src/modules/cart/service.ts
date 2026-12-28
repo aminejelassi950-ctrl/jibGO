@@ -15,7 +15,7 @@ export async function quoteCart({ storeId, items }: CartQuoteInput, reader: Pick
       products: {
         where: { id: { in: productIds }, available: true },
         select: {
-          id: true, name: true, sellingPriceMillimes: true, ingredients: true, harissaDefault: true,
+          id: true, name: true, image: true, sellingPriceMillimes: true, ingredients: true, harissaDefault: true,
           supplements: { select: { slug: true, name: true, sellingPriceMillimes: true } },
         },
       },
@@ -38,10 +38,13 @@ export async function quoteCart({ storeId, items }: CartQuoteInput, reader: Pick
     const sellingPriceMillimes = supplements.reduce((price, option) => price + option.sellingPriceMillimes, product.sellingPriceMillimes);
     return {
       productId, name: product.name, quantity, sellingPriceMillimes,
+      image: product.image,
+      ingredients: product.ingredients.filter((ingredient) => !removedIngredients.includes(ingredient)),
       lineKey: cartLineKey(item),
       harissaLevel: harissaLevel ?? product.harissaDefault,
       removedIngredients,
       supplementNames: supplements.map(({ name }) => name),
+      supplements: supplements.map(({ name, sellingPriceMillimes }) => ({ name, sellingPriceMillimes })),
       subtotalMillimes: quantity * sellingPriceMillimes,
     };
   });

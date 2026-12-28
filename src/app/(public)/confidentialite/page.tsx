@@ -7,6 +7,7 @@ export default function Confidentialite() {
       <p>JIBGO utilise votre nom, votre adresse e-mail, votre téléphone et les informations de votre candidature pour gérer votre compte et vérifier les demandes professionnelles.</p>
       <p>La connexion avec Google transmet les informations nécessaires à l’identification de votre compte. Vous pouvez modifier les coordonnées de votre profil dans votre espace.</p>
       <p>La localisation est facultative. Le navigateur demande votre autorisation si vous choisissez la position de votre appareil. Vous pouvez enregistrer, modifier ou supprimer ce point depuis votre compte. La carte interactive est fournie par Google Maps.</p>
+      <p>Pour une livraison, le numéro de téléphone et le point confirmé sont enregistrés avec la commande. Le livreur qui accepte la commande peut consulter ces informations pour la livrer. La carte de livraison utilise Google Maps ou OpenStreetMap selon la configuration.</p>
     </div>
   </main>;
 }

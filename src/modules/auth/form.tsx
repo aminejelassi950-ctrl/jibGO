@@ -27,7 +27,7 @@ const primaryLink = "font-bold text-primary underline-offset-4 hover:underline";
 const paired = "grid gap-4 sm:grid-cols-2";
 const continueTo = "/account/continue";
 
-function GoogleButton({ enabled }: { enabled: boolean }) {
+function GoogleButton({ enabled, returnTo = continueTo }: { enabled: boolean; returnTo?: string }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -35,7 +35,7 @@ function GoogleButton({ enabled }: { enabled: boolean }) {
     setPending(true);
     setError("");
     try {
-      await signIn("google", { redirectTo: continueTo });
+      await signIn("google", { redirectTo: returnTo });
     } catch {
       setError("Connexion Google indisponible. Réessayez dans quelques instants.");
     } finally {
@@ -53,27 +53,27 @@ function GoogleButton({ enabled }: { enabled: boolean }) {
   </div>;
 }
 
-export function LoginForm({ google, error }: { google: boolean; error: boolean }) {
+export function LoginForm({ google, error, returnTo, compact }: { google: boolean; error: boolean; returnTo?: string; compact?: boolean }) {
   const form = useForm({ resolver: zodResolver(loginSchema), defaultValues: { email: "", password: "" } });
   const mutation = useMutation({
     async mutationFn({ email, password }: z.output<typeof loginSchema>) {
       const csrfToken = await getCsrfToken();
       const response = await fetch("/api/auth/callback/credentials", {
         method: "POST", headers: { "X-Auth-Return-Redirect": "1" },
-        body: new URLSearchParams({ email, password, csrfToken: csrfToken ?? "", callbackUrl: continueTo }),
+        body: new URLSearchParams({ email, password, csrfToken: csrfToken ?? "", callbackUrl: returnTo ?? continueTo }),
       });
       if (response.status === 429) throw new Error("Trop de tentatives. Veuillez réessayer dans quelques minutes.");
       const result = await response.json();
       if (!response.ok || !result.url || new URL(result.url, window.location.origin).searchParams.has("error")) {
         throw new Error(loginError);
       }
-      window.location.replace(continueTo);
+      window.location.replace(returnTo ?? continueTo);
     },
   });
   return <>
-    <FormTitle title="Bon retour !">Connectez-vous à votre espace JIBGO.</FormTitle>
+    {!compact && <FormTitle title="Bon retour !">Connectez-vous à votre espace JIBGO.</FormTitle>}
     <div className="grid gap-5">
-      <GoogleButton enabled={google} />
+      <GoogleButton enabled={google} returnTo={returnTo} />
       <form noValidate onSubmit={form.handleSubmit((data) => mutation.mutate(data))} className="grid gap-4">
         <Field id="email" label="Adresse e-mail" type="email" autoComplete="username" placeholder="vous@exemple.tn" error={form.formState.errors.email?.message} {...form.register("email")} />
         <Field id="password" label="Mot de passe" type="password" autoComplete="current-password" error={form.formState.errors.password?.message} {...form.register("password")} />
@@ -81,7 +81,7 @@ export function LoginForm({ google, error }: { google: boolean; error: boolean }
         <FormError message={mutation.error?.message ?? (error ? loginError : undefined)} />
         <Submit busy={mutation.isPending} className="w-full">Se connecter <ArrowRight aria-hidden /></Submit>
       </form>
-      <p className="text-center text-sm text-muted-foreground">Vous découvrez JIBGO ? <Link href="/register" className={primaryLink}>Créer un compte</Link></p>
+      <p className="text-center text-sm text-muted-foreground">Vous découvrez JIBGO ? <Link href={returnTo ? { pathname: "/register", query: { retour: returnTo } } : "/register"} className={primaryLink}>Créer un compte</Link></p>
     </div>
   </>;
 }
@@ -93,7 +93,13 @@ const options = [
   { role: "LIVREUR", label: "Livreur", icon: Bike },
 ] as const;
 
-export function SignupForm({ google, initialRole, user }: { google?: boolean; initialRole: AccountRole; user?: UserDto }) {
+export function SignupForm({ google, initialRole, user, returnTo, onComplete }: {
+  google?: boolean;
+  initialRole: AccountRole;
+  user?: Pick<UserDto, "firstName" | "lastName" | "phone">;
+  returnTo?: string;
+  onComplete?: (user: UserDto) => void;
+}) {
   const router = useRouter();
   const registerMode = !user;
   const schema = registerMode ? registerSchema : onboardingSchema;
@@ -111,7 +117,8 @@ export function SignupForm({ google, initialRole, user }: { google?: boolean; in
       if (registerMode) return api<{ message: string }>("/api/auth/register", input);
       const updated = await api<UserDto>("/api/users/me", input, "PATCH");
       toast.success("Votre profil est prêt.");
-      router.replace(destination(updated));
+      if (onComplete) onComplete(updated);
+      else router.replace(destination(updated));
       router.refresh();
       return null;
     },
@@ -129,19 +136,20 @@ export function SignupForm({ google, initialRole, user }: { google?: boolean; in
     }
   });
   const { errors } = form.formState;
+  const loginHref = returnTo ? { pathname: "/login", query: { retour: returnTo } } : "/login";
 
   if (registerMode && mutation.data) return <>
     <FormTitle title="Consultez votre boîte e-mail">{mutation.data.message}</FormTitle>
     <p className="mb-5 text-sm text-muted-foreground">Un compte existe déjà à cette adresse ? Utilisez la connexion ou la réinitialisation du mot de passe.</p>
-    <Button asChild className="min-h-11 rounded-full px-5"><Link href="/login">Retour à la connexion</Link></Button>
+    <Button asChild className="min-h-11 rounded-full px-5"><Link href={loginHref}>Retour à la connexion</Link></Button>
   </>;
 
   return <>
-    <FormTitle title={registerMode ? "Créer mon compte" : "Complétez votre profil"}>
+    {!onComplete && <FormTitle title={registerMode ? "Créer mon compte" : "Complétez votre profil"}>
       {registerMode ? "Choisissez l’espace que vous souhaitez rejoindre." : "Renseignez vos coordonnées et choisissez votre espace."}
-    </FormTitle>
+    </FormTitle>}
     <form noValidate onSubmit={validateAndSubmit} className="grid gap-4">
-      <fieldset>
+      {onComplete ? <input type="hidden" {...form.register("role")} value="CLIENT" /> : <fieldset>
         <legend className="mb-2 text-sm font-bold">Type de compte</legend>
         <div className="grid grid-cols-3 gap-2">
           {options.map(({ role: value, label, icon: Icon }) => <label key={value} className="relative">
@@ -152,7 +160,7 @@ export function SignupForm({ google, initialRole, user }: { google?: boolean; in
             </span>
           </label>)}
         </div>
-      </fieldset>
+      </fieldset>}
       <div className={paired}>
         <Field id="firstName" label="Prénom" autoComplete="given-name" error={errors.firstName?.message} {...form.register("firstName")} />
         <Field id="lastName" label="Nom" autoComplete="family-name" error={errors.lastName?.message} {...form.register("lastName")} />
@@ -185,11 +193,11 @@ export function SignupForm({ google, initialRole, user }: { google?: boolean; in
         {errors.acceptPrivacy && <p id="privacy-error" className="text-destructive">{errors.acceptPrivacy.message}</p>}
       </div>
       <FormError message={mutation.error?.message ?? errors.root?.message} />
-      <Submit busy={mutation.isPending} className="w-full">{registerMode ? "Créer mon compte" : "Enregistrer mon profil"} <ArrowRight aria-hidden /></Submit>
+      <Submit busy={mutation.isPending} className="w-full">{registerMode ? "Créer mon compte" : onComplete ? "Continuer vers la livraison" : "Enregistrer mon profil"} <ArrowRight aria-hidden /></Submit>
     </form>
     {registerMode && <div className="mt-5 grid gap-4">
-      <GoogleButton enabled={Boolean(google)} />
-      <p className="text-center text-sm text-muted-foreground">Vous avez déjà un compte ? <Link href="/login" className={primaryLink}>Se connecter</Link></p>
+      <GoogleButton enabled={Boolean(google)} returnTo={returnTo} />
+      <p className="text-center text-sm text-muted-foreground">Vous avez déjà un compte ? <Link href={loginHref} className={primaryLink}>Se connecter</Link></p>
     </div>}
   </>;
 }

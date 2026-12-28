@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { readdir, readFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { Client } from "pg";
@@ -10,6 +11,7 @@ const outbox = process.env.JIBGO_E2E_OUTBOX!;
 const email = `client-${run}@jibgo.test`;
 const applicant = `applicant-${run}@jibgo.test`;
 const admin = `admin-${run}@jibgo.test`;
+const secondCourier = `coursier-${run}@jibgo.test`;
 const password = "Brik-et-citron-773!";
 const newPassword = "Brik-citron-renouvelé-884!";
 const bootstrapPassword = `test-bootstrap-${run}`;
@@ -77,9 +79,9 @@ test.afterAll(async () => {
   const client = new Client({ connectionString: process.env.TEST_E2E_DATABASE_URL });
   await client.connect();
   try {
-    await client.query('DELETE FROM "AuditLog" WHERE "targetId" IN (SELECT id FROM "User" WHERE email = ANY($1))', [[email, admin, applicant]]);
-    await client.query('DELETE FROM "VerificationToken" WHERE identifier = ANY($1)', [[email, applicant]]);
-    await client.query('DELETE FROM "User" WHERE email = ANY($1)', [[email, admin, applicant]]);
+    await client.query('DELETE FROM "AuditLog" WHERE "targetId" IN (SELECT id FROM "User" WHERE email = ANY($1))', [[email, admin, applicant, secondCourier]]);
+    await client.query('DELETE FROM "VerificationToken" WHERE identifier = ANY($1)', [[email, applicant, secondCourier]]);
+    await client.query('DELETE FROM "User" WHERE email = ANY($1)', [[email, admin, applicant, secondCourier]]);
   } finally {
     await client.end();
     await rm(outbox, { recursive: true, force: true });
@@ -143,8 +145,8 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
     window.dispatchEvent(new Event("jibgo:cart"));
   });
   await expect(header.getByRole("link", { name: "Panier, 2 articles" })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Boutique de test/ })).toHaveAttribute("href", "/commerces/boutique-test#panier");
-  await expect(page.getByRole("link", { name: /Restaurant de test/ })).toHaveAttribute("href", "/commerces/restaurant-test#panier");
+  await expect(page.getByRole("link", { name: /Boutique de test/ })).toHaveAttribute("href", "/paniers/boutique-test");
+  await expect(page.getByRole("link", { name: /Restaurant de test/ })).toHaveAttribute("href", "/paniers/restaurant-test");
 
   for (const path of ["/login", "/register?role=PROVIDER"]) {
     const response = await page.request.get(path, { maxRedirects: 0 });
@@ -210,6 +212,181 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
   await expect(header.getByRole("link", { name: "Inscription" })).toBeVisible();
   expect((await me(signedOutContext.request)).status()).toBe(401);
   await signedOutContext.close();
+});
+
+test("edits one restaurant basket and places a single delivery after signing in", async ({ page, context, browser }) => {
+  const slug = `livraison-test-${run}`;
+  const suffix = run.replaceAll("-", "");
+  const storeId = `cds${suffix}`;
+  const productId = `cdp${suffix}`;
+  const drinkId = `cdd${suffix}`;
+  const client = new Client({ connectionString: process.env.TEST_E2E_DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query(
+      'INSERT INTO "Store" (id, slug, name, type, published, logo) VALUES ($1, $2, $3, \'RESTAURANT\', true, $4)',
+      [storeId, slug, "Livraison de test", "/catalog/mlewi-eljanoub/logo.webp"],
+    );
+    await client.query(
+      `INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes", ingredients, "harissaDefault")
+       VALUES ($1, $2, 'mlewi', 'Mlewi de livraison', 'Mlewis', 7500, ARRAY['Olives'], 50),
+              ($3, $2, 'boisson', 'Boisson de livraison', 'Boissons', 1500, ARRAY[]::TEXT[], NULL)`,
+      [productId, storeId, drinkId],
+    );
+    await context.setGeolocation({ latitude: 36.85372, longitude: 10.25989, accuracy: 10 });
+    await context.grantPermissions(["geolocation"], { origin });
+    await page.route("https://maps.googleapis.com/maps/api/js?*", (route) => route.abort());
+    await page.goto(`/commerces/${slug}`);
+    await page.getByRole("button", { name: "Ajouter Mlewi de livraison", exact: true }).click();
+    await page.getByRole("dialog").getByRole("button", { name: /Ajouter au panier/ }).click();
+    await page.getByRole("link", { name: "Ouvrir le panier" }).click();
+    await expect(page).toHaveURL(`${origin}/paniers/${slug}`);
+
+    const basket = page.getByRole("complementary", { name: "Panier" });
+    await basket.getByRole("button", { name: "Modifier Mlewi de livraison" }).click();
+    const editor = page.getByRole("dialog", { name: "Mlewi de livraison" });
+    await editor.getByRole("checkbox", { name: "Olives" }).uncheck();
+    await editor.getByRole("slider", { name: "Harissa" }).press("Home");
+    await editor.getByRole("button", { name: "Augmenter la quantité" }).click();
+    await editor.getByRole("button", { name: /Enregistrer/ }).click();
+    await expect(basket.getByText("Sans Olives")).toBeVisible();
+    await basket.getByText("Ajouter une boisson", { exact: true }).click();
+    await basket.getByRole("button", { name: "Ajouter Boisson de livraison au panier" }).click();
+    await expect(basket.locator("dl").getByText("20,000 DT", { exact: true })).toBeVisible();
+
+    await basket.getByRole("button", { name: "Continuer vers la livraison" }).click();
+    const login = page.getByRole("dialog", { name: "Connectez-vous pour commander" });
+    await expect(login.getByRole("button", { name: "Continuer avec Google" })).toBeVisible();
+    await login.getByLabel("Adresse e-mail").fill(applicant);
+    await login.getByLabel("Mot de passe", { exact: true }).fill(password);
+    await login.getByRole("button", { name: "Se connecter" }).click();
+    await expect(page).toHaveURL(`${origin}/paniers/${slug}?checkout=1`);
+    const phone = page.getByRole("dialog", { name: "Téléphone de livraison" });
+    await expect(phone.getByLabel("Téléphone tunisien")).toHaveValue("+21622555555");
+    await phone.getByLabel("Téléphone tunisien").fill("22667788");
+    await phone.getByRole("button", { name: "Continuer vers la carte" }).click();
+    const map = page.getByRole("dialog", { name: "Choisir le lieu de livraison" });
+    await expect(map.getByRole("button", { name: /Confirmer ma commande/ })).toBeDisabled();
+    await map.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
+    await expect(map.getByText(/36\.853720, 10\.259890/)).toBeVisible();
+    const created = page.waitForResponse((response) => response.url() === `${origin}/api/orders` && response.request().method() === "POST");
+    await map.getByRole("button", { name: /Confirmer ma commande/ }).click();
+    const response = await created;
+    expect(response.status()).toBe(201);
+    const orderInput = response.request().postDataJSON();
+    await expect(page).toHaveURL(/\/commandes\/c[a-z0-9]+$/);
+    const orderId = new URL(page.url()).pathname.split("/").at(-1);
+    await expect(page.getByRole("heading", { name: "Commande enregistrée" })).toBeVisible();
+    await expect(page.getByRole("status").getByText("En attente", { exact: true })).toBeVisible();
+    const orderLink = page.getByRole("banner").getByRole("link", { name: "Mes commandes, 1 en attente" });
+    await expect(orderLink).toBeVisible();
+    const customerOrders = await page.request.get("/api/orders");
+    expect((await customerOrders.json()).data).toContainEqual(expect.objectContaining({ id: orderId, status: "PENDING" }));
+    const retry = await page.request.post("/api/orders", { headers: sameOrigin, data: orderInput });
+    expect((await retry.json()).data.id).toBe(orderId);
+    const rows = (await client.query('SELECT * FROM "DeliveryOrder" WHERE "storeId" = $1', [storeId])).rows;
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ phone: "+21622667788", latitude: 36.85372, longitude: 10.25989, totalMillimes: "20000", status: "PENDING" });
+    expect(rows[0].items[0]).toMatchObject({ quantity: 2, harissaLevel: 0, removedIngredients: ["Olives"] });
+    await page.getByRole("link", { name: "Retour à mes paniers" }).click();
+    await expect(page.getByText("Vos paniers sont vides.")).toBeVisible();
+
+    const guest = await browser.newContext({ baseURL: origin });
+    try {
+      expect((await guest.request.get(`/commandes/${orderId}`, { maxRedirects: 0 })).headers().location).toBe("/login");
+    } finally {
+      await guest.close();
+    }
+  } finally {
+    await client.query('DELETE FROM "DeliveryOrder" WHERE "storeId" = $1', [storeId]);
+    await client.query('DELETE FROM "Store" WHERE id = $1', [storeId]);
+    await client.end();
+  }
+});
+
+test("assigns a pending order once and shows pickup to the customer", async ({ page, browser }) => {
+  const suffix = run.replaceAll("-", "");
+  const storeId = `cps${suffix}`;
+  const productId = `cpp${suffix}`;
+  const courierContext = await browser.newContext({ baseURL: origin, viewport: { width: 390, height: 844 } });
+  const otherContext = await browser.newContext({ baseURL: origin });
+  const client = new Client({ connectionString: process.env.TEST_E2E_DATABASE_URL });
+  await client.connect();
+  try {
+    const signup = await otherContext.request.post("/api/auth/register", { headers: sameOrigin, data: {
+      firstName: "Omar", lastName: "Marsa", email: secondCourier, phone: "22445678", password, confirmation: password,
+      acceptTerms: true, acceptPrivacy: true, role: "CLIENT",
+    } });
+    expect(signup.status()).toBe(202);
+    const link = new URL(await mailLink(secondCourier, "verify-email"));
+    const token = new URLSearchParams(link.hash.slice(1)).get("token");
+    expect((await otherContext.request.post("/api/auth/verify-email", { headers: sameOrigin, data: { token, password } })).status()).toBe(200);
+    await client.query(
+      `INSERT INTO "UserRole" ("userId", role, approval, "updatedAt")
+       SELECT id, 'LIVREUR', 'APPROVED', CURRENT_TIMESTAMP FROM "User" WHERE email = ANY($1)`,
+      [[admin, secondCourier]],
+    );
+    await client.query(
+      `INSERT INTO "Store" (id, slug, name, type, published, phone, address, latitude, longitude)
+       VALUES ($1, $2, 'Cuisine à livrer', 'RESTAURANT', true, '+21653100000', '13 avenue de test', 36.85, 10.25)`,
+      [storeId, `course-test-${run}`],
+    );
+    await client.query(
+      `INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes")
+       VALUES ($1, $2, 'mlewi', 'Mlewi à livrer', 'Mlewis', 7500)`, [productId, storeId],
+    );
+
+    await signIn(page, applicant, password);
+    await expect(page).toHaveURL(/\/client\/dashboard$/);
+    const place = async () => {
+      const response = await page.request.post("/api/orders", { headers: sameOrigin, data: {
+        storeId, items: [{ productId, quantity: 1 }], requestId: randomUUID(), expectedTotalMillimes: 11000,
+        phone: "22667788", location: { lat: 36.85372, lng: 10.25989 },
+      } });
+      expect(response.status()).toBe(201);
+      return (await response.json()).data.id as string;
+    };
+    const orderId = await place();
+    const action = `/api/courier/orders/${orderId}`;
+    const update = (actor: APIRequestContext, url: string, status: string) =>
+      actor.patch(url, { headers: sameOrigin, data: { status } });
+    expect((await update(page.request, action, "ACCEPTED")).status()).toBe(403);
+
+    await page.goto(`/commandes/${orderId}`);
+    const customerStatus = page.getByRole("status");
+    await expect(customerStatus.getByText("En attente", { exact: true })).toBeVisible();
+    const courier = await courierContext.newPage();
+    const rival = await otherContext.newPage();
+    await Promise.all([signIn(courier, admin, bootstrapPassword), signIn(rival, secondCourier, password)]);
+    await expect(rival).toHaveURL(/\/livreur\/dashboard$/);
+    await rival.getByRole("link", { name: "Voir les commandes à livrer" }).click();
+    await expect(rival.getByRole("heading", { name: "Commandes à livrer" })).toBeVisible();
+    await courier.goto("/livreur/commandes");
+    await courier.getByRole("link", { name: /Cuisine à livrer.*En attente/ }).click();
+    await expect(courier.getByRole("link", { name: /Appeler le restaurant/ })).toHaveAttribute("href", "tel:+21653100000");
+    await expect(courier.getByRole("link", { name: "GPS restaurant" })).toHaveAttribute("href", /destination=36\.85%2C10\.25/);
+    await expect(courier.getByRole("link", { name: "GPS client" })).toHaveCount(0);
+    expect(await (await courier.request.get(courier.url())).text()).not.toContain("+21622667788");
+    expect((await update(courier.request, action, "PICKED_UP")).status()).toBe(409);
+    await courier.getByRole("button", { name: "Accepter la commande" }).click();
+    await expect(courier.getByRole("link", { name: /Appeler le client/ })).toHaveAttribute("href", "tel:+21622667788");
+    await expect(courier.getByRole("link", { name: "GPS client" })).toHaveAttribute("href", /destination=36\.85372%2C10\.25989/);
+    expect((await rival.request.get(`/livreur/commandes/${orderId}`)).status()).toBe(404);
+    await expect(customerStatus.getByText("Acceptée", { exact: true })).toBeVisible({ timeout: 10_000 });
+    await courier.getByRole("button", { name: "Confirmer le retrait" }).click();
+    await expect(courier.getByText("Récupérée", { exact: true })).toBeVisible();
+    await expect(customerStatus.getByText("Récupérée", { exact: true })).toBeVisible({ timeout: 10_000 });
+
+    const race = `/api/courier/orders/${await place()}`;
+    const responses = await Promise.all([update(courier.request, race, "ACCEPTED"), update(rival.request, race, "ACCEPTED")]);
+    expect(responses.map((res) => res.status()).sort()).toEqual([200, 409]);
+  } finally {
+    await courierContext.close();
+    await otherContext.close();
+    await client.query('DELETE FROM "DeliveryOrder" WHERE "storeId" = $1', [storeId]);
+    await client.query('DELETE FROM "Store" WHERE id = $1', [storeId]);
+    await client.end();
+  }
 });
 
 test("approves and revokes a role, audits changes, and suspends an existing session", async ({ page, browser }) => {

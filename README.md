@@ -104,6 +104,14 @@ Use `ingredients` for the list of removable ingredient names and `harissaDefault
 
 The browser saves a separate basket per store. `/api/cart/quote` validates that all products belong to the selected store, reads current selling prices from PostgreSQL, and adds a 1,500 DT service fee and a 2,000 DT delivery fee once per basket.
 
+### Delivery checkout
+
+Open **Mes paniers** to see each store's logo and quoted total. The store basket lets customers edit quantities and product options or add drinks. Checkout returns to the same basket after sign-in, confirms a Tunisian phone number, and requires a selected delivery point. The map accepts a tap, device GPS with permission, or coordinates. It uses Google Maps when configured and [OpenStreetMap tiles](https://operations.osmfoundation.org/policies/tiles/) otherwise.
+
+`POST /api/orders` verifies the active client and the current total, then records the order, phone, and delivery point for one store. Repeating a submission with the same request ID returns the original order. The customer's receipt is at `/commandes/[id]`.
+
+**Mes commandes** appears beside the basket and displays a badge for pending orders. The list and receipts refresh their statuses automatically. Approved couriers use **Espace livreur → Commandes** to view pending orders and pickup details. Accepting assigns the order to one courier, who can then call the customer, open GPS directions, and confirm pickup. Statuses progress from **En attente** to **Acceptée** to **Récupérée**.
+
 ## Hosting
 
 The repository includes a [Render Blueprint](render.yaml) for a small paid Node web service with persistent PostgreSQL in Frankfurt. Review the plans and approve provisioning before applying the Blueprint. Set the canonical HTTPS hostname and SMTP values in the service environment. The Blueprint installs the locked dependencies, runs `pnpm build`, applies migrations with `pnpm db:deploy` before release, and checks database readiness at `/api/health`. Its PostgreSQL service uses the private network and blocks public database connections by default. Bootstrap the administrator from the web service shell. [Render Blueprint reference](https://render.com/docs/blueprint-spec), [Render pricing](https://render.com/pricing), [Render database networking](https://render.com/docs/postgresql-creating-connecting)

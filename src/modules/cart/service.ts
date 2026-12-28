@@ -1,3 +1,4 @@
+import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { conflict } from "@/lib/errors";
 import { cartLineKey, type CartQuoteInput } from "./schema";
@@ -5,11 +6,12 @@ import { cartLineKey, type CartQuoteInput } from "./schema";
 const serviceFeeMillimes = 1_500;
 const deliveryFeeMillimes = 2_000;
 
-export async function quoteCart({ storeId, items }: CartQuoteInput) {
+export async function quoteCart({ storeId, items }: CartQuoteInput, reader: Pick<Prisma.TransactionClient, "store"> = db()) {
   const productIds = [...new Set(items.map(({ productId }) => productId))];
-  const store = await db().store.findFirst({
+  const store = await reader.store.findFirst({
     where: { id: storeId, published: true },
     select: {
+      name: true,
       products: {
         where: { id: { in: productIds }, available: true },
         select: {
@@ -37,13 +39,15 @@ export async function quoteCart({ storeId, items }: CartQuoteInput) {
     return {
       productId, name: product.name, quantity, sellingPriceMillimes,
       lineKey: cartLineKey(item),
+      harissaLevel: harissaLevel ?? product.harissaDefault,
+      removedIngredients,
       supplementNames: supplements.map(({ name }) => name),
       subtotalMillimes: quantity * sellingPriceMillimes,
     };
   });
   const subtotalMillimes = lines.reduce((sum, line) => sum + line.subtotalMillimes, 0);
   return {
-    lines, subtotalMillimes, serviceFeeMillimes, deliveryFeeMillimes,
+    storeName: store.name, lines, subtotalMillimes, serviceFeeMillimes, deliveryFeeMillimes,
     totalMillimes: subtotalMillimes + serviceFeeMillimes + deliveryFeeMillimes,
   };
 }

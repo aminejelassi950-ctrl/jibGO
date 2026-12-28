@@ -9,12 +9,12 @@ export async function PublicHeader() {
   const user = await currentUser();
   return <header className={`border-b border-[#eef0eb] bg-white ${user ? "sticky top-0 z-20" : ""}`}>
     <nav aria-label="Navigation principale" className="mx-auto flex min-h-[77px] max-w-[1280px] items-center justify-between gap-2 px-4 min-[360px]:gap-3 min-[360px]:px-5 md:px-12">
-      <Brand />
+      <Brand compact={Boolean(user)} />
       <div className="hidden items-center gap-2 md:flex">
         <Link href="/commerces" className="rounded-md px-3 py-2 text-sm font-bold text-muted-foreground hover:text-primary">Commerces</Link>
         {!user && <Link href="/#espaces" className="rounded-md px-3 py-2 text-sm font-bold text-muted-foreground hover:text-primary">Nos espaces</Link>}
       </div>
-      {user ? <AccountHeader firstName={user.firstName} lastName={user.lastName} image={user.image} onboardingComplete={user.onboardingComplete} /> :
+      {user ? <AccountHeader id={user.id} firstName={user.firstName} lastName={user.lastName} image={user.image} onboardingComplete={user.onboardingComplete} /> :
         <div className="flex items-center gap-2 sm:gap-4">
           <Button asChild variant="ghost" className="min-h-11 rounded-full px-2 font-bold sm:px-4"><Link href="/login">Connexion</Link></Button>
           <Button asChild className="min-h-11 rounded-full px-3 font-bold min-[360px]:px-4 sm:px-5"><Link href="/register">Inscription <ArrowUpRight className="hidden sm:block" /></Link></Button>

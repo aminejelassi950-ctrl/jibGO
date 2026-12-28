@@ -20,16 +20,18 @@ type MapSelection = {
   marker: google.maps.marker.AdvancedMarkerElement;
 };
 
-export function GoogleMap({ apiKey, mapId, point, onPick }: {
+export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa }: {
   apiKey: string;
   mapId: string;
   point: LocationPoint | null;
   onPick: (point: LocationPoint) => void;
+  center?: LocationPoint;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const selection = useRef<MapSelection>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const { lat, lng } = center;
 
   useEffect(() => {
     const element = host.current;
@@ -54,7 +56,7 @@ export function GoogleMap({ apiKey, mapId, point, onPick }: {
       if (!active || !element) return;
 
       const map = new Map(element, {
-        center: laMarsa, zoom: 15, mapId, clickableIcons: false,
+        center: { lat, lng }, zoom: 15, mapId, clickableIcons: false,
         streetViewControl: false, mapTypeControl: false, fullscreenControl: false,
       });
       marker = new AdvancedMarkerElement({ title: "Point sélectionné" });
@@ -74,7 +76,7 @@ export function GoogleMap({ apiKey, mapId, point, onPick }: {
       element.replaceChildren();
       if (window.gm_authFailure === onFailure) window.gm_authFailure = previousFailure;
     };
-  }, [apiKey, mapId, onPick]);
+  }, [apiKey, mapId, onPick, lat, lng]);
 
   useEffect(() => {
     if (!selection.current || failed) return;

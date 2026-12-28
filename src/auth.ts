@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { authenticate } from "@/modules/auth/service";
 import { loginSchema } from "@/modules/auth/schema";
 import { googleIdentity } from "@/modules/auth/google";
+import { validCheckoutPath } from "@/modules/cart/paths";
 
 export const { auth, handlers } = NextAuth(() => {
   const env = getEnv();
@@ -88,9 +89,17 @@ export const { auth, handlers } = NextAuth(() => {
         return { expires: session.expires, user: { id: token.sub ?? "" } };
       },
       redirect({ url }) {
-        const target = new URL(url, env.AUTH_URL);
-        if (target.origin === env.AUTH_URL.origin && ["/account", "/account/continue", "/login", "/"].includes(target.pathname)) {
-          return new URL(target.pathname, env.AUTH_URL).href;
+        try {
+          const target = new URL(url, env.AUTH_URL);
+          if (target.origin === env.AUTH_URL.origin) {
+            const checkout = validCheckoutPath(target.pathname + target.search);
+            if (checkout) return new URL(checkout, env.AUTH_URL).href;
+            if (["/account", "/account/continue", "/login", "/"].includes(target.pathname)) {
+              return new URL(target.pathname, env.AUTH_URL).href;
+            }
+          }
+        } catch {
+          // An invalid callback uses the account page.
         }
         return new URL("/account", env.AUTH_URL).href;
       },

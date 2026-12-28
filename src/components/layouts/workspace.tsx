@@ -17,8 +17,8 @@ export function Workspace({ user, children }: { user: UserDto; children: React.R
   return <div className="min-h-dvh bg-[#f8faf8]">
     <header className="sticky top-0 z-20 border-b bg-white">
       <div className="mx-auto flex min-h-18 max-w-[1280px] items-center justify-between gap-3 px-5 md:px-12">
-        <Brand />
-        <AccountHeader firstName={user.firstName} lastName={user.lastName} image={user.image} onboardingComplete={user.onboardingComplete} />
+        <Brand compact />
+        <AccountHeader id={user.id} firstName={user.firstName} lastName={user.lastName} image={user.image} onboardingComplete={user.onboardingComplete} />
       </div>
       {user.onboardingComplete && <nav aria-label="Mes espaces" className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-1.5 px-5 pb-2 md:px-12">
         {navigation.filter(({ role }) => hasRole(user, role)).map(({ role, label, href, icon: Icon }) =>

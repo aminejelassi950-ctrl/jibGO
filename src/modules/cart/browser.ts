@@ -10,6 +10,7 @@ const cartKeyPrefix = "jibgo.cart.v2:";
 const changed = "jibgo:cart";
 const browserCartSchema = z.strictObject({
   store: z.strictObject({ id: z.cuid(), slug: storeSlugSchema, name: z.string().max(120) }),
+  checkoutId: z.uuid().optional(),
   items: z.array(cartLineSchema.extend({
     name: z.string().max(120),
     sellingPriceMillimes: z.number().int().min(1).max(maxSellingPriceMillimes * (1 + maxSelectedSupplements)),
@@ -57,7 +58,7 @@ export function readCart(storeId: string) {
 
 export function writeCart(storeId: string, cart: BrowserCart | null) {
   const key = cartKeyPrefix + storeId;
-  const value = cart ? JSON.stringify(cart) : null;
+  const value = cart ? JSON.stringify({ ...cart, checkoutId: cart.checkoutId ?? crypto.randomUUID() }) : null;
   try {
     const storage = window.localStorage;
     const legacy = parse(storage.getItem(legacyKey), storeId);

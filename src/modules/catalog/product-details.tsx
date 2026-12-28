@@ -2,23 +2,27 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { ShoppingBag, X } from "lucide-react";
+import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import type { CartCustomization } from "@/modules/cart/schema";
+import { maxLineQuantity, type CartCustomization } from "@/modules/cart/schema";
 import { formatMillimes } from "./money";
 import type { CatalogProduct, CatalogStore } from "./repository";
 import { drinkCategory, maxSelectedSupplements } from "./schema";
 
-export function ProductDetails({ product, storeType, onClose, onAdd }: {
+export function ProductDetails({ product, storeType, editing, onClose, onSave }: {
   product: CatalogProduct;
   storeType: CatalogStore["type"];
+  editing?: { quantity: number; customization?: CartCustomization };
   onClose: () => void;
-  onAdd: (product: CatalogProduct, customization: CartCustomization) => void;
+  onSave: (product: CatalogProduct, customization: CartCustomization, quantity: number) => boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [harissa, setHarissa] = useState(product.harissaDefault);
-  const [removedIngredients, setRemovedIngredients] = useState<string[]>([]);
-  const [supplementSlugs, setSupplementSlugs] = useState<string[]>([]);
+  const [quantity, setQuantity] = useState(editing?.quantity ?? 1);
+  const [harissa, setHarissa] = useState(product.harissaDefault === null ? null : editing?.customization?.harissaLevel ?? product.harissaDefault);
+  const [removedIngredients, setRemovedIngredients] = useState(() =>
+    product.ingredients.filter((ingredient) => editing?.customization?.removedIngredients?.includes(ingredient)));
+  const [supplementSlugs, setSupplementSlugs] = useState(() =>
+    product.supplements.map(({ slug }) => slug).filter((slug) => editing?.customization?.supplementSlugs?.includes(slug)));
   const unitPrice = product.supplements.reduce((total, supplement) =>
     total + (supplementSlugs.includes(supplement.slug) ? supplement.sellingPriceMillimes : 0), product.sellingPriceMillimes);
 
@@ -84,17 +88,24 @@ export function ProductDetails({ product, storeType, onClose, onAdd }: {
           </fieldset>}
         </div>
       </div>
-      <div className="shrink-0 border-t bg-white p-4">
-        <Button type="button" className="min-h-11 w-full rounded-full font-bold"
+      <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-white p-4">
+        {editing && <div className="flex items-center gap-1" aria-label="Quantité à enregistrer">
+          <Button type="button" size="icon" variant="outline" className="size-11 rounded-full" disabled={quantity === 1}
+            aria-label="Réduire la quantité" onClick={() => setQuantity(quantity - 1)}><Minus aria-hidden /></Button>
+          <span className="min-w-5 text-center text-sm font-bold tabular-nums" aria-live="polite">{quantity}</span>
+          <Button type="button" size="icon" variant="outline" className="size-11 rounded-full" disabled={quantity === maxLineQuantity}
+            aria-label="Augmenter la quantité" onClick={() => setQuantity(quantity + 1)}><Plus aria-hidden /></Button>
+        </div>}
+        <Button type="button" className="min-h-11 flex-1 rounded-full font-bold"
           onClick={() => {
-            dialog.current?.close();
-            onAdd(product, {
+            const saved = onSave(product, {
               harissaLevel: harissa !== null && harissa !== product.harissaDefault ? harissa : undefined,
               removedIngredients: removedIngredients.length ? removedIngredients : undefined,
               supplementSlugs: supplementSlugs.length ? supplementSlugs : undefined,
-            });
+            }, quantity);
+            if (saved) dialog.current?.close();
           }}>
-          <ShoppingBag aria-hidden /> Ajouter au panier · {formatMillimes(unitPrice)}
+          <ShoppingBag aria-hidden /> {editing ? "Enregistrer" : "Ajouter au panier"} · {formatMillimes(unitPrice * quantity)}
         </Button>
       </div>
     </div>

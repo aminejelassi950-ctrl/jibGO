@@ -16,17 +16,17 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
         ],
       },
-      ...["/", "/commerces/:path*", "/paniers", "/:legal(conditions|confidentialite)",
+      ...["/", "/commerces/:path*", "/paniers/:path*", "/commandes/:path*", "/:legal(conditions|confidentialite)",
         "/api/:path*", "/admin/:path*", "/account/:path*", "/onboarding", "/:space(client|provider|livreur)/:path*", "/:page(login|register|forgot-password|reset-password|verify-email)"].map(
         (source) => ({ source, headers: privateCache }),
       ),
-      {
-        source: "/account/location",
+      ...["/account/location", "/paniers/:slug"].map((source) => ({
+        source,
         headers: [
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
           { key: "Referrer-Policy", value: "strict-origin" },
         ],
-      },
+      })),
       { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
     ];
   },

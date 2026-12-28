@@ -67,6 +67,8 @@ model User {
   verificationToken  VerificationToken?
   auditEvents        AuditLog[]    @relation("AuditActor")
   auditTargetEvents  AuditLog[]    @relation("AuditTarget")
+  deliveryOrders     DeliveryOrder[] @relation("CustomerOrders")
+  courierOrders      DeliveryOrder[] @relation("CourierOrders")
 
   @@index([status, createdAt])
   @@index([createdAt, id])
@@ -189,6 +191,7 @@ model Store {
   cover       String?
   published   Boolean    @default(false)
   products    Product[]
+  deliveryOrders DeliveryOrder[]
 
   @@index([published, type, name])
 }
@@ -224,4 +227,40 @@ model ProductSupplement {
   product              Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@id([productId, slug])
+}
+
+enum DeliveryOrderStatus {
+  PENDING
+  ACCEPTED
+  PICKED_UP
+}
+
+model DeliveryOrder {
+  id                   String   @id @default(cuid())
+  userId               String
+  storeId              String
+  requestId            String
+  storeName            String
+  phone                String
+  latitude             Float
+  longitude            Float
+  items                Json
+  subtotalMillimes     BigInt
+  serviceFeeMillimes   Int
+  deliveryFeeMillimes  Int
+  totalMillimes        BigInt
+  createdAt            DateTime @default(now())
+  status               DeliveryOrderStatus @default(PENDING)
+  courierId            String?
+  acceptedAt           DateTime?
+  pickedUpAt           DateTime?
+  user                 User     @relation("CustomerOrders", fields: [userId], references: [id], onDelete: Restrict)
+  courier              User?    @relation("CourierOrders", fields: [courierId], references: [id], onDelete: Restrict)
+  store                Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, requestId])
+  @@index([storeId, createdAt])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([courierId, createdAt])
 }

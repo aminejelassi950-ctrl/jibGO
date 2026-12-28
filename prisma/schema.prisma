@@ -1,0 +1,208 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CLIENT
+  PROVIDER
+  LIVREUR
+  ADMIN
+}
+
+enum AccountStatus {
+  ACTIVE
+  SUSPENDED
+  DISABLED
+}
+
+enum ApprovalStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  REVOKED
+}
+
+enum VehicleType {
+  MOTORCYCLE
+  SCOOTER
+  BICYCLE
+  CAR
+}
+
+enum AuditAction {
+  ADMIN_BOOTSTRAPPED
+  ACCOUNT_STATUS_CHANGED
+  ROLE_APPLIED
+  ROLE_APPROVAL_CHANGED
+}
+
+model User {
+  id                 String        @id @default(cuid())
+  name               String?
+  firstName          String?
+  lastName           String?
+  email              String        @unique
+  phone              String?
+  passwordHash       String?
+  image              String?
+  emailVerified      DateTime?
+  termsAcceptedAt    DateTime?
+  privacyAcceptedAt  DateTime?
+  status             AccountStatus @default(ACTIVE)
+  sessionVersion     Int           @default(0)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  accounts           Account[]
+  roles              UserRole[]
+  clientProfile      ClientProfile?
+  location           UserLocation?
+  providerProfile    ProviderProfile?
+  livreurProfile     LivreurProfile?
+  passwordResetToken PasswordResetToken?
+  verificationToken  VerificationToken?
+  auditEvents        AuditLog[]    @relation("AuditActor")
+  auditTargetEvents  AuditLog[]    @relation("AuditTarget")
+
+  @@index([status, createdAt])
+  @@index([createdAt, id])
+}
+
+model UserRole {
+  userId    String
+  role      Role
+  approval  ApprovalStatus
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, role])
+  @@index([role, approval, userId])
+  @@index([approval, userId])
+}
+
+model ClientProfile {
+  userId    String   @id
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model UserLocation {
+  userId    String   @id
+  latitude  Float
+  longitude Float
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ProviderProfile {
+  userId       String @id
+  businessName String
+  user         User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model LivreurProfile {
+  userId      String      @id
+  vehicleType VehicleType
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String   @id
+  token      String   @unique
+  expires    DateTime
+  user       User     @relation(fields: [identifier], references: [email], onDelete: Cascade)
+
+  @@index([expires])
+}
+
+model PasswordResetToken {
+  userId    String   @id
+  digest    String   @unique
+  expiresAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model AuditLog {
+  id         String      @id @default(cuid())
+  actorId    String?
+  targetId   String?
+  action     AuditAction
+  changes    Json?
+  createdAt  DateTime    @default(now())
+  actor      User?       @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+  target     User?       @relation("AuditTarget", fields: [targetId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt, id])
+  @@index([targetId, createdAt])
+  @@index([actorId])
+}
+
+model RateLimit {
+  key       String   @id
+  hits      Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+enum StoreType {
+  RESTAURANT
+  GROCERY
+}
+
+model Store {
+  id          String     @id @default(cuid())
+  slug        String     @unique
+  name        String
+  type        StoreType
+  description String?
+  logo        String?
+  cover       String?
+  published   Boolean    @default(false)
+  products    Product[]
+
+  @@index([published, type, name])
+}
+
+model Product {
+  id                   String  @id @default(cuid())
+  storeId              String
+  slug                 String
+  name                 String
+  description          String?
+  category             String
+  image                String?
+  storePriceMillimes   Int?
+  sellingPriceMillimes Int
+  sortOrder            Int     @default(0)
+  available            Boolean @default(true)
+  store                Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+
+  @@unique([storeId, slug])
+  @@index([storeId, available, sortOrder])
+}

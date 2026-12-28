@@ -1,0 +1,34 @@
+import type { NextConfig } from "next";
+
+const privateCache = [{ key: "Cache-Control", value: "private, no-store" }];
+const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  serverExternalPackages: ["@node-rs/argon2", "pg", "nodemailer"],
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
+        ],
+      },
+      ...["/api/:path*", "/admin/:path*", "/account/:path*", "/onboarding", "/:space(client|provider|livreur)/:path*", "/:page(login|register|forgot-password|reset-password|verify-email)"].map(
+        (source) => ({ source, headers: privateCache }),
+      ),
+      {
+        source: "/account/location",
+        headers: [
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },
+          { key: "Referrer-Policy", value: "strict-origin" },
+        ],
+      },
+      { source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache" }] },
+    ];
+  },
+};
+
+export default nextConfig;

@@ -1,0 +1,11 @@
+allowBuilds:
+  '@prisma/engines': true
+  esbuild: true
+  prisma: true
+  sharp: true
+
+overrides:
+  '@auth/core>nodemailer': 11.4.0
+  '@prisma/config>effect': 3.22.1
+  'next-auth>nodemailer': 11.4.0
+  'prisma>mysql2': 3.27.0

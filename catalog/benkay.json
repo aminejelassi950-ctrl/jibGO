@@ -15,7 +15,8 @@
       "price": {
         "storePriceMillimes": 207000,
         "sellingPriceMillimes": 207000
-      }
+      },
+      "image": "/catalog/benkay/produits/box-hny-80-pcs.webp"
     },
     {
       "slug": "box-hny-60-pcs",
@@ -27,7 +28,8 @@
       "price": {
         "storePriceMillimes": 175000,
         "sellingPriceMillimes": 175000
-      }
+      },
+      "image": "/catalog/benkay/produits/box-hny-60-pcs.webp"
     },
     {
       "slug": "box-hny-45-ppcs",
@@ -39,7 +41,8 @@
       "price": {
         "storePriceMillimes": 106000,
         "sellingPriceMillimes": 106000
-      }
+      },
+      "image": "/catalog/benkay/produits/box-hny-45-ppcs.webp"
     },
     {
       "slug": "box-hny-25-pcs",
@@ -51,7 +54,8 @@
       "price": {
         "storePriceMillimes": 64000,
         "sellingPriceMillimes": 64000
-      }
+      },
+      "image": "/catalog/benkay/produits/box-hny-25-pcs.webp"
     },
     {
       "slug": "edamame-epice",
@@ -62,7 +66,8 @@
       "price": {
         "storePriceMillimes": 16000,
         "sellingPriceMillimes": 16000
-      }
+      },
+      "image": "/catalog/benkay/produits/edamame-epice.webp"
     },
     {
       "slug": "salade-d-algue-wakame-saumon-avocat",
@@ -73,7 +78,8 @@
       "price": {
         "storePriceMillimes": 27000,
         "sellingPriceMillimes": 27000
-      }
+      },
+      "image": "/catalog/benkay/produits/salade-d-algue-wakame-saumon-avocat.webp"
     },
     {
       "slug": "edamame",
@@ -84,7 +90,8 @@
       "price": {
         "storePriceMillimes": 14000,
         "sellingPriceMillimes": 14000
-      }
+      },
+      "image": "/catalog/benkay/produits/edamame.webp"
     },
     {
       "slug": "salade-mixte",
@@ -95,7 +102,8 @@
       "price": {
         "storePriceMillimes": 18000,
         "sellingPriceMillimes": 18000
-      }
+      },
+      "image": "/catalog/benkay/produits/salade-mixte.webp"
     },
     {
       "slug": "tartare-saumon",
@@ -106,7 +114,8 @@
       "price": {
         "storePriceMillimes": 24000,
         "sellingPriceMillimes": 24000
-      }
+      },
+      "image": "/catalog/benkay/produits/tartare-saumon.webp"
     },
     {
       "slug": "salade-de-choux",
@@ -117,7 +126,8 @@
       "price": {
         "storePriceMillimes": 5000,
         "sellingPriceMillimes": 5000
-      }
+      },
+      "image": "/catalog/benkay/produits/salade-de-choux.webp"
     },
     {
       "slug": "tartare-thon",
@@ -128,7 +138,8 @@
       "price": {
         "storePriceMillimes": 21000,
         "sellingPriceMillimes": 21000
-      }
+      },
+      "image": "/catalog/benkay/produits/tartare-thon.webp"
     },
     {
       "slug": "soupe-miso-crevettes",
@@ -139,7 +150,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/soupe-miso-crevettes.webp"
     },
     {
       "slug": "salade-d-algues-wakame",
@@ -150,7 +162,8 @@
       "price": {
         "storePriceMillimes": 13000,
         "sellingPriceMillimes": 13000
-      }
+      },
+      "image": "/catalog/benkay/produits/salade-d-algues-wakame.webp"
     },
     {
       "slug": "le-100-tartare-saumon-avocat",
@@ -161,7 +174,8 @@
       "price": {
         "storePriceMillimes": 31000,
         "sellingPriceMillimes": 31000
-      }
+      },
+      "image": "/catalog/benkay/produits/le-100-tartare-saumon-avocat.webp"
     },
     {
       "slug": "bol-de-riz-vinaigre",
@@ -172,7 +186,8 @@
       "price": {
         "storePriceMillimes": 6000,
         "sellingPriceMillimes": 6000
-      }
+      },
+      "image": "/catalog/benkay/produits/bol-de-riz-vinaigre.webp"
     },
     {
       "slug": "soupe-miso",
@@ -183,7 +198,8 @@
       "price": {
         "storePriceMillimes": 6000,
         "sellingPriceMillimes": 6000
-      }
+      },
+      "image": "/catalog/benkay/produits/soupe-miso.webp"
     },
     {
       "slug": "lunch-box-4",
@@ -195,7 +211,8 @@
       "price": {
         "storePriceMillimes": 30000,
         "sellingPriceMillimes": 30000
-      }
+      },
+      "image": "/catalog/benkay/produits/lunch-box-4.webp"
     },
     {
       "slug": "lunch-box-1",
@@ -207,7 +224,8 @@
       "price": {
         "storePriceMillimes": 29000,
         "sellingPriceMillimes": 29000
-      }
+      },
+      "image": "/catalog/benkay/produits/lunch-box-1.webp"
     },
     {
       "slug": "duo-lunch-box",
@@ -219,7 +237,8 @@
       "price": {
         "storePriceMillimes": 65000,
         "sellingPriceMillimes": 65000
-      }
+      },
+      "image": "/catalog/benkay/produits/duo-lunch-box.webp"
     },
     {
       "slug": "duo-lunch-box-pane",
@@ -231,7 +250,8 @@
       "price": {
         "storePriceMillimes": 66000,
         "sellingPriceMillimes": 66000
-      }
+      },
+      "image": "/catalog/benkay/produits/duo-lunch-box-pane.webp"
     },
     {
       "slug": "lunch-box-3",
@@ -243,7 +263,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/lunch-box-3.webp"
     },
     {
       "slug": "lunch-box-2",
@@ -255,7 +276,8 @@
       "price": {
         "storePriceMillimes": 33000,
         "sellingPriceMillimes": 33000
-      }
+      },
+      "image": "/catalog/benkay/produits/lunch-box-2.webp"
     },
     {
       "slug": "assortiment-brochettes-mer",
@@ -266,7 +288,8 @@
       "price": {
         "storePriceMillimes": 41500,
         "sellingPriceMillimes": 41500
-      }
+      },
+      "image": "/catalog/benkay/produits/assortiment-brochettes-mer.webp"
     },
     {
       "slug": "assortiment-brochettes-terre",
@@ -277,7 +300,8 @@
       "price": {
         "storePriceMillimes": 34000,
         "sellingPriceMillimes": 34000
-      }
+      },
+      "image": "/catalog/benkay/produits/assortiment-brochettes-terre.webp"
     },
     {
       "slug": "tempura-crevettes",
@@ -288,7 +312,8 @@
       "price": {
         "storePriceMillimes": 37000,
         "sellingPriceMillimes": 37000
-      }
+      },
+      "image": "/catalog/benkay/produits/tempura-crevettes.webp"
     },
     {
       "slug": "supplement-legumes-sautes",
@@ -299,7 +324,8 @@
       "price": {
         "storePriceMillimes": 6000,
         "sellingPriceMillimes": 6000
-      }
+      },
+      "image": "/catalog/benkay/produits/supplement-legumes-sautes.webp"
     },
     {
       "slug": "brochettes-thon",
@@ -310,7 +336,8 @@
       "price": {
         "storePriceMillimes": 17000,
         "sellingPriceMillimes": 17000
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-thon.webp"
     },
     {
       "slug": "brochettes-poulet-grille",
@@ -321,7 +348,8 @@
       "price": {
         "storePriceMillimes": 13500,
         "sellingPriceMillimes": 13500
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-poulet-grille.webp"
     },
     {
       "slug": "brochettes-poulet-pane",
@@ -332,7 +360,8 @@
       "price": {
         "storePriceMillimes": 16000,
         "sellingPriceMillimes": 16000
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-poulet-pane.webp"
     },
     {
       "slug": "brochettes-saumon",
@@ -343,7 +372,8 @@
       "price": {
         "storePriceMillimes": 29000,
         "sellingPriceMillimes": 29000
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-saumon.webp"
     },
     {
       "slug": "brochettes-poulet-fromage-pane",
@@ -354,7 +384,8 @@
       "price": {
         "storePriceMillimes": 17000,
         "sellingPriceMillimes": 17000
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-poulet-fromage-pane.webp"
     },
     {
       "slug": "brochettes-saumon-tempura",
@@ -365,7 +396,8 @@
       "price": {
         "storePriceMillimes": 31000,
         "sellingPriceMillimes": 31000
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-saumon-tempura.webp"
     },
     {
       "slug": "brochettes-b-uf-fromage-pane",
@@ -376,7 +408,8 @@
       "price": {
         "storePriceMillimes": 20500,
         "sellingPriceMillimes": 20500
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-b-uf-fromage-pane.webp"
     },
     {
       "slug": "brochettes-b-uf-fromage",
@@ -387,7 +420,8 @@
       "price": {
         "storePriceMillimes": 19500,
         "sellingPriceMillimes": 19500
-      }
+      },
+      "image": "/catalog/benkay/produits/brochettes-b-uf-fromage.webp"
     },
     {
       "slug": "nigiri-saumon",
@@ -398,7 +432,8 @@
       "price": {
         "storePriceMillimes": 10000,
         "sellingPriceMillimes": 10000
-      }
+      },
+      "image": "/catalog/benkay/produits/nigiri-saumon.webp"
     },
     {
       "slug": "nigiri-crevette",
@@ -409,7 +444,8 @@
       "price": {
         "storePriceMillimes": 10000,
         "sellingPriceMillimes": 10000
-      }
+      },
+      "image": "/catalog/benkay/produits/nigiri-crevette.webp"
     },
     {
       "slug": "gunkan-masago",
@@ -420,7 +456,8 @@
       "price": {
         "storePriceMillimes": 15000,
         "sellingPriceMillimes": 15000
-      }
+      },
+      "image": "/catalog/benkay/produits/gunkan-masago.webp"
     },
     {
       "slug": "nigiri-anguille",
@@ -431,7 +468,8 @@
       "price": {
         "storePriceMillimes": 9000,
         "sellingPriceMillimes": 9000
-      }
+      },
+      "image": "/catalog/benkay/produits/nigiri-anguille.webp"
     },
     {
       "slug": "gunkan-saumon-epice",
@@ -442,7 +480,8 @@
       "price": {
         "storePriceMillimes": 11500,
         "sellingPriceMillimes": 11500
-      }
+      },
+      "image": "/catalog/benkay/produits/gunkan-saumon-epice.webp"
     },
     {
       "slug": "gunkan-thon-cuit",
@@ -453,7 +492,8 @@
       "price": {
         "storePriceMillimes": 9000,
         "sellingPriceMillimes": 9000
-      }
+      },
+      "image": "/catalog/benkay/produits/gunkan-thon-cuit.webp"
     },
     {
       "slug": "nigiri-thon",
@@ -465,7 +505,8 @@
       "price": {
         "storePriceMillimes": 9000,
         "sellingPriceMillimes": 9000
-      }
+      },
+      "image": "/catalog/benkay/produits/nigiri-thon.webp"
     },
     {
       "slug": "gunkan-thon-epice",
@@ -476,7 +517,8 @@
       "price": {
         "storePriceMillimes": 10000,
         "sellingPriceMillimes": 10000
-      }
+      },
+      "image": "/catalog/benkay/produits/gunkan-thon-epice.webp"
     },
     {
       "slug": "nigiri-avocat",
@@ -487,7 +529,8 @@
       "price": {
         "storePriceMillimes": 9000,
         "sellingPriceMillimes": 9000
-      }
+      },
+      "image": "/catalog/benkay/produits/nigiri-avocat.webp"
     },
     {
       "slug": "gunkan-surimi-de-crabe",
@@ -498,7 +541,8 @@
       "price": {
         "storePriceMillimes": 8000,
         "sellingPriceMillimes": 8000
-      }
+      },
+      "image": "/catalog/benkay/produits/gunkan-surimi-de-crabe.webp"
     },
     {
       "slug": "sashimi-saumon",
@@ -509,7 +553,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/sashimi-saumon.webp"
     },
     {
       "slug": "sashimi-thon",
@@ -520,7 +565,8 @@
       "price": {
         "storePriceMillimes": 10500,
         "sellingPriceMillimes": 10500
-      }
+      },
+      "image": "/catalog/benkay/produits/sashimi-thon.webp"
     },
     {
       "slug": "sashimi-mix",
@@ -531,7 +577,8 @@
       "price": {
         "storePriceMillimes": 32000,
         "sellingPriceMillimes": 32000
-      }
+      },
+      "image": "/catalog/benkay/produits/sashimi-mix.webp"
     },
     {
       "slug": "chirashi-saumon",
@@ -542,7 +589,8 @@
       "price": {
         "storePriceMillimes": 40000,
         "sellingPriceMillimes": 40000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-saumon.webp"
     },
     {
       "slug": "chirashi-all-fish",
@@ -553,7 +601,8 @@
       "price": {
         "storePriceMillimes": 39000,
         "sellingPriceMillimes": 39000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-all-fish.webp"
     },
     {
       "slug": "chirashi-thon",
@@ -564,7 +613,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-thon.webp"
     },
     {
       "slug": "chirashi-mixte",
@@ -575,7 +625,8 @@
       "price": {
         "storePriceMillimes": 41000,
         "sellingPriceMillimes": 41000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-mixte.webp"
     },
     {
       "slug": "chirashi-saumon-epice",
@@ -586,7 +637,8 @@
       "price": {
         "storePriceMillimes": 40000,
         "sellingPriceMillimes": 40000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-saumon-epice.webp"
     },
     {
       "slug": "chirashi-thon-tataki",
@@ -597,7 +649,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-thon-tataki.webp"
     },
     {
       "slug": "chirashi-saumon-tataki",
@@ -608,7 +661,8 @@
       "price": {
         "storePriceMillimes": 40000,
         "sellingPriceMillimes": 40000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-saumon-tataki.webp"
     },
     {
       "slug": "tataki-saumon",
@@ -619,7 +673,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/tataki-saumon.webp"
     },
     {
       "slug": "tataki-thon",
@@ -630,7 +685,8 @@
       "price": {
         "storePriceMillimes": 10500,
         "sellingPriceMillimes": 10500
-      }
+      },
+      "image": "/catalog/benkay/produits/tataki-thon.webp"
     },
     {
       "slug": "chirashi-saumon-avocat",
@@ -641,7 +697,8 @@
       "price": {
         "storePriceMillimes": 42000,
         "sellingPriceMillimes": 42000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-saumon-avocat.webp"
     },
     {
       "slug": "chirashi-thon-avocat",
@@ -652,7 +709,8 @@
       "price": {
         "storePriceMillimes": 37000,
         "sellingPriceMillimes": 37000
-      }
+      },
+      "image": "/catalog/benkay/produits/chirashi-thon-avocat.webp"
     },
     {
       "slug": "sashimi-otoro",
@@ -663,7 +721,8 @@
       "price": {
         "storePriceMillimes": 11000,
         "sellingPriceMillimes": 11000
-      }
+      },
+      "image": "/catalog/benkay/produits/sashimi-otoro.webp"
     },
     {
       "slug": "california-thon",
@@ -675,7 +734,8 @@
       "price": {
         "storePriceMillimes": 17000,
         "sellingPriceMillimes": 17000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-thon.webp"
     },
     {
       "slug": "california-saumon",
@@ -687,7 +747,8 @@
       "price": {
         "storePriceMillimes": 20000,
         "sellingPriceMillimes": 20000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-saumon.webp"
     },
     {
       "slug": "california-chicken",
@@ -699,7 +760,8 @@
       "price": {
         "storePriceMillimes": 18000,
         "sellingPriceMillimes": 18000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-chicken.webp"
     },
     {
       "slug": "california-crabe",
@@ -711,7 +773,8 @@
       "price": {
         "storePriceMillimes": 16000,
         "sellingPriceMillimes": 16000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-crabe.webp"
     },
     {
       "slug": "california-veggie",
@@ -723,7 +786,8 @@
       "price": {
         "storePriceMillimes": 14000,
         "sellingPriceMillimes": 14000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-veggie.webp"
     },
     {
       "slug": "california-crevettes",
@@ -735,7 +799,8 @@
       "price": {
         "storePriceMillimes": 20000,
         "sellingPriceMillimes": 20000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-crevettes.webp"
     },
     {
       "slug": "crunchy-california-saumon",
@@ -747,7 +812,8 @@
       "price": {
         "storePriceMillimes": 26000,
         "sellingPriceMillimes": 26000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-california-saumon.webp"
     },
     {
       "slug": "crunchy-exotic",
@@ -759,7 +825,8 @@
       "price": {
         "storePriceMillimes": 20000,
         "sellingPriceMillimes": 20000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-exotic.webp"
     },
     {
       "slug": "dragon-eye",
@@ -771,7 +838,8 @@
       "price": {
         "storePriceMillimes": 22000,
         "sellingPriceMillimes": 22000
-      }
+      },
+      "image": "/catalog/benkay/produits/dragon-eye.webp"
     },
     {
       "slug": "crunchy-cheesy-maki-saumon",
@@ -783,7 +851,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-cheesy-maki-saumon.webp"
     },
     {
       "slug": "crunchy-ebi",
@@ -795,7 +864,8 @@
       "price": {
         "storePriceMillimes": 20000,
         "sellingPriceMillimes": 20000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-ebi.webp"
     },
     {
       "slug": "crunchy-amanda",
@@ -807,7 +877,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-amanda.webp"
     },
     {
       "slug": "crunchy-chicken",
@@ -819,7 +890,8 @@
       "price": {
         "storePriceMillimes": 20000,
         "sellingPriceMillimes": 20000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-chicken.webp"
     },
     {
       "slug": "crunchy-surimi",
@@ -831,7 +903,8 @@
       "price": {
         "storePriceMillimes": 18000,
         "sellingPriceMillimes": 18000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-surimi.webp"
     },
     {
       "slug": "crunchy-maki-surimi",
@@ -843,7 +916,8 @@
       "price": {
         "storePriceMillimes": 13000,
         "sellingPriceMillimes": 13000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-maki-surimi.webp"
     },
     {
       "slug": "crunchy-maki-crevettes",
@@ -854,7 +928,8 @@
       "price": {
         "storePriceMillimes": 17000,
         "sellingPriceMillimes": 17000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-maki-crevettes.webp"
     },
     {
       "slug": "crunchy-california-crevettes",
@@ -866,7 +941,8 @@
       "price": {
         "storePriceMillimes": 26000,
         "sellingPriceMillimes": 26000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-california-crevettes.webp"
     },
     {
       "slug": "cheesy-sushi-pizza",
@@ -878,7 +954,8 @@
       "price": {
         "storePriceMillimes": 20000,
         "sellingPriceMillimes": 20000
-      }
+      },
+      "image": "/catalog/benkay/produits/cheesy-sushi-pizza.webp"
     },
     {
       "slug": "sushi-pizza",
@@ -890,7 +967,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/sushi-pizza.webp"
     },
     {
       "slug": "crunchy-saumon",
@@ -902,7 +980,8 @@
       "price": {
         "storePriceMillimes": 24000,
         "sellingPriceMillimes": 24000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-saumon.webp"
     },
     {
       "slug": "crunchy-crevettes",
@@ -914,7 +993,8 @@
       "price": {
         "storePriceMillimes": 24000,
         "sellingPriceMillimes": 24000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-crevettes.webp"
     },
     {
       "slug": "anaconda",
@@ -926,7 +1006,8 @@
       "price": {
         "storePriceMillimes": 33000,
         "sellingPriceMillimes": 33000
-      }
+      },
+      "image": "/catalog/benkay/produits/anaconda.webp"
     },
     {
       "slug": "tiger-roll",
@@ -938,7 +1019,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/tiger-roll.webp"
     },
     {
       "slug": "bangkok",
@@ -950,7 +1032,8 @@
       "price": {
         "storePriceMillimes": 39000,
         "sellingPriceMillimes": 39000
-      }
+      },
+      "image": "/catalog/benkay/produits/bangkok.webp"
     },
     {
       "slug": "smoky-roll",
@@ -962,7 +1045,8 @@
       "price": {
         "storePriceMillimes": 36000,
         "sellingPriceMillimes": 36000
-      }
+      },
+      "image": "/catalog/benkay/produits/smoky-roll.webp"
     },
     {
       "slug": "red-dragon",
@@ -974,7 +1058,8 @@
       "price": {
         "storePriceMillimes": 39000,
         "sellingPriceMillimes": 39000
-      }
+      },
+      "image": "/catalog/benkay/produits/red-dragon.webp"
     },
     {
       "slug": "benkay",
@@ -986,7 +1071,8 @@
       "price": {
         "storePriceMillimes": 34000,
         "sellingPriceMillimes": 34000
-      }
+      },
+      "image": "/catalog/benkay/produits/benkay.webp"
     },
     {
       "slug": "all-tuna",
@@ -998,7 +1084,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/all-tuna.webp"
     },
     {
       "slug": "dragon-roll",
@@ -1010,7 +1097,8 @@
       "price": {
         "storePriceMillimes": 36000,
         "sellingPriceMillimes": 36000
-      }
+      },
+      "image": "/catalog/benkay/produits/dragon-roll.webp"
     },
     {
       "slug": "salmon-dream",
@@ -1022,7 +1110,8 @@
       "price": {
         "storePriceMillimes": 37000,
         "sellingPriceMillimes": 37000
-      }
+      },
+      "image": "/catalog/benkay/produits/salmon-dream.webp"
     },
     {
       "slug": "crazy-tuna",
@@ -1034,7 +1123,8 @@
       "price": {
         "storePriceMillimes": 33000,
         "sellingPriceMillimes": 33000
-      }
+      },
+      "image": "/catalog/benkay/produits/crazy-tuna.webp"
     },
     {
       "slug": "salmon-dream-deluxe",
@@ -1046,7 +1136,8 @@
       "price": {
         "storePriceMillimes": 38000,
         "sellingPriceMillimes": 38000
-      }
+      },
+      "image": "/catalog/benkay/produits/salmon-dream-deluxe.webp"
     },
     {
       "slug": "salmon-love",
@@ -1058,7 +1149,8 @@
       "price": {
         "storePriceMillimes": 39000,
         "sellingPriceMillimes": 39000
-      }
+      },
+      "image": "/catalog/benkay/produits/salmon-love.webp"
     },
     {
       "slug": "sweet-salmon-deluxe",
@@ -1070,7 +1162,8 @@
       "price": {
         "storePriceMillimes": 32000,
         "sellingPriceMillimes": 32000
-      }
+      },
+      "image": "/catalog/benkay/produits/sweet-salmon-deluxe.webp"
     },
     {
       "slug": "exotic-roll",
@@ -1082,7 +1175,8 @@
       "price": {
         "storePriceMillimes": 37000,
         "sellingPriceMillimes": 37000
-      }
+      },
+      "image": "/catalog/benkay/produits/exotic-roll.webp"
     },
     {
       "slug": "rainbow",
@@ -1094,7 +1188,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/rainbow.webp"
     },
     {
       "slug": "bonzai",
@@ -1106,7 +1201,8 @@
       "price": {
         "storePriceMillimes": 37000,
         "sellingPriceMillimes": 37000
-      }
+      },
+      "image": "/catalog/benkay/produits/bonzai.webp"
     },
     {
       "slug": "geisha",
@@ -1118,7 +1214,8 @@
       "price": {
         "storePriceMillimes": 39000,
         "sellingPriceMillimes": 39000
-      }
+      },
+      "image": "/catalog/benkay/produits/geisha.webp"
     },
     {
       "slug": "crazy-salmon",
@@ -1130,7 +1227,8 @@
       "price": {
         "storePriceMillimes": 37000,
         "sellingPriceMillimes": 37000
-      }
+      },
+      "image": "/catalog/benkay/produits/crazy-salmon.webp"
     },
     {
       "slug": "salmon-rock-and-roll",
@@ -1142,7 +1240,8 @@
       "price": {
         "storePriceMillimes": 36000,
         "sellingPriceMillimes": 36000
-      }
+      },
+      "image": "/catalog/benkay/produits/salmon-rock-and-roll.webp"
     },
     {
       "slug": "las-vegas",
@@ -1154,7 +1253,8 @@
       "price": {
         "storePriceMillimes": 34000,
         "sellingPriceMillimes": 34000
-      }
+      },
+      "image": "/catalog/benkay/produits/las-vegas.webp"
     },
     {
       "slug": "fire-roll",
@@ -1166,7 +1266,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/fire-roll.webp"
     },
     {
       "slug": "toasty-crab",
@@ -1178,7 +1279,8 @@
       "price": {
         "storePriceMillimes": 25000,
         "sellingPriceMillimes": 25000
-      }
+      },
+      "image": "/catalog/benkay/produits/toasty-crab.webp"
     },
     {
       "slug": "toasty-crevettes",
@@ -1189,7 +1291,8 @@
       "price": {
         "storePriceMillimes": 34000,
         "sellingPriceMillimes": 34000
-      }
+      },
+      "image": "/catalog/benkay/produits/toasty-crevettes.webp"
     },
     {
       "slug": "sunset-boulevard",
@@ -1201,7 +1304,8 @@
       "price": {
         "storePriceMillimes": 28000,
         "sellingPriceMillimes": 28000
-      }
+      },
+      "image": "/catalog/benkay/produits/sunset-boulevard.webp"
     },
     {
       "slug": "yoru-roll",
@@ -1213,7 +1317,8 @@
       "price": {
         "storePriceMillimes": 40000,
         "sellingPriceMillimes": 40000
-      }
+      },
+      "image": "/catalog/benkay/produits/yoru-roll.webp"
     },
     {
       "slug": "ebi-rock-and-roll",
@@ -1225,7 +1330,8 @@
       "price": {
         "storePriceMillimes": 34000,
         "sellingPriceMillimes": 34000
-      }
+      },
+      "image": "/catalog/benkay/produits/ebi-rock-and-roll.webp"
     },
     {
       "slug": "tsunami",
@@ -1237,7 +1343,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/tsunami.webp"
     },
     {
       "slug": "spider-roll",
@@ -1249,7 +1356,8 @@
       "price": {
         "storePriceMillimes": 22000,
         "sellingPriceMillimes": 22000
-      }
+      },
+      "image": "/catalog/benkay/produits/spider-roll.webp"
     },
     {
       "slug": "spicy-hot-roll",
@@ -1261,7 +1369,8 @@
       "price": {
         "storePriceMillimes": 39000,
         "sellingPriceMillimes": 39000
-      }
+      },
+      "image": "/catalog/benkay/produits/spicy-hot-roll.webp"
     },
     {
       "slug": "all-salmon-mix",
@@ -1272,7 +1381,8 @@
       "price": {
         "storePriceMillimes": 101000,
         "sellingPriceMillimes": 101000
-      }
+      },
+      "image": "/catalog/benkay/produits/all-salmon-mix.webp"
     },
     {
       "slug": "happy-days-tout-cuit",
@@ -1283,7 +1393,8 @@
       "price": {
         "storePriceMillimes": 65000,
         "sellingPriceMillimes": 65000
-      }
+      },
+      "image": "/catalog/benkay/produits/happy-days-tout-cuit.webp"
     },
     {
       "slug": "tuna-mix-box",
@@ -1294,7 +1405,8 @@
       "price": {
         "storePriceMillimes": 68000,
         "sellingPriceMillimes": 68000
-      }
+      },
+      "image": "/catalog/benkay/produits/tuna-mix-box.webp"
     },
     {
       "slug": "salmon-mix-box",
@@ -1305,7 +1417,8 @@
       "price": {
         "storePriceMillimes": 68000,
         "sellingPriceMillimes": 68000
-      }
+      },
+      "image": "/catalog/benkay/produits/salmon-mix-box.webp"
     },
     {
       "slug": "huge-crunchy-box",
@@ -1316,7 +1429,8 @@
       "price": {
         "storePriceMillimes": 113000,
         "sellingPriceMillimes": 113000
-      }
+      },
+      "image": "/catalog/benkay/produits/huge-crunchy-box.webp"
     },
     {
       "slug": "all-tuna-mix",
@@ -1327,7 +1441,8 @@
       "price": {
         "storePriceMillimes": 91000,
         "sellingPriceMillimes": 91000
-      }
+      },
+      "image": "/catalog/benkay/produits/all-tuna-mix.webp"
     },
     {
       "slug": "all-fish-box",
@@ -1338,7 +1453,8 @@
       "price": {
         "storePriceMillimes": 82000,
         "sellingPriceMillimes": 82000
-      }
+      },
+      "image": "/catalog/benkay/produits/all-fish-box.webp"
     },
     {
       "slug": "bbox-75",
@@ -1349,7 +1465,8 @@
       "price": {
         "storePriceMillimes": 218000,
         "sellingPriceMillimes": 218000
-      }
+      },
+      "image": "/catalog/benkay/produits/bbox-75.webp"
     },
     {
       "slug": "bbox-65",
@@ -1360,7 +1477,8 @@
       "price": {
         "storePriceMillimes": 167000,
         "sellingPriceMillimes": 167000
-      }
+      },
+      "image": "/catalog/benkay/produits/bbox-65.webp"
     },
     {
       "slug": "bbox-50",
@@ -1371,7 +1489,8 @@
       "price": {
         "storePriceMillimes": 133000,
         "sellingPriceMillimes": 133000
-      }
+      },
+      "image": "/catalog/benkay/produits/bbox-50.webp"
     },
     {
       "slug": "menu-petit-prix",
@@ -1382,7 +1501,8 @@
       "price": {
         "storePriceMillimes": 67000,
         "sellingPriceMillimes": 67000
-      }
+      },
+      "image": "/catalog/benkay/produits/menu-petit-prix.webp"
     },
     {
       "slug": "crunchy-box-mixte",
@@ -1393,7 +1513,8 @@
       "price": {
         "storePriceMillimes": 69000,
         "sellingPriceMillimes": 69000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-box-mixte.webp"
     },
     {
       "slug": "tout-cuit-salmon-box",
@@ -1404,7 +1525,8 @@
       "price": {
         "storePriceMillimes": 87000,
         "sellingPriceMillimes": 87000
-      }
+      },
+      "image": "/catalog/benkay/produits/tout-cuit-salmon-box.webp"
     },
     {
       "slug": "menu-duo",
@@ -1415,7 +1537,8 @@
       "price": {
         "storePriceMillimes": 66000,
         "sellingPriceMillimes": 66000
-      }
+      },
+      "image": "/catalog/benkay/produits/menu-duo.webp"
     },
     {
       "slug": "bbox-38",
@@ -1426,7 +1549,8 @@
       "price": {
         "storePriceMillimes": 99000,
         "sellingPriceMillimes": 99000
-      }
+      },
+      "image": "/catalog/benkay/produits/bbox-38.webp"
     },
     {
       "slug": "bbox-30",
@@ -1437,7 +1561,8 @@
       "price": {
         "storePriceMillimes": 83000,
         "sellingPriceMillimes": 83000
-      }
+      },
+      "image": "/catalog/benkay/produits/bbox-30.webp"
     },
     {
       "slug": "bbox-20",
@@ -1448,7 +1573,8 @@
       "price": {
         "storePriceMillimes": 65000,
         "sellingPriceMillimes": 65000
-      }
+      },
+      "image": "/catalog/benkay/produits/bbox-20.webp"
     },
     {
       "slug": "bbox-100",
@@ -1459,7 +1585,8 @@
       "price": {
         "storePriceMillimes": 280000,
         "sellingPriceMillimes": 280000
-      }
+      },
+      "image": "/catalog/benkay/produits/bbox-100.webp"
     },
     {
       "slug": "vip-box",
@@ -1471,7 +1598,8 @@
       "price": {
         "storePriceMillimes": 142000,
         "sellingPriceMillimes": 142000
-      }
+      },
+      "image": "/catalog/benkay/produits/vip-box.webp"
     },
     {
       "slug": "duo-fish-box",
@@ -1482,7 +1610,8 @@
       "price": {
         "storePriceMillimes": 98000,
         "sellingPriceMillimes": 98000
-      }
+      },
+      "image": "/catalog/benkay/produits/duo-fish-box.webp"
     },
     {
       "slug": "california-dream",
@@ -1493,7 +1622,8 @@
       "price": {
         "storePriceMillimes": 63000,
         "sellingPriceMillimes": 63000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-dream.webp"
     },
     {
       "slug": "menu-solo",
@@ -1504,7 +1634,8 @@
       "price": {
         "storePriceMillimes": 43000,
         "sellingPriceMillimes": 43000
-      }
+      },
+      "image": "/catalog/benkay/produits/menu-solo.webp"
     },
     {
       "slug": "nigiri-lovers",
@@ -1515,7 +1646,8 @@
       "price": {
         "storePriceMillimes": 77000,
         "sellingPriceMillimes": 77000
-      }
+      },
+      "image": "/catalog/benkay/produits/nigiri-lovers.webp"
     },
     {
       "slug": "ready-to-go",
@@ -1526,7 +1658,8 @@
       "price": {
         "storePriceMillimes": 68000,
         "sellingPriceMillimes": 68000
-      }
+      },
+      "image": "/catalog/benkay/produits/ready-to-go.webp"
     },
     {
       "slug": "ready-to-go-light",
@@ -1537,7 +1670,8 @@
       "price": {
         "storePriceMillimes": 67000,
         "sellingPriceMillimes": 67000
-      }
+      },
+      "image": "/catalog/benkay/produits/ready-to-go-light.webp"
     },
     {
       "slug": "xl-crunchy-box",
@@ -1548,7 +1682,8 @@
       "price": {
         "storePriceMillimes": 65000,
         "sellingPriceMillimes": 65000
-      }
+      },
+      "image": "/catalog/benkay/produits/xl-crunchy-box.webp"
     },
     {
       "slug": "xxl-crunchy-box",
@@ -1559,7 +1694,8 @@
       "price": {
         "storePriceMillimes": 79000,
         "sellingPriceMillimes": 79000
-      }
+      },
+      "image": "/catalog/benkay/produits/xxl-crunchy-box.webp"
     },
     {
       "slug": "crunchy-box",
@@ -1570,7 +1706,8 @@
       "price": {
         "storePriceMillimes": 52000,
         "sellingPriceMillimes": 52000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-box.webp"
     },
     {
       "slug": "las-vegas-box-30-pcs",
@@ -1581,7 +1718,8 @@
       "price": {
         "storePriceMillimes": 80000,
         "sellingPriceMillimes": 80000
-      }
+      },
+      "image": "/catalog/benkay/produits/las-vegas-box-30-pcs.webp"
     },
     {
       "slug": "las-vegas-box-46-pcs",
@@ -1592,7 +1730,8 @@
       "price": {
         "storePriceMillimes": 113000,
         "sellingPriceMillimes": 113000
-      }
+      },
+      "image": "/catalog/benkay/produits/las-vegas-box-46-pcs.webp"
     },
     {
       "slug": "menu-duo-crunchy",
@@ -1603,7 +1742,8 @@
       "price": {
         "storePriceMillimes": 66000,
         "sellingPriceMillimes": 66000
-      }
+      },
+      "image": "/catalog/benkay/produits/menu-duo-crunchy.webp"
     },
     {
       "slug": "menu-solo-crunchy",
@@ -1614,7 +1754,8 @@
       "price": {
         "storePriceMillimes": 43000,
         "sellingPriceMillimes": 43000
-      }
+      },
+      "image": "/catalog/benkay/produits/menu-solo-crunchy.webp"
     },
     {
       "slug": "crunchy-box-crevettes",
@@ -1625,7 +1766,8 @@
       "price": {
         "storePriceMillimes": 57000,
         "sellingPriceMillimes": 57000
-      }
+      },
+      "image": "/catalog/benkay/produits/crunchy-box-crevettes.webp"
     },
     {
       "slug": "menu-tout-cuit",
@@ -1636,7 +1778,8 @@
       "price": {
         "storePriceMillimes": 65000,
         "sellingPriceMillimes": 65000
-      }
+      },
+      "image": "/catalog/benkay/produits/menu-tout-cuit.webp"
     },
     {
       "slug": "california-lovers",
@@ -1647,7 +1790,8 @@
       "price": {
         "storePriceMillimes": 74000,
         "sellingPriceMillimes": 74000
-      }
+      },
+      "image": "/catalog/benkay/produits/california-lovers.webp"
     },
     {
       "slug": "maki-lovers",
@@ -1658,7 +1802,8 @@
       "price": {
         "storePriceMillimes": 35000,
         "sellingPriceMillimes": 35000
-      }
+      },
+      "image": "/catalog/benkay/produits/maki-lovers.webp"
     },
     {
       "slug": "healthy-box",
@@ -1669,7 +1814,8 @@
       "price": {
         "storePriceMillimes": 48000,
         "sellingPriceMillimes": 48000
-      }
+      },
+      "image": "/catalog/benkay/produits/healthy-box.webp"
     },
     {
       "slug": "happy-days",
@@ -1681,7 +1827,8 @@
       "price": {
         "storePriceMillimes": 65000,
         "sellingPriceMillimes": 65000
-      }
+      },
+      "image": "/catalog/benkay/produits/happy-days.webp"
     },
     {
       "slug": "hosomaki-saumon",
@@ -1693,7 +1840,8 @@
       "price": {
         "storePriceMillimes": 15000,
         "sellingPriceMillimes": 15000
-      }
+      },
+      "image": "/catalog/benkay/produits/hosomaki-saumon.webp"
     },
     {
       "slug": "hosomaki-thon",
@@ -1705,7 +1853,8 @@
       "price": {
         "storePriceMillimes": 13000,
         "sellingPriceMillimes": 13000
-      }
+      },
+      "image": "/catalog/benkay/produits/hosomaki-thon.webp"
     },
     {
       "slug": "hosomaki-anguille",
@@ -1717,7 +1866,8 @@
       "price": {
         "storePriceMillimes": 13500,
         "sellingPriceMillimes": 13500
-      }
+      },
+      "image": "/catalog/benkay/produits/hosomaki-anguille.webp"
     },
     {
       "slug": "hosomaki-veggie",
@@ -1729,7 +1879,8 @@
       "price": {
         "storePriceMillimes": 11000,
         "sellingPriceMillimes": 11000
-      }
+      },
+      "image": "/catalog/benkay/produits/hosomaki-veggie.webp"
     },
     {
       "slug": "hosomaki-crab",
@@ -1741,7 +1892,8 @@
       "price": {
         "storePriceMillimes": 11000,
         "sellingPriceMillimes": 11000
-      }
+      },
+      "image": "/catalog/benkay/produits/hosomaki-crab.webp"
     },
     {
       "slug": "hosomaki-crevette",
@@ -1753,7 +1905,8 @@
       "price": {
         "storePriceMillimes": 15000,
         "sellingPriceMillimes": 15000
-      }
+      },
+      "image": "/catalog/benkay/produits/hosomaki-crevette.webp"
     },
     {
       "slug": "nouilles-au-poulet",
@@ -1764,7 +1917,8 @@
       "price": {
         "storePriceMillimes": 32000,
         "sellingPriceMillimes": 32000
-      }
+      },
+      "image": "/catalog/benkay/produits/nouilles-au-poulet.webp"
     },
     {
       "slug": "nouilles-vegetariennes",
@@ -1775,7 +1929,8 @@
       "price": {
         "storePriceMillimes": 33000,
         "sellingPriceMillimes": 33000
-      }
+      },
+      "image": "/catalog/benkay/produits/nouilles-vegetariennes.webp"
     },
     {
       "slug": "nouilles-au-boeuf",
@@ -1786,7 +1941,8 @@
       "price": {
         "storePriceMillimes": 40000,
         "sellingPriceMillimes": 40000
-      }
+      },
+      "image": "/catalog/benkay/produits/nouilles-au-boeuf.webp"
     },
     {
       "slug": "nouilles-crevettes",
@@ -1797,7 +1953,8 @@
       "price": {
         "storePriceMillimes": 42000,
         "sellingPriceMillimes": 42000
-      }
+      },
+      "image": "/catalog/benkay/produits/nouilles-crevettes.webp"
     },
     {
       "slug": "futomaki-smoky-roll",
@@ -1808,7 +1965,8 @@
       "price": {
         "storePriceMillimes": 18000,
         "sellingPriceMillimes": 18000
-      }
+      },
+      "image": "/catalog/benkay/produits/futomaki-smoky-roll.webp"
     },
     {
       "slug": "futomaki-tuna-and-salmon-roll",
@@ -1819,7 +1977,8 @@
       "price": {
         "storePriceMillimes": 18000,
         "sellingPriceMillimes": 18000
-      }
+      },
+      "image": "/catalog/benkay/produits/futomaki-tuna-and-salmon-roll.webp"
     },
     {
       "slug": "futomaki-all-tempura-roll",
@@ -1831,7 +1990,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/futomaki-all-tempura-roll.webp"
     },
     {
       "slug": "futomaki-paradise-roll",
@@ -1843,7 +2003,8 @@
       "price": {
         "storePriceMillimes": 18000,
         "sellingPriceMillimes": 18000
-      }
+      },
+      "image": "/catalog/benkay/produits/futomaki-paradise-roll.webp"
     },
     {
       "slug": "futomaki-amanda-roll",
@@ -1855,7 +2016,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/futomaki-amanda-roll.webp"
     },
     {
       "slug": "futomaki-mango-roll",
@@ -1867,7 +2029,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/futomaki-mango-roll.webp"
     },
     {
       "slug": "futomaki-tango-roll",
@@ -1879,7 +2042,8 @@
       "price": {
         "storePriceMillimes": 17000,
         "sellingPriceMillimes": 17000
-      }
+      },
+      "image": "/catalog/benkay/produits/futomaki-tango-roll.webp"
     },
     {
       "slug": "green-roll-thon-avocat",
@@ -1891,7 +2055,8 @@
       "price": {
         "storePriceMillimes": 16000,
         "sellingPriceMillimes": 16000
-      }
+      },
+      "image": "/catalog/benkay/produits/green-roll-thon-avocat.webp"
     },
     {
       "slug": "green-roll-saumon-avocat",
@@ -1903,7 +2068,8 @@
       "price": {
         "storePriceMillimes": 21000,
         "sellingPriceMillimes": 21000
-      }
+      },
+      "image": "/catalog/benkay/produits/green-roll-saumon-avocat.webp"
     },
     {
       "slug": "green-roll-avocat-cheese",
@@ -1915,7 +2081,8 @@
       "price": {
         "storePriceMillimes": 13000,
         "sellingPriceMillimes": 13000
-      }
+      },
+      "image": "/catalog/benkay/produits/green-roll-avocat-cheese.webp"
     },
     {
       "slug": "green-roll-chicken",
@@ -1927,7 +2094,8 @@
       "price": {
         "storePriceMillimes": 16000,
         "sellingPriceMillimes": 16000
-      }
+      },
+      "image": "/catalog/benkay/produits/green-roll-chicken.webp"
     },
     {
       "slug": "green-roll-crevettes",
@@ -1938,7 +2106,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/green-roll-crevettes.webp"
     },
     {
       "slug": "salmon-roll",
@@ -1950,7 +2119,8 @@
       "price": {
         "storePriceMillimes": 22000,
         "sellingPriceMillimes": 22000
-      }
+      },
+      "image": "/catalog/benkay/produits/salmon-roll.webp"
     },
     {
       "slug": "tataki-salmon-roll",
@@ -1962,7 +2132,8 @@
       "price": {
         "storePriceMillimes": 22000,
         "sellingPriceMillimes": 22000
-      }
+      },
+      "image": "/catalog/benkay/produits/tataki-salmon-roll.webp"
     },
     {
       "slug": "freshroll-saumon-recouvert-saumon",
@@ -1974,7 +2145,8 @@
       "price": {
         "storePriceMillimes": 30000,
         "sellingPriceMillimes": 30000
-      }
+      },
+      "image": "/catalog/benkay/produits/freshroll-saumon-recouvert-saumon.webp"
     },
     {
       "slug": "freshroll-thon",
@@ -1986,7 +2158,8 @@
       "price": {
         "storePriceMillimes": 17000,
         "sellingPriceMillimes": 17000
-      }
+      },
+      "image": "/catalog/benkay/produits/freshroll-thon.webp"
     },
     {
       "slug": "salmon-roll-avocado",
@@ -1998,7 +2171,8 @@
       "price": {
         "storePriceMillimes": 26000,
         "sellingPriceMillimes": 26000
-      }
+      },
+      "image": "/catalog/benkay/produits/salmon-roll-avocado.webp"
     },
     {
       "slug": "freshroll-saumon",
@@ -2010,7 +2184,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/freshroll-saumon.webp"
     },
     {
       "slug": "freshroll-surimi",
@@ -2022,7 +2197,8 @@
       "price": {
         "storePriceMillimes": 15000,
         "sellingPriceMillimes": 15000
-      }
+      },
+      "image": "/catalog/benkay/produits/freshroll-surimi.webp"
     },
     {
       "slug": "freshroll-crevettes",
@@ -2034,7 +2210,8 @@
       "price": {
         "storePriceMillimes": 19000,
         "sellingPriceMillimes": 19000
-      }
+      },
+      "image": "/catalog/benkay/produits/freshroll-crevettes.webp"
     },
     {
       "slug": "temaki-thon-avocat",
@@ -2046,7 +2223,8 @@
       "price": {
         "storePriceMillimes": 11000,
         "sellingPriceMillimes": 11000
-      }
+      },
+      "image": "/catalog/benkay/produits/temaki-thon-avocat.webp"
     },
     {
       "slug": "temaki-saumon-avocat",
@@ -2058,7 +2236,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/temaki-saumon-avocat.webp"
     },
     {
       "slug": "temaki-anguille-avocat",
@@ -2070,7 +2249,8 @@
       "price": {
         "storePriceMillimes": 11000,
         "sellingPriceMillimes": 11000
-      }
+      },
+      "image": "/catalog/benkay/produits/temaki-anguille-avocat.webp"
     },
     {
       "slug": "temaki-crevettes-avocat",
@@ -2082,7 +2262,8 @@
       "price": {
         "storePriceMillimes": 14000,
         "sellingPriceMillimes": 14000
-      }
+      },
+      "image": "/catalog/benkay/produits/temaki-crevettes-avocat.webp"
     },
     {
       "slug": "sauce-sriracha",
@@ -2093,7 +2274,8 @@
       "price": {
         "storePriceMillimes": 2000,
         "sellingPriceMillimes": 2000
-      }
+      },
+      "image": "/catalog/benkay/produits/sauce-sriracha.webp"
     },
     {
       "slug": "sauce-mayo-epicee",
@@ -2104,7 +2286,8 @@
       "price": {
         "storePriceMillimes": 1500,
         "sellingPriceMillimes": 1500
-      }
+      },
+      "image": "/catalog/benkay/produits/sauce-mayo-epicee.webp"
     },
     {
       "slug": "gingembre-rose-marine",
@@ -2115,7 +2298,8 @@
       "price": {
         "storePriceMillimes": 1000,
         "sellingPriceMillimes": 1000
-      }
+      },
+      "image": "/catalog/benkay/produits/gingembre-rose-marine.webp"
     },
     {
       "slug": "sauce-soja-suree",
@@ -2126,7 +2310,8 @@
       "price": {
         "storePriceMillimes": 1000,
         "sellingPriceMillimes": 1000
-      }
+      },
+      "image": "/catalog/benkay/produits/sauce-soja-suree.webp"
     },
     {
       "slug": "sauce-soja-salee",
@@ -2137,7 +2322,8 @@
       "price": {
         "storePriceMillimes": 1000,
         "sellingPriceMillimes": 1000
-      }
+      },
+      "image": "/catalog/benkay/produits/sauce-soja-salee.webp"
     },
     {
       "slug": "coca-cola",
@@ -2148,7 +2334,8 @@
       "price": {
         "storePriceMillimes": 4500,
         "sellingPriceMillimes": 4500
-      }
+      },
+      "image": "/catalog/benkay/produits/coca-cola.webp"
     },
     {
       "slug": "coca-zero",
@@ -2159,7 +2346,8 @@
       "price": {
         "storePriceMillimes": 4500,
         "sellingPriceMillimes": 4500
-      }
+      },
+      "image": "/catalog/benkay/produits/coca-zero.webp"
     },
     {
       "slug": "boga-lime",
@@ -2170,7 +2358,8 @@
       "price": {
         "storePriceMillimes": 4500,
         "sellingPriceMillimes": 4500
-      }
+      },
+      "image": "/catalog/benkay/produits/boga-lime.webp"
     },
     {
       "slug": "apla",
@@ -2181,7 +2370,8 @@
       "price": {
         "storePriceMillimes": 4500,
         "sellingPriceMillimes": 4500
-      }
+      },
+      "image": "/catalog/benkay/produits/apla.webp"
     },
     {
       "slug": "fanta",
@@ -2192,7 +2382,8 @@
       "price": {
         "storePriceMillimes": 4500,
         "sellingPriceMillimes": 4500
-      }
+      },
+      "image": "/catalog/benkay/produits/fanta.webp"
     },
     {
       "slug": "boga-cidre",
@@ -2203,7 +2394,8 @@
       "price": {
         "storePriceMillimes": 4500,
         "sellingPriceMillimes": 4500
-      }
+      },
+      "image": "/catalog/benkay/produits/boga-cidre.webp"
     },
     {
       "slug": "orangina",
@@ -2214,7 +2406,8 @@
       "price": {
         "storePriceMillimes": 4500,
         "sellingPriceMillimes": 4500
-      }
+      },
+      "image": "/catalog/benkay/produits/orangina.webp"
     },
     {
       "slug": "eau-1l",
@@ -2225,7 +2418,8 @@
       "price": {
         "storePriceMillimes": 3500,
         "sellingPriceMillimes": 3500
-      }
+      },
+      "image": "/catalog/benkay/produits/eau-1l.webp"
     },
     {
       "slug": "red-bull",
@@ -2236,7 +2430,8 @@
       "price": {
         "storePriceMillimes": 7000,
         "sellingPriceMillimes": 7000
-      }
+      },
+      "image": "/catalog/benkay/produits/red-bull.webp"
     },
     {
       "slug": "mogu-peach",
@@ -2247,7 +2442,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-peach.webp"
     },
     {
       "slug": "mogu-pineapple",
@@ -2258,7 +2454,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-pineapple.webp"
     },
     {
       "slug": "mogu-litchi",
@@ -2269,7 +2466,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-litchi.webp"
     },
     {
       "slug": "ananas-coupe-en-des",
@@ -2280,7 +2478,8 @@
       "price": {
         "storePriceMillimes": 6000,
         "sellingPriceMillimes": 6000
-      }
+      },
+      "image": "/catalog/benkay/produits/ananas-coupe-en-des.webp"
     },
     {
       "slug": "mogu-mogu-passion-fruit",
@@ -2291,7 +2490,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-mogu-passion-fruit.webp"
     },
     {
       "slug": "mogu-raspberry",
@@ -2302,7 +2502,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-raspberry.webp"
     },
     {
       "slug": "mogu-mango",
@@ -2313,7 +2514,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-mango.webp"
     },
     {
       "slug": "mogu-blackcurrant",
@@ -2324,7 +2526,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-blackcurrant.webp"
     },
     {
       "slug": "mogu-strawberry",
@@ -2335,7 +2538,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-strawberry.webp"
     },
     {
       "slug": "mogu-watermelon",
@@ -2346,7 +2550,8 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-watermelon.webp"
     },
     {
       "slug": "mogu-melon",
@@ -2357,7 +2562,10 @@
       "price": {
         "storePriceMillimes": 12000,
         "sellingPriceMillimes": 12000
-      }
+      },
+      "image": "/catalog/benkay/produits/mogu-melon.webp"
     }
-  ]
+  ],
+  "logo": "/catalog/benkay/logo.png",
+  "cover": "/catalog/benkay/couverture.webp"
 }

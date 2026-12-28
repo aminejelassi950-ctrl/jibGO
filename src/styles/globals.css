@@ -85,3 +85,9 @@
   background: currentColor;
   box-shadow: 0 0 0 1px currentColor;
 }
+
+/* Benkay's official wordmark uses white lettering on a transparent background. */
+img[src="/catalog/benkay/logo.png"],
+img[src*="%2Fcatalog%2Fbenkay%2Flogo.png" i] {
+  background-color: #171717;
+}

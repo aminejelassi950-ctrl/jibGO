@@ -6,7 +6,7 @@ services:
     plan: free
     autoDeployTrigger: "off"
     buildCommand: 'export AUTH_URL="$RENDER_EXTERNAL_URL"; corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm build'
-    startCommand: 'export AUTH_URL="$RENDER_EXTERNAL_URL"; pnpm db:deploy && pnpm catalog:import catalog/mlewi-eljanoub.json && pnpm start --hostname 0.0.0.0'
+    startCommand: 'export AUTH_URL="$RENDER_EXTERNAL_URL"; pnpm db:deploy && pnpm catalog:import catalog/mlewi-eljanoub.json && pnpm catalog:import catalog/benkay.json && pnpm start --hostname 0.0.0.0'
     healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION

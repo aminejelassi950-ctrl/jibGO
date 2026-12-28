@@ -3,6 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { db } from "@/lib/db";
 import { catalogImportSchema } from "@/modules/catalog/schema";
+import { seedPreviewUsers } from "./seed-preview-users";
 
 async function main() {
   const file = process.argv[2];
@@ -49,6 +50,7 @@ async function main() {
         }
       }
     }, { maxWait: 5_000, timeout: 60_000 });
+    await seedPreviewUsers(database);
   } catch {
     throw new Error("The catalog import could not be saved. Check database access and existing store-price constraints.");
   } finally {

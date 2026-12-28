@@ -3,7 +3,9 @@ import { z } from "zod";
 export const storeTypeSchema = z.enum(["RESTAURANT", "GROCERY"]);
 export const storeSlugSchema = z.string().max(80).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 export const storeTypeLabels = { RESTAURANT: "Restaurant", GROCERY: "Épicerie" } as const;
-const millimes = z.number().int().min(0).max(10_000_000);
+export const maxSellingPriceMillimes = 10_000_000;
+export const maxSelectedSupplements = 12;
+const millimes = z.number().int().min(0).max(maxSellingPriceMillimes);
 const catalogImage = z.string().max(240).regex(/^\/catalog\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|jpe?g)$/);
 const priceSchema = z.strictObject({
   storePriceMillimes: millimes.nullable().optional(),
@@ -19,7 +21,7 @@ const priceSchema = z.strictObject({
   }
   const calculatedSalePrice = commission !== undefined && storePrice != null ? storePrice + commission : undefined;
   const salePrice = suppliedSalePrice ?? calculatedSalePrice;
-  if (salePrice === undefined || salePrice <= 0 || salePrice > 10_000_000 || salePrice < (storePrice ?? 0)) {
+  if (salePrice === undefined || salePrice <= 0 || salePrice > maxSellingPriceMillimes || salePrice < (storePrice ?? 0)) {
     ctx.addIssue({ code: "custom", message: "Supply a valid selling price or a store price plus commission." });
     return z.NEVER;
   }
@@ -31,11 +33,22 @@ const priceSchema = z.strictObject({
 });
 
 const text = z.string().trim().min(1);
+export const harissaLevelSchema = z.number().int().min(0).max(100);
+export const ingredientListSchema = z.array(text.max(120)).max(30)
+  .refine((ingredients) => new Set(ingredients).size === ingredients.length, "Duplicate ingredient.");
+const supplementImport = z.strictObject({
+  slug: storeSlugSchema,
+  name: text.max(120),
+  price: priceSchema,
+});
 const productImport = z.strictObject({
   slug: storeSlugSchema,
   name: text.max(120),
   category: text.max(80),
   description: text.max(1_000).nullable().optional(),
+  ingredients: ingredientListSchema.optional(),
+  harissaDefault: harissaLevelSchema.nullable().optional(),
+  supplementSlugs: z.array(storeSlugSchema).max(30).optional(),
   image: catalogImage.nullable().optional(),
   available: z.boolean().optional(),
   sortOrder: z.number().int().min(0).max(10_000).optional(),
@@ -50,11 +63,19 @@ export const catalogImportSchema = z.strictObject({
   logo: catalogImage.nullable().optional(),
   cover: catalogImage.nullable().optional(),
   published: z.boolean().optional(),
+  supplements: z.array(supplementImport).max(30).optional(),
   products: z.array(productImport).max(1_000),
-}).superRefine(({ products }, ctx) => {
+}).superRefine(({ products, supplements }, ctx) => {
+  const supplementSlugs = new Set(supplements?.map(({ slug }) => slug));
+  if (supplements && supplementSlugs.size !== supplements.length) {
+    ctx.addIssue({ code: "custom", path: ["supplements"], message: "Duplicate supplement slug." });
+  }
   const used = new Set<string>();
-  products.forEach(({ slug }, index) => {
+  products.forEach(({ slug, supplementSlugs: selection }, index) => {
     if (used.has(slug)) ctx.addIssue({ code: "custom", path: ["products", index, "slug"], message: "Duplicate product slug." });
     used.add(slug);
+    if (selection && (new Set(selection).size !== selection.length || selection.some((slug) => !supplementSlugs.has(slug)))) {
+      ctx.addIssue({ code: "custom", path: ["products", index, "supplementSlugs"], message: "Use unique slugs from the store supplements." });
+    }
   });
 });

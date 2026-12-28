@@ -24,6 +24,14 @@ async function fixtures(action: "create" | "delete") {
       'INSERT INTO "Product" (id, "storeId", slug, name, category, "storePriceMillimes", "sellingPriceMillimes", description) VALUES ($1, $2, \'brik\', $3, \'Entrées\', 6000, $4, $9), ($5, $6, \'harissa\', $7, \'Épicerie\', NULL, $8, NULL)',
       [brik.id, restaurant.id, brik.name, brik.selling, harissa.id, grocery.id, harissa.name, harissa.selling, "Œuf grillé et thon."],
     );
+    await client.query(
+      'UPDATE "Product" SET ingredients = $2, "harissaDefault" = 50 WHERE id = $1',
+      [brik.id, ["Œuf grillé", "Thon"]],
+    );
+    await client.query(
+      'INSERT INTO "ProductSupplement" ("productId", slug, name, "sellingPriceMillimes", "sortOrder") VALUES ($1, $2, $3, $4, 0)',
+      [brik.id, "fromage", "Fromage", 2_000],
+    );
   } finally {
     await client.end();
   }
@@ -41,7 +49,7 @@ test("shops by type, uses supplied prices, and requires confirmation to switch s
   await page.getByRole("link", { name: /Cuisine de test/ }).click();
   await page.getByRole("button", { name: brik.name, exact: true }).click();
   const details = page.getByRole("dialog", { name: brik.name });
-  await expect(details.getByText("Œuf grillé et thon.")).toBeVisible();
+  await expect(details.getByRole("checkbox", { name: "Œuf grillé" })).toBeChecked();
   await details.getByRole("button", { name: /Ajouter au panier/ }).click();
   await expect(details).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: "Panier" }).getByText(brik.name)).toBeVisible();
@@ -61,6 +69,43 @@ test("shops by type, uses supplied prices, and requires confirmation to switch s
   await page.reload();
   await expect(cart.getByText(harissa.name)).toBeVisible();
   await expect(cart.getByText("Sous-total")).toBeVisible();
+});
+
+test("keeps customized items separate and charges only selected supplements", async ({ page }) => {
+  await page.goto(`/commerces/${restaurant.slug}`);
+  const product = page.getByRole("button", { name: brik.name, exact: true });
+  const details = page.getByRole("dialog", { name: brik.name });
+  const slider = details.getByRole("slider", { name: "Harissa" });
+  const add = details.getByRole("button", { name: /Ajouter au panier/ });
+
+  await page.getByRole("button", { name: `Ajouter ${brik.name}`, exact: true }).click();
+  await expect(slider).toHaveValue("50");
+  await slider.press("End");
+  await expect(slider).toHaveAttribute("aria-valuetext", "Très piquant, 100 %");
+  await slider.press("Home");
+  await expect(slider).toHaveAttribute("aria-valuetext", "Sans harissa, 0 %");
+  await details.getByRole("checkbox", { name: "Thon", exact: true }).uncheck();
+  const extra = details.getByRole("checkbox", { name: /Fromage/ });
+  await expect(extra).not.toBeChecked();
+  await extra.check();
+  await expect(add).toHaveText(/9,500/);
+  await add.click();
+
+  await product.click();
+  await expect(slider).toHaveValue("50");
+  await expect(details.getByRole("checkbox", { name: "Thon", exact: true })).toBeChecked();
+  await expect(extra).not.toBeChecked();
+  await add.click();
+
+  const basket = page.getByRole("complementary", { name: "Panier" });
+  const customLine = basket.getByRole("listitem").filter({ hasText: "Sans harissa" });
+  await expect(basket.getByRole("listitem")).toHaveCount(2);
+  await expect(customLine).toContainText("Sans Thon");
+  await expect(customLine).toContainText("+ Fromage");
+  await expect(basket.getByText(/17,000/)).toBeVisible();
+  await page.reload();
+  await customLine.getByRole("button", { name: `Retirer un ${brik.name}` }).click();
+  await expect(basket.getByRole("listitem")).toHaveCount(1);
 });
 
 test("quotes server-side selling prices and rejects mixed shops", async ({ request }) => {

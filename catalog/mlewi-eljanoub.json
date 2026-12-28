@@ -6,12 +6,31 @@
   "logo": "/catalog/mlewi-eljanoub/logo.webp",
   "cover": "/catalog/mlewi-eljanoub/couverture.webp",
   "published": true,
+  "supplements": [
+    {"slug": "oeuf-dur", "name": "Œuf dur", "price": {"sellingPriceMillimes": 2000}},
+    {"slug": "oeuf-grille", "name": "Œuf grillé", "price": {"sellingPriceMillimes": 2000}},
+    {"slug": "fromage-triangle", "name": "Fromage en triangle", "price": {"sellingPriceMillimes": 2000}},
+    {"slug": "fromage-tranches", "name": "Fromage en tranches", "price": {"sellingPriceMillimes": 2000}},
+    {"slug": "jambon-de-dinde", "name": "Jambon de dinde", "price": {"sellingPriceMillimes": 2800}},
+    {"slug": "salami-de-boeuf", "name": "Salami de bœuf", "price": {"sellingPriceMillimes": 2800}},
+    {"slug": "pepperoni", "name": "Pepperoni", "price": {"sellingPriceMillimes": 3500}},
+    {"slug": "thon", "name": "Thon", "price": {"sellingPriceMillimes": 3500}},
+    {"slug": "fromage-sicilien", "name": "Fromage sicilien", "price": {"sellingPriceMillimes": 3500}},
+    {"slug": "emmental", "name": "Emmental", "price": {"sellingPriceMillimes": 3500}},
+    {"slug": "cheddar", "name": "Cheddar", "price": {"sellingPriceMillimes": 3500}},
+    {"slug": "pate", "name": "Pâte", "price": {"sellingPriceMillimes": 1800}},
+    {"slug": "gruyere", "name": "Gruyère", "price": {"sellingPriceMillimes": 3600}},
+    {"slug": "shawarma", "name": "Shawarma", "price": {"sellingPriceMillimes": 5000}},
+    {"slug": "escalope", "name": "Escalope", "price": {"sellingPriceMillimes": 5000}}
+  ],
   "products": [
     {
       "slug": "mlewi-5-fromages",
       "name": "Mlewi 5 fromages",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Œuf grillé, cheddar, fromage sicilien, gruyère, emmental et fromage en tranches.",
+      "ingredients": ["Œuf grillé", "Cheddar", "Fromage sicilien", "Gruyère", "Emmental", "Fromage en tranches"],
+      "harissaDefault": 0,
       "image": "/catalog/mlewi-eljanoub/mlewi-5-fromages.webp",
       "sortOrder": 10,
       "price": { "sellingPriceMillimes": 13500 }
@@ -21,6 +40,8 @@
       "name": "Spécial Mlewi Eljanoub",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Double pâte, harissa, salade méchouia, mayonnaise, oignon, olives, œuf grillé, salami de bœuf, jambon de dinde, thon, emmental et fromage sicilien.",
+      "ingredients": ["Double pâte", "Salade méchouia", "Mayonnaise", "Oignon", "Olives", "Œuf grillé", "Salami de bœuf", "Jambon de dinde", "Thon", "Emmental", "Fromage sicilien"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-special-eljanoub.webp",
       "sortOrder": 20,
       "price": { "sellingPriceMillimes": 12800 }
@@ -30,6 +51,8 @@
       "name": "Spécial Eljanoub 4 fromages",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Harissa, salade méchouia, mayonnaise, oignon, œuf grillé, olives, gruyère, cheddar, fromage sicilien et fromage en tranches.",
+      "ingredients": ["Salade méchouia", "Mayonnaise", "Oignon", "Œuf grillé", "Olives", "Gruyère", "Cheddar", "Fromage sicilien", "Fromage en tranches"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-4-fromages.webp",
       "sortOrder": 30,
       "price": { "sellingPriceMillimes": 10700 }
@@ -39,6 +62,8 @@
       "name": "Mlewi Eljanoub spécial traditionnel",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Harissa, salade méchouia, mayonnaise, oignon, olives, œuf dur, salami de bœuf, thon, fromage sicilien et fromage en triangle.",
+      "ingredients": ["Salade méchouia", "Mayonnaise", "Oignon", "Olives", "Œuf dur", "Salami de bœuf", "Thon", "Fromage sicilien", "Fromage en triangle"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-traditionnel.webp",
       "sortOrder": 40,
       "price": { "sellingPriceMillimes": 10700 }
@@ -48,6 +73,8 @@
       "name": "Spécial Mlewi Eljanoub au thon",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Harissa, salade méchouia, oignon, olives, cheddar, fromage sicilien, thon et œuf grillé.",
+      "ingredients": ["Salade méchouia", "Oignon", "Olives", "Cheddar", "Fromage sicilien", "Thon", "Œuf grillé"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-thon.webp",
       "sortOrder": 50,
       "price": { "sellingPriceMillimes": 10700 }
@@ -57,6 +84,8 @@
       "name": "Spécial Mlewi pepperoni",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Harissa, salade méchouia, mayonnaise, oignon, olives, œuf grillé, pepperoni, cheddar et fromage sicilien.",
+      "ingredients": ["Salade méchouia", "Mayonnaise", "Oignon", "Olives", "Œuf grillé", "Pepperoni", "Cheddar", "Fromage sicilien"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-pepperoni.webp",
       "sortOrder": 60,
       "price": { "sellingPriceMillimes": 10000 }
@@ -66,6 +95,8 @@
       "name": "Spécial Mlewi Eljanoub au jambon de dinde",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Harissa, salade méchouia, mayonnaise, oignon, olives, œuf grillé, jambon de dinde, fromage sicilien et thon.",
+      "ingredients": ["Salade méchouia", "Mayonnaise", "Oignon", "Olives", "Œuf grillé", "Jambon de dinde", "Fromage sicilien", "Thon"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-jambon-de-dinde.webp",
       "sortOrder": 70,
       "price": { "sellingPriceMillimes": 10000 }
@@ -75,6 +106,8 @@
       "name": "Spécial Mlewi Eljanoub au salami de bœuf",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Harissa, salade méchouia, mayonnaise, oignon, olives, œuf grillé, salami de bœuf, fromage sicilien et thon.",
+      "ingredients": ["Salade méchouia", "Mayonnaise", "Oignon", "Olives", "Œuf grillé", "Salami de bœuf", "Fromage sicilien", "Thon"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-salami-de-boeuf.webp",
       "sortOrder": 80,
       "price": { "sellingPriceMillimes": 10000 }
@@ -84,6 +117,8 @@
       "name": "Spécial Mlewi Eljanoub extra salami",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Harissa, salade méchouia, mayonnaise, oignon, olives, pepperoni, salami de bœuf, jambon de dinde et œuf grillé.",
+      "ingredients": ["Salade méchouia", "Mayonnaise", "Oignon", "Olives", "Pepperoni", "Salami de bœuf", "Jambon de dinde", "Œuf grillé"],
+      "harissaDefault": 50,
       "image": "/catalog/mlewi-eljanoub/mlewi-extra-salami.webp",
       "sortOrder": 90,
       "price": { "sellingPriceMillimes": 8600 }
@@ -93,6 +128,8 @@
       "name": "Spécial Mlewi double viande",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Œuf grillé, escalope, shawarma, fromage sicilien et double pâte.",
+      "ingredients": ["Œuf grillé", "Escalope", "Shawarma", "Fromage sicilien", "Double pâte"],
+      "harissaDefault": 0,
       "image": "/catalog/mlewi-eljanoub/mlewi-double-viande.webp",
       "sortOrder": 100,
       "price": { "sellingPriceMillimes": 14000 }
@@ -102,6 +139,8 @@
       "name": "Mlewi escalope",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Œuf grillé, emmental, fromage sicilien, escalope et double pâte.",
+      "ingredients": ["Œuf grillé", "Emmental", "Fromage sicilien", "Escalope", "Double pâte"],
+      "harissaDefault": 0,
       "image": "/catalog/mlewi-eljanoub/mlewi-escalope.webp",
       "sortOrder": 110,
       "price": { "sellingPriceMillimes": 13500 }
@@ -111,6 +150,8 @@
       "name": "Mlewi spécial shawarma",
       "category": "Spécialités Mlewi Eljanoub",
       "description": "Œuf grillé, cheddar, fromage sicilien, shawarma et double pâte.",
+      "ingredients": ["Œuf grillé", "Cheddar", "Fromage sicilien", "Shawarma", "Double pâte"],
+      "harissaDefault": 0,
       "image": "/catalog/mlewi-eljanoub/mlewi-shawarma.webp",
       "sortOrder": 120,
       "price": { "sellingPriceMillimes": 12800 }
@@ -120,6 +161,8 @@
       "name": "Mlewi chocolat",
       "category": "Mlewi sucré",
       "description": "Mlewi garni de chocolat.",
+      "ingredients": ["Chocolat"],
+      "supplementSlugs": [],
       "image": "/catalog/mlewi-eljanoub/mlewi-chocolat.webp",
       "sortOrder": 130,
       "price": { "sellingPriceMillimes": 4300 }

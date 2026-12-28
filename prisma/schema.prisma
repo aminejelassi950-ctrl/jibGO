@@ -195,6 +195,8 @@ model Product {
   slug                 String
   name                 String
   description          String?
+  ingredients          String[] @default([])
+  harissaDefault       Int?
   category             String
   image                String?
   storePriceMillimes   Int?
@@ -202,7 +204,20 @@ model Product {
   sortOrder            Int     @default(0)
   available            Boolean @default(true)
   store                Store   @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  supplements          ProductSupplement[]
 
   @@unique([storeId, slug])
   @@index([storeId, available, sortOrder])
+}
+
+model ProductSupplement {
+  productId            String
+  slug                 String
+  name                 String
+  storePriceMillimes   Int?
+  sellingPriceMillimes Int
+  sortOrder            Int
+  product              Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([productId, slug])
 }

@@ -43,7 +43,7 @@ export function parse<T>(schema: z.ZodType<T>, value: unknown): T {
   return result.data;
 }
 
-export async function limitedBody(request: Request) {
+export async function limitedBody(request: Request, maxBytes = 12_288) {
   const reader = request.body?.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   let body = "";
@@ -54,7 +54,7 @@ export async function limitedBody(request: Request) {
       const { value, done } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 12_288) {
+      if (size > maxBytes) {
         void reader.cancel().catch(() => {});
         throw new AppError(413, "VALIDATION", "Requête trop volumineuse.");
       }
@@ -67,12 +67,12 @@ export async function limitedBody(request: Request) {
   }
 }
 
-export async function json<T>(request: Request, schema: z.ZodType<T>) {
+export async function json<T>(request: Request, schema: z.ZodType<T>, maxBytes?: number) {
   assertBrowserOrigin(request);
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     throw new AppError(415, "VALIDATION", "Format de requête invalide.");
   }
-  const body = await limitedBody(request);
+  const body = await limitedBody(request, maxBytes);
   try {
     return parse(schema, JSON.parse(body));
   } catch (error) {

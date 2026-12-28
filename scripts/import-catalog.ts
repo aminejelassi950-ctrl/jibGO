@@ -12,7 +12,7 @@ async function main() {
     throw new Error(parsed.error.issues.map((issue) => `${issue.path.join(".")}: ${issue.message}`).join("\n"));
   }
 
-  const { products, ...input } = parsed.data;
+  const { products, supplements, ...input } = parsed.data;
   const assets = new Set([input.logo, input.cover, ...products.map(({ image }) => image)]);
   await Promise.all([...assets].map(async (asset) => {
     if (!asset) return;
@@ -27,12 +27,21 @@ async function main() {
       const store = await tx.store.upsert({
         where: { slug: input.slug }, create: input, update: input, select: { id: true },
       });
-      for (const { price, ...product } of products) {
+      for (const { price, supplementSlugs, ...product } of products) {
         const data = { ...product, ...price };
-        await tx.product.upsert({
+        const { id } = await tx.product.upsert({
           where: { storeId_slug: { storeId: store.id, slug: product.slug } },
-          create: { storeId: store.id, ...data }, update: data,
+          create: { storeId: store.id, ...data }, update: data, select: { id: true },
         });
+        if (supplements || supplementSlugs) {
+          const options = (supplements ?? []).filter(({ slug }) => !supplementSlugs || supplementSlugs.includes(slug));
+          await tx.productSupplement.deleteMany({ where: { productId: id } });
+          if (options.length) {
+            await tx.productSupplement.createMany({
+              data: options.map(({ price, ...option }, sortOrder) => ({ productId: id, ...option, ...price, sortOrder })),
+            });
+          }
+        }
       }
     }, { maxWait: 5_000, timeout: 60_000 });
   } catch {

@@ -3,14 +3,16 @@
 import { useMemo, useSyncExternalStore } from "react";
 import { z } from "zod";
 import { cartLineSchema, maxCartLines } from "./schema";
-import { storeSlugSchema } from "@/modules/catalog/schema";
+import { maxSelectedSupplements, maxSellingPriceMillimes, storeSlugSchema } from "@/modules/catalog/schema";
 
 const key = "jibgo.cart.v1";
 const changed = "jibgo:cart";
 const browserCartSchema = z.strictObject({
   store: z.strictObject({ id: z.cuid(), slug: storeSlugSchema, name: z.string().max(120) }),
   items: z.array(cartLineSchema.extend({
-    name: z.string().max(120), sellingPriceMillimes: z.number().int().min(1).max(10_000_000),
+    name: z.string().max(120),
+    sellingPriceMillimes: z.number().int().min(1).max(maxSellingPriceMillimes * (1 + maxSelectedSupplements)),
+    supplementNames: z.array(z.string().max(120)).max(maxSelectedSupplements).optional(),
   })).min(1).max(maxCartLines),
 });
 

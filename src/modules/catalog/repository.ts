@@ -9,6 +9,11 @@ const storeCard = {
 
 const productCard = {
   id: true, name: true, description: true, category: true, image: true, sellingPriceMillimes: true,
+  ingredients: true, harissaDefault: true,
+  supplements: {
+    select: { slug: true, name: true, sellingPriceMillimes: true },
+    orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],
+  },
 } satisfies Prisma.ProductSelect;
 
 export type CatalogStore = Prisma.StoreGetPayload<{ select: typeof storeCard }>;

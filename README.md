@@ -98,6 +98,8 @@ Run `pnpm catalog:import catalog/mlewi-eljanoub.json` to load Mlewi Eljanoub wit
 
 Enter prices in integer millimes. Set `price.sellingPriceMillimes` when the final selling price is supplied. When both components are known, use `price.storePriceMillimes` and `price.commissionMillimes` to calculate the selling price. If all three are supplied, the import verifies that they agree. Keep store-cost data outside public assets. Reimporting updates matching store and product slugs and preserves products omitted from a partial import.
 
+Use `ingredients` for the list of removable ingredient names and `harissaDefault` for the initial level from 0 to 100. A null harissa level hides the slider. Define shared `supplements` on the store with a `slug`, `name`, and `price` for each option. Each imported product receives the shared list unless it supplies a subset in `supplementSlugs`. Use an empty list to turn off supplements on a product.
+
 Customers can keep one store in their cart at a time. Switching stores requires confirmation before replacing the cart. `/api/cart/quote` validates that all products belong to the selected store and returns current selling prices from PostgreSQL.
 
 ## Hosting

@@ -8,6 +8,7 @@ export type AuthMail = "verify-email" | "reset-password";
 
 export async function deliverAuthMail(to: string, type: AuthMail, token: string) {
   const env = getEnv();
+  if (env.MAIL_TRANSPORT === "disabled") throw new Error("Email is disabled in this preview.");
   const link = new URL(`/${type}`, env.AUTH_URL);
   link.hash = new URLSearchParams({ token }).toString();
 

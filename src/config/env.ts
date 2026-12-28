@@ -12,7 +12,8 @@ const schema = z.object({
   AUTH_GOOGLE_SECRET: optional,
   GOOGLE_MAPS_BROWSER_KEY: optional,
   GOOGLE_MAPS_MAP_ID: optional,
-  MAIL_TRANSPORT: z.enum(["file", "smtp"]).default("smtp"),
+  JIBGO_PREVIEW: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  MAIL_TRANSPORT: z.enum(["file", "smtp", "disabled"]).default("smtp"),
   MAIL_FROM: z.string().trim().min(1),
   MAIL_DIRECTORY: optional,
   SMTP_HOST: optional,
@@ -29,6 +30,7 @@ const schema = z.object({
   if (Boolean(env.AUTH_GOOGLE_ID) !== Boolean(env.AUTH_GOOGLE_SECRET)) invalid("AUTH_GOOGLE_ID", "Configure both Google values");
   if (env.APP_ENV === "production" && env.GOOGLE_MAPS_BROWSER_KEY && !env.GOOGLE_MAPS_MAP_ID) invalid("GOOGLE_MAPS_MAP_ID", "Required for Google Maps in production");
   if (env.MAIL_TRANSPORT === "file" && env.APP_ENV !== "local") invalid("MAIL_TRANSPORT", "SMTP is required in production");
+  if (env.MAIL_TRANSPORT === "disabled" && !env.JIBGO_PREVIEW) invalid("MAIL_TRANSPORT", "Disabled mail is only available in an explicit preview");
   if (env.MAIL_TRANSPORT === "smtp" && !env.SMTP_HOST) invalid("SMTP_HOST", "Required for SMTP");
   if (Boolean(env.SMTP_USER) !== Boolean(env.SMTP_PASSWORD)) invalid("SMTP_USER", "Configure both SMTP values");
 });

@@ -8,5 +8,5 @@ export const metadata = { title: "Connexion" };
 export default async function Login({ searchParams }: { searchParams: Promise<{ error?: string; retour?: string }> }) {
   await redirectSignedInUser();
   const { error, retour } = await searchParams;
-  return <LoginForm google={Boolean(getEnv().AUTH_GOOGLE_ID)} error={Boolean(error)} returnTo={validCheckoutPath(retour)} />;
+  return <>{getEnv().MAIL_TRANSPORT === "disabled" && <p className="mb-4 rounded-xl bg-muted p-3 text-sm text-muted-foreground">Aperçu de test : utilisez Google pour vous connecter. Les e-mails sont désactivés.</p>}<LoginForm google={Boolean(getEnv().AUTH_GOOGLE_ID)} error={Boolean(error)} returnTo={validCheckoutPath(retour)} /></>;
 }

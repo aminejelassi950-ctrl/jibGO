@@ -1,4 +1,6 @@
 import { after } from "next/server";
+import { getEnv } from "@/config/env";
+import { AppError } from "@/lib/errors";
 import { json, respond, reply } from "@/lib/api";
 import { deliverAuthMail } from "@/modules/auth/mail";
 import { limit } from "@/modules/auth/rate-limit";
@@ -7,6 +9,7 @@ import { issuePasswordReset } from "@/modules/auth/service";
 
 export function POST(request: Request) {
   return respond(async () => {
+    if (getEnv().MAIL_TRANSPORT === "disabled") throw new AppError(503, "INTERNAL", "E-mails désactivés pour cet aperçu. Utilisez la connexion Google.");
     const { email } = await json(request, forgotSchema);
     await limit("forgot", request, email);
     after(async () => {

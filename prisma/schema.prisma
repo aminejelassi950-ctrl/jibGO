@@ -69,6 +69,7 @@ model User {
   auditTargetEvents  AuditLog[]    @relation("AuditTarget")
   deliveryOrders     DeliveryOrder[] @relation("CustomerOrders")
   courierOrders      DeliveryOrder[] @relation("CourierOrders")
+  managedStore       Store? @relation("MerchantStore")
 
   @@index([status, createdAt])
   @@index([createdAt, id])
@@ -190,6 +191,10 @@ model Store {
   logo        String?
   cover       String?
   published   Boolean    @default(false)
+  ownerId     String? @unique
+  owner       User? @relation("MerchantStore", fields: [ownerId], references: [id], onDelete: SetNull)
+  menuCategories MenuCategory[]
+  optionTemplates MenuOptionTemplate[]
   products    Product[]
   deliveryOrders DeliveryOrder[]
 
@@ -206,6 +211,8 @@ model Product {
   harissaDefault       Int?
   category             String
   image                String?
+  photo                Bytes?
+  imageGenerated       Boolean @default(false)
   storePriceMillimes   Int?
   sellingPriceMillimes Int
   sortOrder            Int     @default(0)
@@ -271,4 +278,32 @@ model DeliveryOrder {
   @@index([status, createdAt])
   @@index([courierId, createdAt])
   @@index([courierId, deliveredAt])
+}
+
+model MenuCategory {
+  id        String @id @default(cuid())
+  storeId   String
+  name      String
+  sortOrder Int
+  store     Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  @@unique([storeId, name])
+}
+
+model MenuOptionTemplate {
+  id        String @id @default(cuid())
+  storeId   String
+  name      String
+  ingredients String[] @default([])
+  harissaDefault Int?
+  supplements Json
+  store Store @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  @@unique([storeId, name])
+}
+
+model MenuPricing {
+  id String @id
+  belowFour Int @default(500)
+  throughTen Int @default(1000)
+  throughFifteen Int @default(1500)
+  aboveFifteen Int @default(2000)
 }

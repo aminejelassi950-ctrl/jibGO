@@ -147,3 +147,33 @@ Approved couriers can open `/livreur/revenus` and select a calendar date in the 
 All calculations use integer millimes. Product commission = order subtotal minus restaurant cost. The courier receives the complete delivery fee plus half the product commission (rounded down to a millime); JIBGO receives the remaining commission plus service fees. Cash collected equals restaurant purchases plus courier revenues plus JIBGO dues. The report shows calculated dues, not payment/remittance history. The financial snapshot and delivery timestamp are retained, so later catalog edits or repeated delivery confirmations cannot change historical earnings.
 
 Only the explicitly flagged preview environment with mail disabled seeds the two temporary test accounts and ten synthetic delivered orders (marked “démo”) over five days when importing Benkay. These are strictly for disposable test data, not real customer operations. Reimports do not duplicate the sample deliveries or overwrite existing accounts.
+
+### Espace restaurant et import IA
+
+An approved provider can create an independently owned draft restaurant at
+`/provider/dashboard`, create/rename/reorder categories, maintain products and
+availability, upload product photos, and reuse ingredient/sauce/supplement
+templates. Templates are copied to products (or merged across a category), so
+individual products can then be customized; updating a template does not silently
+change existing products. Store details and an explicit publication switch control
+customer visibility. Administrators configure markup at `/admin/pricing`.
+All amounts are integer millimes; default markups are 500 (<4 DT), 1000
+(4–10 DT inclusive), 1500 (>10–15 DT inclusive), and 2000 (>15 DT).
+Public prices are computed server-side, including selected paid supplements.
+Legacy imported catalogs and historical orders are not repriced.
+
+Set `OPENAI_API_KEY` on the server to enable menu import. Optional
+`OPENAI_MENU_MODEL` and `OPENAI_MENU_IMAGE_MODEL` override the configured text/vision
+and image models. Import accepts photos or up to four PDF pages per batch,
+rasterizes PDF pages in the browser with the shipped PDF.js worker, extracts
+up to 50 articles, and proposes crops of recognizable existing food photos.
+Review and edit all names, categories, prices, and approximate photo crops before
+saving. Missing or unclear prices require manual input. Generated photos are
+optional and marked as illustrations. Limits: 5 extractions and 4 image
+generations per provider per UTC day; shared limits 15/10 respectively.
+AI API calls are billed to the configured OpenAI project. No key is sent to clients.
+The explicit private preview account is seeded only if
+`JIBGO_PREVIEW=true`, `MAIL_TRANSPORT=disabled`, and the deployment secret
+`JIBGO_DEMO_PROVIDER_PASSWORD` is present. Email: `restaurant@test.com`.
+The seed creates a draft demo restaurant only once; subsequent deploys preserve
+merchant edits. Never use the preview credential in production.

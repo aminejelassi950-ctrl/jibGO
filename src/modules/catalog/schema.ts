@@ -9,6 +9,7 @@ export const maxSellingPriceMillimes = 10_000_000;
 export const maxSelectedSupplements = 12;
 const millimes = z.number().int().min(0).max(maxSellingPriceMillimes);
 export const catalogImage = z.string().max(240).regex(/^\/catalog\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:webp|png|jpe?g)$/);
+export const productImage = z.union([catalogImage, z.string().regex(/^\/api\/catalog\/photo\/c[a-z0-9]+\?v=[a-f0-9-]{36}$/)]);
 const priceSchema = z.strictObject({
   storePriceMillimes: millimes.nullable().optional(),
   commissionMillimes: millimes.optional(),

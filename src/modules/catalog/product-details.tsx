@@ -43,10 +43,11 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
       </div>
       <div className="min-h-0 overflow-y-auto">
         {product.image && <div className="relative aspect-[4/3] bg-muted">
-          <Image src={product.image} alt={product.name} fill sizes="(max-width: 520px) calc(100vw - 32px), 480px"
+          <Image unoptimized={product.image.startsWith("/api/catalog/photo/")} src={product.image} alt={product.name} fill sizes="(max-width: 520px) calc(100vw - 32px), 480px"
             className={product.category === drinkCategory ? "bg-white object-contain p-3" : "object-cover"} />
         </div>}
         <div className="space-y-5 p-5">
+          {product.imageGenerated && <p className="text-xs text-muted-foreground">Photo illustrative générée par IA, non contractuelle.</p>}
           {product.description && !product.ingredients.length && <div>
             <h3 className="text-sm font-extrabold">{storeType === "RESTAURANT" ? "Ingrédients" : "Description"}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{product.description}</p>

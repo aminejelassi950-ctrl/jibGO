@@ -10,7 +10,7 @@ const storeCard = {
 
 const productCard = {
   id: true, name: true, description: true, category: true, image: true, sellingPriceMillimes: true,
-  ingredients: true, harissaDefault: true,
+  ingredients: true, harissaDefault: true, imageGenerated: true,
   supplements: {
     select: { slug: true, name: true, sellingPriceMillimes: true },
     orderBy: [{ sortOrder: "asc" }, { slug: "asc" }],

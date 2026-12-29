@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { conflict, forbidden } from "@/lib/errors";
 import { hasRole } from "@/modules/authorization/policy";
 import { quoteCartWithCosts } from "@/modules/cart/service";
-import { catalogImage } from "@/modules/catalog/schema";
+import { productImage } from "@/modules/catalog/schema";
 import { profileDto } from "@/modules/users/dto";
 import { lockUser, profileSelect } from "@/modules/users/repository";
 import { orderedItemsSchema, type CourierOrderUpdate, type DeliveryOrderInput } from "./schema";
@@ -144,7 +144,7 @@ export async function findCourierOrder(courierId: string, id: string) {
       const product = byId.get(item.productId);
       return {
         ...item,
-        image: item.image ?? catalogImage.safeParse(product?.image).data ?? null,
+        image: item.image ?? productImage.safeParse(product?.image).data ?? null,
         menuIngredients: item.ingredients === undefined
           ? product?.ingredients.filter((ingredient) => !item.removedIngredients.includes(ingredient))
           : undefined,

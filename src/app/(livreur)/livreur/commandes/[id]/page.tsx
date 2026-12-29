@@ -110,7 +110,7 @@ function OrderItems({ items }: { items: CourierOrder["items"] }) {
         const ingredients = item.ingredients ?? item.menuIngredients;
         return <li key={`${item.productId}-${index}`} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3 py-3 sm:gap-4 sm:py-4">
           {item.image
-            ? <Image src={item.image} alt={item.name} width={96} height={96}
+            ? <Image unoptimized={item.image.startsWith("/api/catalog/photo/")} src={item.image} alt={item.name} width={96} height={96}
               className="size-18 rounded-2xl border bg-muted object-contain p-1 sm:size-24" />
             : <span className="grid size-18 place-items-center rounded-2xl bg-muted text-muted-foreground sm:size-24"><Package aria-hidden /></span>}
           <div className="min-w-0 text-sm">

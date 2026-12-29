@@ -9,6 +9,7 @@ export function AdminLayout({ user, children }: { user: UserDto; children: React
       <Button variant="outline" asChild className="min-h-11 rounded-full"><Link href="/admin">Vue d’ensemble</Link></Button>
       <Button variant="outline" asChild className="min-h-11 rounded-full"><Link href="/admin/users">Utilisateurs</Link></Button>
       <Button variant="outline" asChild className="min-h-11 rounded-full"><Link href="/admin/audit-logs">Journal d’audit</Link></Button>
+      <Button variant="outline" asChild className="min-h-11 rounded-full"><Link href="/admin/pricing">Marges JIBGO</Link></Button>
     </nav>
     {children}
   </Workspace>;

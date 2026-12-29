@@ -89,7 +89,7 @@ export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
             {product.image && <button type="button" aria-label={`Voir les détails de ${product.name}`}
               className="group relative size-[84px] shrink-0 self-start overflow-hidden rounded-[14px] bg-muted sm:size-[104px]"
               onClick={() => setSelected({ product })}>
-              <Image src={product.image} alt="" fill sizes="(min-width: 640px) 104px, 84px"
+              <Image unoptimized={product.image.startsWith("/api/catalog/photo/")} src={product.image} alt="" fill sizes="(min-width: 640px) 104px, 84px"
                 className={product.category === drinkCategory ? "object-contain p-1.5" : "object-cover"} />
               <span className="absolute end-1 bottom-1 grid size-6 place-items-center rounded-full bg-white/90 text-foreground sm:opacity-0 sm:group-focus-visible:opacity-100 sm:group-hover:opacity-100">
                 <Expand size={13} aria-hidden />
@@ -169,7 +169,7 @@ function Basket({ cart, quote, storeName, products, drinks, onAddDrink, onQuanti
           const product = products.find(({ id }) => id === item.productId);
           const image = product?.image;
           return <li key={key} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-            {image && <Image src={image} alt="" width={40} height={40}
+            {image && <Image unoptimized={image.startsWith("/api/catalog/photo/")} src={image} alt="" width={40} height={40}
               className="size-10 shrink-0 rounded-lg border bg-white object-contain p-0.5" />}
             <div className="min-w-0 flex-1">
               <p className="font-bold break-words">{item.name}</p>
@@ -201,7 +201,7 @@ function Basket({ cart, quote, storeName, products, drinks, onAddDrink, onQuanti
       </summary>
       <ul aria-label="Boissons disponibles" className="max-h-64 divide-y overflow-y-auto overscroll-contain border-t bg-white px-3">
         {drinks.map((drink) => <li key={drink.id} className="flex min-h-14 items-center gap-2 py-1">
-          {drink.image && <Image src={drink.image} alt="" width={40} height={40}
+          {drink.image && <Image unoptimized={drink.image.startsWith("/api/catalog/photo/")} src={drink.image} alt="" width={40} height={40}
             className="size-10 shrink-0 rounded-lg border bg-white object-contain p-0.5" />}
           <p className="min-w-0 flex-1 text-sm font-semibold break-words">
             {drink.name}<span className="block font-normal text-muted-foreground">{formatMillimes(drink.sellingPriceMillimes)}</span>

@@ -11,3 +11,5 @@
 next-env.d.ts
 *.tsbuildinfo
 *.log
+
+/public/pdf.worker.min.mjs

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { cartQuoteSchema } from "@/modules/cart/schema";
-import { catalogImage } from "@/modules/catalog/schema";
+import { productImage } from "@/modules/catalog/schema";
 import { locationSchema } from "@/modules/location/schema";
 import { phoneField } from "@/modules/users/schema";
 
@@ -27,7 +27,7 @@ export const orderedItemsSchema = z.array(z.object({
   name: z.string(),
   quantity: z.number().int().positive(),
   sellingPriceMillimes: z.number().int().positive(),
-  image: catalogImage.nullish(),
+  image: productImage.nullish(),
   ingredients: z.array(z.string()).optional(),
   harissaLevel: z.number().nullable(),
   removedIngredients: z.array(z.string()),

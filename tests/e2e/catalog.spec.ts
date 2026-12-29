@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
 import { hash } from "@node-rs/argon2";
+import { randomUUID } from "node:crypto";
 
 const run = process.env.JIBGO_E2E_RUN!.replaceAll("-", "");
 const origin = "http://localhost:3107";
@@ -20,6 +21,7 @@ async function fixtures(action: "create" | "delete") {
   await client.connect();
   try {
     if (action === "delete") {
+      await client.query('DELETE FROM "DeliveryOrder" WHERE "storeId" = $1', [restaurant.id]);
       await client.query('DELETE FROM "User" WHERE id = ANY($1)', [[clientId, courierId]]);
       await client.query('DELETE FROM "Store" WHERE id = ANY($1)', [[restaurant.id, grocery.id]]);
       return;
@@ -263,5 +265,73 @@ test("only approved pickup staff see restaurant phone, address and GPS; checkout
         expect(body).not.toContain("storePoint");
       }
     } finally { await context.close(); }
+  }
+});
+
+test("cancels customer orders from Mes paniers and prevents pickup after cancellation", async ({ browser }) => {
+  const ids = ["pending", "accepted", "picked"].map(() => `c${randomUUID().replaceAll("-", "")}`);
+  const db = new Client({ connectionString: process.env.TEST_E2E_DATABASE_URL });
+  await db.connect();
+  try {
+    for (const [index, status] of ["PENDING", "ACCEPTED", "PICKED_UP"].entries()) {
+      await db.query(
+        `INSERT INTO "DeliveryOrder" (id, "userId", "storeId", "requestId", "storeName", phone, latitude, longitude,
+          items, "subtotalMillimes", "serviceFeeMillimes", "deliveryFeeMillimes", "totalMillimes", status, "courierId", "acceptedAt", "pickedUpAt")
+          VALUES ($1,$2,$3,$4,$5,'+21620000000',36.8,10.2,'[]',7500,500,3000,11000,$6,$7,$8,$9)`,
+        [ids[index], clientId, restaurant.id, randomUUID(), restaurant.name, status,
+          index ? courierId : null, index ? new Date() : null, index === 2 ? new Date() : null],
+      );
+    }
+  } finally { await db.end(); }
+
+  const owner = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const rider = await browser.newContext();
+  try {
+    const page = await owner.newPage();
+    const courierPage = await rider.newPage();
+    for (const [session, email] of [[page, clientEmail], [courierPage, courierEmail]] as const) {
+      await session.goto(`${origin}/login`);
+      await session.getByLabel("Adresse e-mail").fill(email);
+      await session.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
+      await session.getByRole("button", { name: "Se connecter" }).click();
+      await expect(session).toHaveURL(email === clientEmail ? /\/client\/dashboard$/ : /\/livreur\/dashboard$/);
+    }
+    await courierPage.goto(`${origin}/livreur/commandes/${ids[1]}`);
+    await expect(courierPage.getByRole("button", { name: "Confirmer le retrait" })).toBeVisible();
+    await page.goto(`${origin}/paniers`);
+    const row = (id: string) => page.getByRole("listitem").filter({ has: page.locator(`a[href="/commandes/${id}"]`) });
+    await expect(page.getByRole("heading", { name: "Mes commandes" })).toBeVisible();
+    await expect(row(ids[2]).getByRole("button", { name: "Annuler la commande" })).toHaveCount(0);
+
+    const pending = row(ids[0]);
+    await pending.getByRole("button", { name: "Annuler la commande" }).click();
+    await pending.getByRole("button", { name: "Garder la commande" }).click();
+    await expect(pending.getByText("En attente")).toBeVisible();
+    await pending.getByRole("button", { name: "Annuler la commande" }).click();
+    await pending.getByRole("button", { name: "Oui, annuler" }).click();
+    await expect(pending.getByText("Annulée")).toBeVisible();
+    await expect(pending.getByRole("button", { name: "Annuler la commande" })).toHaveCount(0);
+
+    await page.goto(`${origin}/commandes/${ids[1]}`);
+    await page.getByRole("button", { name: "Annuler la commande" }).click();
+    await page.getByRole("button", { name: "Oui, annuler" }).click();
+    await expect(page.getByRole("status").getByText("Annulée")).toBeVisible();
+    await expect(courierPage.getByText("Cette commande a été annulée par le client.")).toBeVisible({ timeout: 15_000 });
+    await expect(courierPage.getByRole("button", { name: "Confirmer le retrait" })).toHaveCount(0);
+
+    const denied = await page.request.patch(`${origin}/api/orders/${ids[2]}`, {
+      headers: { Origin: origin }, data: { status: "CANCELLED" },
+    });
+    expect(denied.status()).toBe(409);
+    const unauthorized = await courierPage.request.patch(`${origin}/api/courier/orders/${ids[1]}`, {
+      headers: { Origin: origin }, data: { status: "PICKED_UP" },
+    });
+    expect(unauthorized.status()).toBe(409);
+    await courierPage.goto(`${origin}/livreur/commandes`);
+    await expect(courierPage.locator(`a[href="/livreur/commandes/${ids[0]}"]`)).toHaveCount(0);
+    await expect(courierPage.locator(`a[href="/livreur/commandes/${ids[1]}"]`).getByText("Annulée")).toBeVisible();
+  } finally {
+    await owner.close();
+    await rider.close();
   }
 });

@@ -4,12 +4,14 @@ const statusLabels: Record<DeliveryOrderStatus, string> = {
   PENDING: "En attente",
   ACCEPTED: "Acceptée",
   PICKED_UP: "Récupérée",
+  CANCELLED: "Annulée",
 };
 
 const statusStyles: Record<DeliveryOrderStatus, string> = {
   PENDING: "bg-[#fff2d4] text-[#664700]",
   ACCEPTED: "bg-[#deedff] text-[#24427e]",
   PICKED_UP: "bg-secondary text-secondary-foreground",
+  CANCELLED: "bg-[#fff0f1] text-destructive",
 };
 
 export function OrderStatus({ status }: { status: DeliveryOrderStatus }) {

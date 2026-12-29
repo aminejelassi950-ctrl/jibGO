@@ -14,6 +14,7 @@ export const deliveryOrderSchema = cartQuoteSchema.safeExtend({
 export type DeliveryOrderInput = z.output<typeof deliveryOrderSchema>;
 
 export const orderIdSchema = z.cuid();
+export const customerOrderUpdateSchema = z.strictObject({ status: z.literal("CANCELLED") });
 export const courierOrderUpdateSchema = z.strictObject({ status: z.enum(["ACCEPTED", "PICKED_UP"]) });
 export type CourierOrderUpdate = z.output<typeof courierOrderUpdateSchema>["status"];
 

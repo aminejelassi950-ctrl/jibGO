@@ -11,9 +11,10 @@ import type { DeliveryOrderStatus } from "@/generated/prisma/client";
 import { formatMillimes } from "@/modules/catalog/money";
 import type { CourierOrderCard, OrderCard } from "./service";
 import { OrderStatus } from "./status";
+import { CustomerOrderActions } from "./customer-actions";
 import { useCustomerOrders } from "./use-customer-orders";
 
-function OrderRow({ order, href, address }: { order: OrderCard; href: string; address?: string | null }) {
+function OrderRow({ order, href, address, userId }: { order: OrderCard; href: string; address?: string | null; userId?: string }) {
   return <li>
     <Link href={href} className="flex items-center gap-3 rounded-[20px] border bg-white p-4 hover:border-brand sm:gap-4">
       {order.store.logo
@@ -28,6 +29,7 @@ function OrderRow({ order, href, address }: { order: OrderCard; href: string; ad
       <OrderStatus status={order.status} />
       <ArrowRight size={16} className="hidden shrink-0 text-primary sm:block" aria-hidden />
     </Link>
+    {userId && <CustomerOrderActions orderId={order.id} userId={userId} status={order.status} />}
   </li>;
 }
 
@@ -36,7 +38,7 @@ export function CustomerOrders({ userId, initial }: { userId: string; initial: O
   return <>
     {orders.isError && <p role="status" className="mb-3 text-sm text-destructive">Impossible d’actualiser vos commandes.</p>}
     {orders.data?.length ? <ul className="grid gap-3">
-      {orders.data.map((order) => <OrderRow key={order.id} order={order} href={`/commandes/${order.id}`} />)}
+      {orders.data.map((order) => <OrderRow key={order.id} order={order} href={`/commandes/${order.id}`} userId={userId} />)}
     </ul> : <div className="rounded-3xl border bg-white p-6">
       <p className="text-muted-foreground">Vous n’avez pas encore de commande.</p>
       <Button asChild className="mt-4 min-h-11 rounded-full"><Link href="/commerces">Voir les commerces</Link></Button>
@@ -47,7 +49,10 @@ export function CustomerOrders({ userId, initial }: { userId: string; initial: O
 export function CustomerOrderStatus({ userId, id, initial }: { userId: string; id: string; initial: DeliveryOrderStatus }) {
   const orders = useCustomerOrders(userId);
   const status = orders.data?.find((order) => order.id === id)?.status ?? initial;
-  return <div className="mt-3" role="status"><OrderStatus status={status} /></div>;
+  return <div className="mt-3">
+    <div role="status"><OrderStatus status={status} /></div>
+    <CustomerOrderActions orderId={id} userId={userId} status={status} />
+  </div>;
 }
 
 export function CourierOrderQueue({ courierId, initial }: { courierId: string; initial: CourierOrderCard[] }) {

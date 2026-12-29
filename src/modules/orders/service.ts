@@ -72,6 +72,26 @@ export async function listCustomerOrders(userId: string) {
   return orders.map(orderCard);
 }
 
+export function cancelCustomerOrder(userId: string, id: string) {
+  return db().$transaction(async (tx) => {
+    await lockUser(tx, userId);
+    const user = await tx.user.findUnique({ where: { id: userId }, select: profileSelect });
+    if (!user || !hasRole(profileDto(user), "CLIENT")) throw forbidden();
+
+    // Status and ownership are checked atomically against a concurrent courier pickup.
+    const changed = await tx.deliveryOrder.updateMany({
+      where: { id, userId, status: { in: ["PENDING", "ACCEPTED"] }, pickedUpAt: null },
+      data: { status: "CANCELLED", cancelledAt: new Date() },
+    });
+    if (changed.count) return { status: "CANCELLED" as const };
+
+    const existing = await tx.deliveryOrder.findFirst({ where: { id, userId }, select: { status: true } });
+    if (!existing) throw forbidden();
+    if (existing.status === "CANCELLED") return { status: "CANCELLED" as const };
+    throw conflict("La commande a déjà été récupérée et ne peut plus être annulée.");
+  });
+}
+
 function courierScope(courierId: string): Prisma.DeliveryOrderWhereInput {
   return { OR: [{ status: "PENDING", courierId: null }, { courierId }] };
 }
@@ -124,7 +144,7 @@ export async function findCourierOrder(courierId: string, id: string) {
           : undefined,
       };
     }),
-    customer: order.courierId === courierId ? { phone: order.phone, lat: order.latitude, lng: order.longitude } : null,
+    customer: order.courierId === courierId && order.status !== "CANCELLED" ? { phone: order.phone, lat: order.latitude, lng: order.longitude } : null,
   };
 }
 
@@ -148,7 +168,8 @@ export function updateCourierOrder(courierId: string, id: string, status: Courie
     if (changed.count) return { status };
 
     const assigned = await tx.deliveryOrder.findFirst({ where: { id, courierId }, select: { status: true } });
-    if (assigned && (status === "ACCEPTED" || assigned.status === "PICKED_UP")) return assigned;
+    if (assigned && assigned.status !== "CANCELLED" && (status === "ACCEPTED" || assigned.status === "PICKED_UP")) return assigned;
+    if (assigned?.status === "CANCELLED") throw conflict("Cette commande a été annulée par le client.");
     throw conflict(status === "ACCEPTED" ? "Cette commande n’est plus disponible." : "Vous devez accepter cette commande avant le retrait.");
   });
 }

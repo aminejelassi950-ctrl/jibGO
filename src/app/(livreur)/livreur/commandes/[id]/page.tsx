@@ -80,7 +80,7 @@ export default async function CourierOrderPage({ params }: { params: Promise<{ i
 
           <section className="rounded-[24px] border bg-white p-5" aria-labelledby="courier-dropoff">
             <h2 id="courier-dropoff" className="text-lg font-extrabold">Livraison au client</h2>
-            {order.customer ? <div className="mt-3 flex flex-wrap gap-2">
+            {order.status === "CANCELLED" ? <p className="mt-2 text-sm text-muted-foreground">Commande annulée : aucune livraison à effectuer.</p> : order.customer ? <div className="mt-3 flex flex-wrap gap-2">
               <Button asChild variant="outline" className="min-h-11 rounded-full">
                 <a href={`tel:${order.customer.phone}`} aria-label={`Appeler le client au ${order.customer.phone}`}><Phone aria-hidden /> {order.customer.phone}</a>
               </Button>

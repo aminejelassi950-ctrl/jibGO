@@ -8,6 +8,6 @@ export const site = {
   currency: "TND",
 } as const;
 
-import type { Locale } from "@/modules/i18n/locale";
+import { defaultLocale, type Locale } from "@/modules/i18n/locale";
 export const dateLocale=(locale:Locale)=>locale==="en"?"en-GB":"fr-TN";
-export function formatDate(date:Date,locale:Locale="fr"){return new Intl.DateTimeFormat(dateLocale(locale),{dateStyle:"medium",timeStyle:"short",timeZone:site.timezone}).format(date);}
+export function formatDate(date:Date,locale:Locale=defaultLocale){return new Intl.DateTimeFormat(dateLocale(locale),{dateStyle:"medium",timeStyle:"short",timeZone:site.timezone}).format(date);}

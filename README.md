@@ -180,8 +180,7 @@ merchant edits. Never use the preview credential in production.
 
 ### Interface languages
 
-JIBGO supports French (default), English, and Tunisian Arabic written in Latin
-Arabizi (`tn`, displayed as Tounsi). The header language selector stores a
+JIBGO supports Tunisian Arabic written in Latin Arabizi (default, `tn`, displayed as Tounsi), French, and English. The header language selector stores a
 one-year `jibgo_locale` cookie and refreshes the current route. It does not
 modify account roles, delivery data, restaurant menu content, or prices.
 

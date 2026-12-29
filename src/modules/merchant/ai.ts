@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
-import type { Locale } from "@/modules/i18n/locale";
+import { defaultLocale, type Locale } from "@/modules/i18n/locale";
 import { AppError } from "@/lib/errors";
 
 export const imagePagesSchema = z.strictObject({ pages: z.array(z.string().max(1_400_000).regex(/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/)).min(1).max(4) });
@@ -47,7 +47,7 @@ const num={type:"number"};
 const photoShape={type:"object",additionalProperties:false,properties:{page:{type:"integer"},x:num,y:num,w:num,h:num},required:["page","x","y","w","h"]};
 const itemSchema={type:"object",additionalProperties:false,properties:{name:str,category:str,description:str,priceMillimes:{type:["integer","null"]},ingredients:{type:"array",items:str},harissaDefault:{type:["integer","null"]},photo:{anyOf:[photoShape,{type:"null"}]}},required:["name","category","description","priceMillimes","ingredients","harissaDefault","photo"]};
 
-export async function extractMenu(userId:string,pages:string[],locale:Locale="fr"):Promise<ParsedMenu>{
+export async function extractMenu(userId:string,pages:string[],locale:Locale=defaultLocale):Promise<ParsedMenu>{
   if(!process.env.OPENAI_API_KEY?.trim())throw new AppError(503,"INTERNAL","L’IA n’est pas encore configurée.");
   for(const page of pages){const data=Buffer.from(page.split(",")[1],"base64");if(data[0]!==255||data[1]!==216)throw invalid("Image de menu invalide.");}
   await budget(userId,"extract");

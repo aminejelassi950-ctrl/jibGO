@@ -2,11 +2,12 @@ import { describe, expect, it } from "vitest";
 import { translation } from "@/modules/i18n/dictionaries";
 import { localeFromCookieHeader, normalizeLocale } from "@/modules/i18n/locale";
 describe("JIBGO languages",()=>{
-  it("defaults to French and rejects unsupported language values",()=>{
+  it("defaults to Tounsi and rejects unsupported language values",()=>{
+    expect(normalizeLocale(undefined)).toBe("tn");
     expect(normalizeLocale("fr")).toBe("fr");
-    expect(normalizeLocale("ar")).toBe("fr");
+    expect(normalizeLocale("ar")).toBe("tn");
     expect(localeFromCookieHeader("other=value; jibgo_locale=tn")).toBe("tn");
-    expect(localeFromCookieHeader("jibgo_locale=__proto__")).toBe("fr");
+    expect(localeFromCookieHeader("jibgo_locale=__proto__")).toBe("tn");
   });
   it("translates labels, placeholders and errors into English and Tunisian Arabizi",()=>{
     expect(translation("fr")("Nom de famille")).toBe("Nom");

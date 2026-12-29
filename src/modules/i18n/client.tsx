@@ -2,10 +2,10 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Languages } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { localeCookie, localeLanguages, localeNames, locales, normalizeLocale, type Locale } from "./locale";
+import { defaultLocale, localeCookie, localeLanguages, localeNames, locales, normalizeLocale, type Locale } from "./locale";
 import { translation } from "./dictionaries";
 
-const Context=createContext<{locale:Locale; setLocale:(locale:Locale)=>void}>({locale:"fr",setLocale:()=>{}});
+const Context=createContext<{locale:Locale; setLocale:(locale:Locale)=>void}>({locale:defaultLocale,setLocale:()=>{}});
 export function LocaleProvider({initialLocale,children}:{initialLocale:Locale;children:ReactNode}){
   const [locale,setLanguage]=useState(initialLocale);
   const router=useRouter();

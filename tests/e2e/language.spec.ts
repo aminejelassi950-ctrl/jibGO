@@ -1,7 +1,12 @@
 import { test, expect } from "@playwright/test";
-test("switches all three app languages and remembers the choice on navigation and reload",async({page})=>{
+test.use({storageState:{cookies:[],origins:[]}});
+test("defaults to Tounsi, switches all three app languages and remembers the choice on navigation and reload",async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.goto("/");
+  await expect(page.getByRole("heading",{name:"Kol we7ed w espace mte3ou."})).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang","aeb-Latn-TN");
+  await expect(page.getByRole("combobox",{name:"Lou8a"})).toHaveValue("tn");
+  await page.getByRole("combobox",{name:"Lou8a"}).selectOption("fr");
   await expect(page.getByRole("heading",{name:"Un espace pour chacun."})).toBeVisible();
   await page.getByRole("combobox",{name:"Langue"}).selectOption("en");
   await expect(page.getByRole("heading",{name:"A space for everyone."})).toBeVisible();

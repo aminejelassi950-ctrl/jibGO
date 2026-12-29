@@ -1,3 +1,4 @@
+import { frenchStorageState } from "./french-state";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { readdir, readFile, rm } from "node:fs/promises";
@@ -291,7 +292,7 @@ test("edits one restaurant basket and places a single delivery after signing in"
     await page.getByRole("link", { name: "Retour à mes paniers" }).click();
     await expect(page.getByText("Vos paniers sont vides.")).toBeVisible();
 
-    const guest = await browser.newContext({ baseURL: origin });
+    const guest = await browser.newContext({ storageState: frenchStorageState, baseURL: origin });
     try {
       expect((await guest.request.get(`/commandes/${orderId}`, { maxRedirects: 0 })).headers().location).toBe("/login");
     } finally {
@@ -309,8 +310,8 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
   const storeId = `cps${suffix}`;
   const productId = `cpp${suffix}`;
   const cataloguePhoto = "/catalog/mlewi-eljanoub/mlewi-thon.webp";
-  const courierContext = await browser.newContext({ baseURL: origin, viewport: { width: 390, height: 844 } });
-  const otherContext = await browser.newContext({ baseURL: origin });
+  const courierContext = await browser.newContext({ storageState: frenchStorageState, baseURL: origin, viewport: { width: 390, height: 844 } });
+  const otherContext = await browser.newContext({ storageState: frenchStorageState, baseURL: origin });
   const client = new Client({ connectionString: process.env.TEST_E2E_DATABASE_URL });
   await client.connect();
   try {
@@ -446,7 +447,7 @@ test("approves and revokes a role, audits changes, and suspends an existing sess
 
   await page.goto("/provider/dashboard");
   await expect(page.getByRole("heading", { name: "Accès réservé" })).toBeVisible();
-  const context = await browser.newContext({ baseURL: origin });
+  const context = await browser.newContext({ storageState: frenchStorageState, baseURL: origin });
   const adminPage = await context.newPage();
   await signIn(adminPage, admin, bootstrapPassword);
   await expect(adminPage).toHaveURL(/\/admin$/);
@@ -575,7 +576,7 @@ test("provides an installable manifest and keeps private routes out of offline c
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await page.goto("/login");
   const urls = await page.evaluate(async () => {
-    const items = await (await caches.open("jibgo-public-v2")).keys();
+    const items = await (await caches.open("jibgo-public-v3")).keys();
     return items.map((item) => new URL(item.url).pathname).sort();
   });
   expect(urls).toEqual(["/jibgo-192.png", "/jibgo-512.png", "/jibgo-maskable.png", "/jibgo.svg", "/offline.html"]);

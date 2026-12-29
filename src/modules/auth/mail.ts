@@ -3,12 +3,12 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import nodemailer from "nodemailer";
 import { translation } from "@/modules/i18n/dictionaries";
-import type { Locale } from "@/modules/i18n/locale";
+import { defaultLocale, type Locale } from "@/modules/i18n/locale";
 import { getEnv } from "@/config/env";
 
 export type AuthMail = "verify-email" | "reset-password";
 
-export async function deliverAuthMail(to: string, type: AuthMail, token: string, locale:Locale="fr") {
+export async function deliverAuthMail(to: string, type: AuthMail, token: string, locale:Locale=defaultLocale) {
   const t=translation(locale);
   const env = getEnv();
   if (env.MAIL_TRANSPORT === "disabled") throw new Error("Email is disabled in this preview.");

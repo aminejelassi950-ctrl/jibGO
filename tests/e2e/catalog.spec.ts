@@ -1,3 +1,4 @@
+import { frenchStorageState } from "./french-state";
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
 import { hash } from "@node-rs/argon2";
@@ -239,7 +240,7 @@ test("keeps category navigation sticky, centers the active category, and support
 
 test("only approved pickup staff see restaurant phone, address and GPS; checkout does not expose pickup coordinates", async ({ browser }) => {
   for (const [email, canView] of [[clientEmail, false], [courierEmail, true]] as const) {
-    const context = await browser.newContext();
+    const context = await browser.newContext({ storageState: frenchStorageState });
     try {
       const page = await context.newPage();
       await page.goto(`${origin}/login`);
@@ -293,8 +294,8 @@ test("cancels customer orders from Mes paniers and prevents pickup after cancell
     }
   } finally { await db.end(); }
 
-  const owner = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  const rider = await browser.newContext();
+  const owner = await browser.newContext({ storageState: frenchStorageState, viewport: { width: 390, height: 844 } });
+  const rider = await browser.newContext({ storageState: frenchStorageState });
   try {
     const page = await owner.newPage();
     const courierPage = await rider.newPage();

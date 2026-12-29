@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="fr" dir="ltr">
+<html lang="aeb-Latn-TN" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#008f72">
-<title>Hors connexion · JIBGO</title>
+<title>Moch connecté · JIBGO</title>
 <style>
   *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#f8f9fa;color:#172b24;margin:0;display:grid;min-height:100vh;place-items:center;padding:24px}
   main{background:#fff;border:1px solid #e5e7eb;border-radius:24px;padding:32px;max-width:480px}a{color:#00775f;font-weight:700}p{line-height:1.6}
 </style>
 </head>
-<body><main><img src="/jibgo.svg" alt="JIBGO" width="46" height="46"><h1 id="offline-title">Vous êtes hors connexion.</h1><p id="offline-text">Reconnectez-vous à Internet pour accéder à votre espace JIBGO.</p><a id="offline-retry" href="/">Réessayer</a></main><script>
+<body><main><img src="/jibgo.svg" alt="JIBGO" width="46" height="46"><h1 id="offline-title">Enti hors connexion.</h1><p id="offline-text">Connecti lel internet bech todkhol lel espace JIBGO.</p><a id="offline-retry" href="/">3awed jarreb</a></main><script>
 const language=document.cookie.split(";").map(s=>s.trim()).find(s=>s.startsWith("jibgo_locale="))?.split("=")[1];
-const translations={en:["en","Offline · JIBGO","You are offline.","Reconnect to the internet to access JIBGO.","Try again"],tn:["aeb-Latn-TN","Moch connecté · JIBGO","Enti hors connexion.","Connecti lel internet bech todkhol lel espace JIBGO.","3awed jarreb"]};
-const copy=translations[language];if(Array.isArray(copy)){document.documentElement.lang=copy[0];document.title=copy[1];document.getElementById("offline-title").textContent=copy[2];document.getElementById("offline-text").textContent=copy[3];document.getElementById("offline-retry").textContent=copy[4];}
+const translations={fr:["fr-TN","Hors connexion · JIBGO","Vous êtes hors connexion.","Reconnectez-vous à Internet pour accéder à votre espace JIBGO.","Réessayer"],en:["en","Offline · JIBGO","You are offline.","Reconnect to the internet to access JIBGO.","Try again"],tn:["aeb-Latn-TN","Moch connecté · JIBGO","Enti hors connexion.","Connecti lel internet bech todkhol lel espace JIBGO.","3awed jarreb"]};
+const copy=Object.hasOwn(translations,language)?translations[language]:translations.tn;if(Array.isArray(copy)){document.documentElement.lang=copy[0];document.title=copy[1];document.getElementById("offline-title").textContent=copy[2];document.getElementById("offline-text").textContent=copy[3];document.getElementById("offline-retry").textContent=copy[4];}
 </script></body>
 </html>

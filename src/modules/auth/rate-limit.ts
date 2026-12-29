@@ -21,12 +21,12 @@ export async function limit(action: keyof typeof limits, request: Request, ident
   const keys = [{ value: "global", max: bounds.global }];
   if (ip && isIP(ip)) keys.push({ value: `ip:${ip}`, max: bounds.ip });
   if (identity) keys.push({ value: `identity:${identity}`, max: bounds.identity });
-  const now = new Date();
+  // Restart the preview login windows once; subsequent restarts keep the same counters.\n  // Production and all other rate-limit actions retain their existing buckets.\n  const namespace = env.JIBGO_PREVIEW && action === "login" ? "preview-login-20261229-v2" : action;\n  const now = new Date();
   const expires = new Date(now.getTime() + windowMs);
 
   if (randomInt(100) === 0) await db().rateLimit.deleteMany({ where: { expiresAt: { lte: now } } });
   for (const { value, max } of keys) {
-    const key = createHmac("sha256", env.AUTH_SECRET).update(`${action}:${value}`).digest("hex");
+    const key = createHmac("sha256", env.AUTH_SECRET).update(`${namespace}:${value}`).digest("hex");
     const [record] = await db().$queryRaw<{ hits: number; expiresAt: Date }[]>`
       INSERT INTO "RateLimit" ("key", "hits", "expiresAt") VALUES (${key}, 1, ${expires})
       ON CONFLICT ("key") DO UPDATE SET

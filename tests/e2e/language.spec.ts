@@ -1,10 +1,13 @@
 import { test, expect } from "@playwright/test";
 test.use({storageState:{cookies:[],origins:[]}});
 test("defaults to Tounsi, switches all three app languages and remembers the choice on navigation and reload",async({page})=>{
-  await page.setViewportSize({width:390,height:844});
+  await page.setViewportSize({width:320,height:800});
   await page.goto("/");
-  await expect(page.getByRole("heading",{name:"Kol we7ed w espace mte3ou."})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"JIBGO lel ness el kol."})).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang","aeb-Latn-TN");
+  await expect(page.getByRole("heading",{name:/Chahit 7aja\?/})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.setViewportSize({width:390,height:844});
   await expect(page.getByRole("combobox",{name:"Lou8a"})).toHaveValue("tn");
   await page.getByRole("combobox",{name:"Lou8a"}).selectOption("fr");
   await expect(page.getByRole("heading",{name:"Un espace pour chacun."})).toBeVisible();
@@ -16,12 +19,12 @@ test("defaults to Tounsi, switches all three app languages and remembers the cho
   await expect(page.getByRole("heading",{name:"Welcome back!"})).toBeVisible();
   await expect(page.getByRole("combobox",{name:"Language"})).toHaveValue("en");
   await page.getByRole("combobox",{name:"Language"}).selectOption("tn");
-  await expect(page.getByRole("heading",{name:"3aslema, mar7be bik!"})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Mar7be bik fi JIBGO!"})).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang","aeb-Latn-TN");
   await page.reload();
   await expect(page.getByRole("combobox",{name:"Lou8a"})).toHaveValue("tn");
   await page.getByRole("button",{name:"Connecti",exact:true}).click();
-  await expect(page.getByText("7ot email s7i7.")).toBeVisible();
+  await expect(page.getByText("Thabet mel email mte3ek.")).toBeVisible();
   await page.getByRole("combobox",{name:"Lou8a"}).selectOption("fr");
   await expect(page.getByRole("heading",{name:"Bon retour !"})).toBeVisible();
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

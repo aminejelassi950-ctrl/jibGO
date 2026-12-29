@@ -15,11 +15,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "JIBGO · La livraison commence à La Marsa": [
     "JIBGO · Delivery starts in La Marsa",
-    "JIBGO · Taw nebdaw nwasslou fel Marsa"
+    "JIBGO · Mekla tjik lebeb darek"
   ],
   "Créez votre espace JIBGO, le service de livraison de repas qui se prépare à La Marsa.": [
     "Create your JIBGO account, the food delivery service coming to La Marsa.",
-    "A3mel compte JIBGO, service livraison mta3 mekla bech yabda fel Marsa."
+    "Chahit 7aja? JIBGO bech yjibhelek men les restos elli t7ebhom fel Marsa. A3mel comptek tawa!"
   ],
   "Aller au contenu": [
     "Skip to content",
@@ -27,7 +27,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Page introuvable": [
     "Page not found",
-    "El page moch mawjouda"
+    "Ma l9inech el page hedhi."
   ],
   "Retour à l’accueil": [
     "Back to home",
@@ -43,7 +43,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Nos espaces": [
     "Our spaces",
-    "Les espaces mte3na"
+    "JIBGO lel kol"
   ],
   "Connexion": [
     "Sign in",
@@ -63,35 +63,35 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Les bonnes adresses, à votre porte.": [
     "Great food at your doorstep.",
-    "A7sen blayes, 7atta lebeb darek."
+    "Chahit 7aja? JIBGO yjibhelek lebeb darek!"
   ],
   "Les bonnes adresses, à votre porte.": [
     "Great food at your doorstep.",
-    "A7sen blayes, 7atta lebeb darek."
+    "Chahit 7aja? JIBGO yjibhelek lebeb darek!"
   ],
   "Les bonnes": [
     "Great food",
-    "A7sen"
+    "Chahit 7aja?"
   ],
   "adresses,": [
     "from local places,",
-    "blayes,"
+    "JIBGO yjibhelek"
   ],
   "à votre porte.": [
     "at your doorstep.",
-    "7atta lebeb darek."
+    "lebeb darek!"
   ],
   "Bientôt à La Marsa": [
     "Coming soon to La Marsa",
-    "Barcha 9rib fel Marsa"
+    "9rib fel Marsa!"
   ],
   "JIBGO prépare la livraison de repas à La Marsa.": [
     "JIBGO is getting food delivery ready in La Marsa.",
-    "JIBGO t7adher fel livraison mta3 mekla fel Marsa."
+    "Mekla men les restos elli t7ebhom, w enti merte7 fi darek. JIBGO 9rib fel Marsa!"
   ],
   "Créez votre espace pour nous rejoindre dès le lancement.": [
     "Create your account to join us at launch.",
-    "A3mel compte bech tabda m3ana men lowel."
+    "A3mel comptek tawa bech tkoun m3ana men awel nhar."
   ],
   "Créer mon compte": [
     "Create my account",
@@ -103,27 +103,27 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Voir les commerces": [
     "Browse shops",
-    "Chouf el ma7allet"
+    "Chouf win tcommandi"
   ],
   "Une cliente reçoit son repas à sa porte à La Marsa": [
     "A customer receives her meal at her door in La Marsa",
-    "Clienta test9bel meklet-ha lebeb darha fel Marsa"
+    "Clienta testanna meklet-ha w touselha lebeb darha fel Marsa"
   ],
   "Un espace pour chacun.": [
     "A space for everyone.",
-    "Kol we7ed w espace mte3ou."
+    "JIBGO lel ness el kol."
   ],
   "Préparez votre compte pour le lancement de JIBGO.": [
     "Get your account ready for the JIBGO launch.",
-    "7adher comptek bech tabda m3ana f lancement JIBGO."
+    "T7eb mekla tjik lebeb darek? A3mel comptek men tawa."
   ],
   "Présentez votre établissement et déposez votre demande.": [
     "Introduce your business and submit your application.",
-    "3arref bel resto mte3ek w ab3ath talab."
+    "3andek resto? 3arrefna bih w 9addem demande bech twalli partenaire m3ana."
   ],
   "Indiquez votre véhicule et postulez pour livrer à La Marsa.": [
     "Tell us about your vehicle and apply to deliver in La Marsa.",
-    "9ollna chnowa krahebek wala moto w 9addem talab bech twassel fel Marsa."
+    "T7eb tekhdem livreur? 9ollna b chnowa tdeplaci w 9addem demande bech twassel fel Marsa."
   ],
   "Client": [
     "Customer",
@@ -151,7 +151,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Mes espaces": [
     "My spaces",
-    "Les espaces mte3i"
+    "Espaces mte3i"
   ],
   "Accès réservé": [
     "Restricted access",
@@ -167,11 +167,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Votre espace est prêt": [
     "Your space is ready",
-    "Espace mte3ek 7adher"
+    "Haw espace mte3ek 7adher!"
   ],
   "Gérer mon compte": [
     "Manage my account",
-    "Ngarri compte mte3i"
+    "Baddel les infos mte3i"
   ],
   "Mon compte": [
     "My account",
@@ -187,7 +187,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Mes paniers": [
     "My baskets",
-    "Les paniers mte3i"
+    "Paniers mte3i"
   ],
   "Mes commandes": [
     "My orders",
@@ -215,23 +215,23 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "La déconnexion a échoué.": [
     "Couldn't sign out.",
-    "Ma najamtech ta3mel déconnexion."
+    "Ma najmnech nfaskhou el connexion. 3awed jarreb."
   ],
   "Chargement…": [
     "Loading…",
-    "9a3ed ychargi…"
+    "Stanna chweya…"
   ],
   "Aperçu de test : utilisez Google pour vous connecter. Les e-mails sont désactivés.": [
     "Test preview: sign in with Google. Emails are disabled.",
-    "Version test: connecti b Google. Les emails désactivés."
+    "Hedhi version test. Connecti b Google, les emails moch activés."
   ],
   "Mot de passe oublié": [
     "Forgot password",
-    "Nsit mot de passe"
+    "Nsit el mot de passe"
   ],
   "Mot de passe oublié ?": [
     "Forgot your password?",
-    "Nsit mot de passe?"
+    "Nsit el mot de passe?"
   ],
   "Nouveau mot de passe": [
     "New password",
@@ -239,15 +239,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Vérification de l’adresse e-mail": [
     "Email verification",
-    "Tathbit el email"
+    "Confirmation mta3 email"
   ],
   "Connexion impossible. Vérifiez vos identifiants et la validation de votre adresse e-mail.": [
     "Unable to sign in. Check your credentials and email verification.",
-    "Ma tnajamtech tconnecti. Thabet mel email w mot de passe w ken el email confirmé."
+    "Ma najmnech nconnectiwk. Thabet mel email, el mot de passe w ken confirmi el email mte3ek."
   ],
   "Connexion Google indisponible. Réessayez dans quelques instants.": [
     "Google sign-in is unavailable. Try again shortly.",
-    "Connexion Google moch disponible. 3awed jarreb ba3d chwaya."
+    "Google ma tconnectach tawa. 3awed jarreb ba3d chweya."
   ],
   "Continuer avec Google": [
     "Continue with Google",
@@ -263,15 +263,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Trop de tentatives. Veuillez réessayer dans quelques minutes.": [
     "Too many attempts. Try again in a few minutes.",
-    "3malt barcha tentatives. 3awed jarreb ba3d chwaya."
+    "3malt barcha tentatives. Stanna d9aye9 w 3awed jarreb."
   ],
   "Bon retour !": [
     "Welcome back!",
-    "3aslema, mar7be bik!"
+    "Mar7be bik fi JIBGO!"
   ],
   "Connectez-vous à votre espace JIBGO.": [
     "Sign in to your JIBGO account.",
-    "Connecti lel compte JIBGO mte3ek."
+    "Connecti w kammel m3ana."
   ],
   "Adresse e-mail": [
     "Email address",
@@ -291,19 +291,19 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Vous découvrez JIBGO ?": [
     "New to JIBGO?",
-    "Jdid fi JIBGO?"
+    "Awel marra fi JIBGO?"
   ],
   "Votre profil est prêt.": [
     "Your profile is ready.",
-    "Profil mte3ek 7adher."
+    "Profil mte3ek 7adher. Yalla!"
   ],
   "Consultez votre boîte e-mail": [
     "Check your inbox",
-    "Chouf email mte3ek"
+    "Chouf el boîte mail mte3ek"
   ],
   "Un compte existe déjà à cette adresse ? Utilisez la connexion ou la réinitialisation du mot de passe.": [
     "Already have an account with this email? Sign in or reset your password.",
-    "3andek compte b email hedha? Connecti wala baddel mot de passe."
+    "Ken 3andek compte bel email hedha, connecti wala baddel el mot de passe."
   ],
   "Retour à la connexion": [
     "Back to sign in",
@@ -311,15 +311,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Complétez votre profil": [
     "Complete your profile",
-    "Kammel profil mte3ek"
+    "Mezel chweya! Kammel profil mte3ek."
   ],
   "Choisissez l’espace que vous souhaitez rejoindre.": [
     "Choose the space you want to join.",
-    "E5tar l'espace elli t7eb todkhol fih."
+    "E5tar kifech t7eb testa3mel JIBGO."
   ],
   "Renseignez vos coordonnées et choisissez votre espace.": [
     "Enter your contact details and choose your space.",
-    "7ot les infos mte3ek w e5tar espace."
+    "7ot les infos mte3ek w e5tar kifech t7eb testa3mel JIBGO."
   ],
   "Type de compte": [
     "Account type",
@@ -335,7 +335,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Téléphone tunisien": [
     "Tunisian phone number",
-    "Numéro téléphone tounsi"
+    "Numéro téléphone (+216)"
   ],
   "Téléphone": [
     "Phone",
@@ -347,7 +347,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Nom du restaurant": [
     "Restaurant name",
-    "Esm el resto"
+    "Esm el resto mte3ek"
   ],
   "Type de véhicule": [
     "Vehicle type",
@@ -363,7 +363,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Confirmer le mot de passe": [
     "Confirm password",
-    "Thabet mot de passe"
+    "3awed ekteb el mot de passe"
   ],
   "J’accepte les": [
     "I accept the",
@@ -387,43 +387,43 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Enregistrer mon profil": [
     "Save my profile",
-    "Enregistri profil mte3i"
+    "Sajjel profil mte3i"
   ],
   "Vous avez déjà un compte ?": [
     "Already have an account?",
-    "3andek compte?"
+    "3andek compte déjà?"
   ],
   "Indiquez l’adresse associée à votre compte.": [
     "Enter the email linked to your account.",
-    "7ot email mta3 comptek."
+    "Ekteb el email elli 3malt bih comptek."
   ],
   "Envoyer le lien de réinitialisation": [
     "Send password reset link",
-    "Ab3ath lien bech tbaddel mot de passe"
+    "Ab3athli lien bech nbaddel mot de passe"
   ],
   "Vérifiez votre adresse": [
     "Verify your email",
-    "Thabet email mte3ek"
+    "Confirmi email mte3ek"
   ],
   "Confirmez le mot de passe choisi lors de votre inscription.": [
     "Confirm the password you chose when signing up.",
-    "Thabet mot de passe elli e5tartou fel inscription."
+    "Ekteb el mot de passe elli 3malt bih el compte."
   ],
   "Choisissez un nouveau mot de passe pour votre compte.": [
     "Choose a new password for your account.",
-    "E5tar mot de passe jdid lel compte mte3ek."
+    "E5tar mot de passe jdid."
   ],
   "Vérifier mon e-mail": [
     "Verify my email",
-    "Thabet email mte3i"
+    "Confirmi email mte3i"
   ],
   "Enregistrer le mot de passe": [
     "Save password",
-    "Enregistri mot de passe"
+    "Sajjel el mot de passe"
   ],
   "Ouvrez le lien envoyé par e-mail ou": [
     "Open the link sent by email or",
-    "7ell lien elli b3athnehlek bel email wala"
+    "7ell el lien elli b3athnehlek bel email wala"
   ],
   "demandez un nouveau lien": [
     "request a new link",
@@ -431,7 +431,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Configurer mon compte": [
     "Set up my account",
-    "7adher compte mte3i"
+    "Kammel compte mte3i"
   ],
   "Ma localisation": [
     "My location",
@@ -439,7 +439,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Gérez vos coordonnées et suivez vos candidatures.": [
     "Manage your contact details and track your applications.",
-    "Badlel les infos mte3ek w taba3 les demandes mte3ek."
+    "Baddel les infos mte3ek w taba3 les demandes mte3ek."
   ],
   "Mes coordonnées": [
     "My contact details",
@@ -447,15 +447,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Un point est enregistré sur votre compte.": [
     "A location is saved on your account.",
-    "Blastek enregistrée fel compte."
+    "Blasset livraison mte3ek déjà ma7foudha."
   ],
   "Choisissez un point sur la carte ou utilisez votre position actuelle.": [
     "Pick a point on the map or use your current location.",
-    "E5tar blassa mel carte wala esta3mel blastek taw."
+    "E5tar blassa 3al carte wala esta3mel el GPS mte3ek."
   ],
   "Choisissez un point sur la carte ou utilisez la position de votre appareil.": [
     "Pick a point on the map or use your device's location.",
-    "E5tar blassa mel carte wala esta3mel GPS mte3ek."
+    "E5tar blassa 3al carte wala esta3mel el GPS mte3ek."
   ],
   "Modifier ma localisation": [
     "Change my location",
@@ -463,7 +463,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Choisir ma localisation": [
     "Choose my location",
-    "E5tar blasti"
+    "E5tar win nwassloulk"
   ],
   "Mes rôles": [
     "My roles",
@@ -471,7 +471,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Profil mis à jour.": [
     "Profile updated.",
-    "Profil t7addeth."
+    "Profil mte3ek t7addeth!"
   ],
   "Adresse e-mail vérifiée": [
     "Verified email address",
@@ -479,11 +479,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Enregistrer les modifications": [
     "Save changes",
-    "Enregistri les modifications"
+    "Sajjel les modifications"
   ],
   "Votre demande a été envoyée.": [
     "Your application has been sent.",
-    "Talab mte3ek tba3ath."
+    "Talab mte3ek weselna!"
   ],
   "Déposer une candidature": [
     "Submit an application",
@@ -767,7 +767,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Détails de la commande": [
     "Order details",
-    "Détails commande"
+    "Détails el commande"
   ],
   "Commandes à livrer": [
     "Orders to deliver",
@@ -811,7 +811,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Livraison terminée.": [
     "Delivery complete.",
-    "Livraison kemlet."
+    "Livraison kemlet!"
   ],
   "Appeler le client au {0}": [
     "Call the customer at {0}",
@@ -823,7 +823,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Le numéro et le point de livraison seront disponibles après acceptation.": [
     "The phone number and delivery location will be available after acceptance.",
-    "Numéro w blassa mta3 livraison ya5rjou ki te9bel commande."
+    "Ki te9bel el commande, taw yodhherlek numéro w blasset el client."
   ],
   "Articles commandés": [
     "Ordered items",
@@ -903,11 +903,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Suivez vos gains et le montant à reverser à JIBGO, jour par jour.": [
     "Track your earnings and what you owe JIBGO each day.",
-    "Taba3 9addech rbe7t w 9addech lezem traja3 l JIBGO, nhar b nhar."
+    "Chouf 9addech rbe7t w 9addech lezem traja3 l JIBGO, nhar b nhar."
   ],
   "Bilan du jour": [
     "Daily report",
-    "Bilan mta3 nhar"
+    "Bilan mta3 lyoum"
   ],
   "livraison": [
     "delivery",
@@ -919,7 +919,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Mes gains": [
     "My earnings",
-    "Rbe7 mte3i"
+    "Rbe7i"
   ],
   "Livraison + 50 % commission": [
     "Delivery + 50% commission",
@@ -939,7 +939,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Coût des achats au commerce": [
     "Shop purchase cost",
-    "Soum chre mel ma7al"
+    "9addech 5allast lel ma7al"
   ],
   "Commission totale sur les produits": [
     "Total product commission",
@@ -959,7 +959,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Montants calculés à la livraison, heure de Tunis. Les versements déjà effectués ne sont pas déduits.": [
     "Amounts are calculated at delivery, Tunis time. Payments already made are not deducted.",
-    "El flous tet7seb wa9t livraison, heure Tounes. Les versements elli 3malthom 9bal moch man9oussin."
+    "El flous tet7seb ki tousel el commande, b sa3et Tounes. Les versements elli 3malthom 9bal ma tn9assouch mel total."
   ],
   "Livraisons du jour": [
     "Today's deliveries",
@@ -967,11 +967,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Aucune livraison terminée ce jour.": [
     "No completed delivery on this day.",
-    "Ma fama 7atta livraison kemlet nhar hedha."
+    "Ma famech livraison kemlet nhar hedha."
   ],
   "Montant encaissé": [
     "Amount collected",
-    "Montant ma9boudh"
+    "Flous elli 9badht"
   ],
   "Achat au commerce (déclaré)": [
     "Shop purchase (reported)",
@@ -1015,15 +1015,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Commande enregistrée": [
     "Order placed",
-    "Commande enregistrée"
+    "Commandtek tsajlet!"
   ],
   "Téléphone de livraison": [
     "Delivery phone",
-    "Téléphone livraison"
+    "Numéro bech nkalmouk"
   ],
   "Point de livraison": [
     "Delivery location",
-    "Blassa livraison"
+    "Win bech nwassloulk"
   ],
   "Voir sur la carte": [
     "View on map",
@@ -1039,7 +1039,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Composez votre menu et gérez vos prix, vos options et vos disponibilités.": [
     "Build your menu and manage prices, options and availability.",
-    "A3mel menu mte3ek w garri aswemek, les options w disponibilité."
+    "Menu mte3ek fi yeddek! Zid produits, baddel les aswem, les options w chnowa disponible."
   ],
   "Tous les commerces": [
     "All shops",
@@ -1091,7 +1091,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Une cliente reçoit un repas à sa porte": [
     "A customer receives a meal at her door",
-    "Clienta test9bel mekla lebeb darha"
+    "Clienta test9bel meklet-ha lebeb darha"
   ],
   "Une brik dorée, du citron et une salade méchouia": [
     "A golden brik, lemon and grilled salad",
@@ -1099,15 +1099,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Les saveurs de La Marsa.": [
     "The flavors of La Marsa.",
-    "Bennet el Marsa."
+    "Bennet el Marsa, men 7oumetek."
   ],
   "Un cuisinier termine une assiette dans un restaurant de La Marsa": [
     "A chef finishes plating a dish at a La Marsa restaurant",
-    "Tabbe5 ykammel fi s7an fi resto fel Marsa"
+    "Tabba5 y7adher s7an fi resto fel Marsa"
   ],
   "Les cuisines de votre quartier.": [
     "The kitchens in your neighborhood.",
-    "El mekla mta3 7oumetek."
+    "Mekla men blayes elli ta3refhom."
   ],
   "Photos de JIBGO à La Marsa": [
     "Photos of JIBGO in La Marsa",
@@ -1135,7 +1135,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Lancer le carrousel": [
     "Play slideshow",
-    "Chalel les tsawer"
+    "5alli les tsawer yetbaddlou"
   ],
   "JIBGO, accueil": [
     "JIBGO, home",
@@ -1143,11 +1143,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Vos paniers sont vides.": [
     "Your baskets are empty.",
-    "Les paniers mte3ek fer8in."
+    "Mazelt ma 7attit chay fel panier. Chouf win tcommandi."
   ],
   "À vérifier": [
     "Needs checking",
-    "Lezem tathbet"
+    "Lezem thabet"
   ],
   "Catégories du menu": [
     "Menu categories",
@@ -1159,7 +1159,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Photo illustrative générée par IA, non contractuelle.": [
     "AI-generated illustration, actual product may vary.",
-    "Taswira ma3moula bel IA, el produit ynajjem yetbaddel."
+    "Taswira illustrative ma3moula bel IA. El produit el 7a9i9i ynajjem ykoun mo5talef."
   ],
   "Suppléments": [
     "Extras",
@@ -1171,7 +1171,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Quantité à enregistrer": [
     "Quantity to save",
-    "Quantité bech tsajjelha"
+    "Quantité"
   ],
   "Réduire la quantité": [
     "Decrease quantity",
@@ -1183,11 +1183,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Ajouter au panier": [
     "Add to basket",
-    "Zid fel panier"
+    "Zid lel panier"
   ],
   "Enregistrer": [
     "Save",
-    "Enregistri"
+    "Sajjel"
   ],
   "Doux": [
     "Mild",
@@ -1195,7 +1195,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Moyen": [
     "Medium",
-    "Moyen"
+    "7ar ma39oul"
   ],
   "Piquant": [
     "Spicy",
@@ -1215,15 +1215,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Qu’est-ce qu’on vous livre aujourd’hui ?": [
     "What can we deliver to you today?",
-    "Chnowa t7eb nwassloulk lyoum?"
+    "Chnowa chahit lyoum?"
   ],
   "Les commerces les plus proches en premier (lorsque leur position est connue).": [
     "Nearest shops first (when their location is known).",
-    "A9reb ma7allet lik lowel (ken na3rfou blastehom)."
+    "A9reb restos w 7wanet lik lowel, ken na3rfou blastehom."
   ],
   "Découvrez les commerces disponibles sur JIBGO.": [
     "Discover available shops on JIBGO.",
-    "Chouf el ma7allet disponibles fi JIBGO."
+    "Chouf chnowa mawjoud 3al JIBGO w e5tar elli tchahit."
   ],
   "Restaurants": [
     "Restaurants",
@@ -1239,27 +1239,27 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Types de commerce": [
     "Shop types",
-    "Types mta3 ma7allet"
+    "E5tar chnowa t7eb"
   ],
   "Aucun commerce de ce type n’est disponible pour le moment.": [
     "No shops of this type are available right now.",
-    "Ma fama 7atta ma7al men type hedha taw."
+    "Mezel ma fama 7atta ma7al men type hedha."
   ],
   "Les commerces de La Marsa seront bientôt disponibles.": [
     "La Marsa shops will be available soon.",
-    "Ma7allet el Marsa bech ywalliw disponibles 9rib."
+    "Restos w 7wanet el Marsa bech yjiw 9rib. Taba3na!"
   ],
   "Cet article n’est plus dans votre panier.": [
     "This item is no longer in your basket.",
-    "Article hedha ma3adech fel panier."
+    "Article hedha ma3adech fel panier mte3ek."
   ],
   "La limite de quantité de votre panier est atteinte.": [
     "You've reached your basket quantity limit.",
-    "Wsolt lel maximum quantité fel panier."
+    "Wsolt lel quantité limite fel panier."
   ],
   "Le menu de ce commerce sera bientôt disponible.": [
     "This shop's menu will be available soon.",
-    "Menu hedha bech ywalli disponible 9rib."
+    "Menu mta3 el ma7al hedha bech yji 9rib."
   ],
   "Voir les détails de {0}": [
     "View details of {0}",
@@ -1271,7 +1271,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Ouvrir le panier": [
     "Open basket",
-    "7ell panier"
+    "7ell el panier"
   ],
   "Voir mon panier ·": [
     "View my basket ·",
@@ -1307,23 +1307,23 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Votre panier est vide.": [
     "Your basket is empty.",
-    "Panier mte3ek fera8."
+    "Panier mte3ek fera8. Chouf el menu w zid elli tchahit!"
   ],
   "Ajouter une boisson": [
     "Add a drink",
-    "Zid boisson"
+    "T7eb tzid 7aja techrebha?"
   ],
   "Boissons disponibles": [
     "Available drinks",
-    "Boissons disponibles"
+    "Chnowa fama techreb?"
   ],
   "Ajouter {0} au panier": [
     "Add {0} to basket",
-    "Zid {0} fel panier"
+    "Zid {0} lel panier"
   ],
   "Vérification des prix…": [
     "Checking prices…",
-    "9a3din nethabtou fel aswem…"
+    "9a3din nthabtou fel aswem…"
   ],
   "Carte de livraison": [
     "Delivery map",
@@ -1331,7 +1331,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "La carte est indisponible. Utilisez le GPS ou saisissez les coordonnées.": [
     "The map is unavailable. Use GPS or enter coordinates.",
-    "El carte moch disponible. Esta3mel GPS wala 7ot coordonnées."
+    "El carte ma 7alletch. Esta3mel el GPS wala 7ot coordonnées."
   ],
   "Chargement de la carte…": [
     "Loading map…",
@@ -1339,19 +1339,19 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Choisir le centre de la carte": [
     "Select map center",
-    "E5tar west el carte"
+    "E5tar el blassa fi west el carte"
   ],
   "Localisation enregistrée.": [
     "Location saved.",
-    "Blastek enregistrée."
+    "Blastek ma7foudha!"
   ],
   "Localisation supprimée.": [
     "Location removed.",
-    "Blastek tna77at."
+    "El blassa tna77at."
   ],
   "Enregistrer la localisation": [
     "Save location",
-    "Enregistri blastek"
+    "Sajjel blasti"
   ],
   "Ouvrir dans Google Maps": [
     "Open in Google Maps",
@@ -1367,7 +1367,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Votre position est enregistrée uniquement lorsque vous confirmez.": [
     "Your location is saved only when you confirm.",
-    "Blastek tetenregistri ken ki tconfirmi."
+    "Blastek ma tet7fadh ken ki tconfirmi."
   ],
   "Point sélectionné": [
     "Selected point",
@@ -1387,7 +1387,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Livrer à": [
     "Deliver to",
-    "Nwasslou l"
+    "Win nwassloulk?"
   ],
   "La position de l’appareil est indisponible. Ouvrez JIBGO en HTTPS et vérifiez les réglages de votre navigateur.": [
     "Device location is unavailable. Open JIBGO over HTTPS and check your browser settings.",
@@ -1395,11 +1395,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Autorisez l’accès à votre position dans le navigateur, puis réessayez.": [
     "Allow location access in your browser, then try again.",
-    "A3ti permission GPS fel navigateur w 3awed jarreb."
+    "5alli el navigateur yesta3mel el GPS w 3awed jarreb."
   ],
   "Position introuvable. Activez la localisation de votre appareil et réessayez, ou choisissez un point sur la carte.": [
     "Location not found. Enable location on your device and try again, or choose a map point.",
-    "Ma l9inech blastek. Activi GPS w 3awed jarreb, wala e5tar blassa mel carte."
+    "Ma l9inech blastek. Activi el GPS w 3awed jarreb, wala e5tar blassa 3al carte."
   ],
   "Recherche de votre position…": [
     "Finding your location…",
@@ -1407,7 +1407,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Utiliser ma position actuelle": [
     "Use my current location",
-    "Esta3mel blasti taw"
+    "Esta3mel blasti tawa"
   ],
   "Précision estimée à": [
     "Estimated accuracy",
@@ -1415,7 +1415,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Touchez la carte pour déplacer le repère.": [
     "Tap the map to move the pin.",
-    "Ekleki 3al carte bech tbaddel el pin."
+    "Odh8ot 3al carte bech tbaddel blasset livraison."
   ],
   "La carte interactive est indisponible. Vous pouvez utiliser votre position actuelle ou saisir vos coordonnées.": [
     "The interactive map is unavailable. Use your current location or enter coordinates.",
@@ -1463,7 +1463,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Aucun article reconnu. Essayez une image plus nette.": [
     "No items recognized. Try a clearer image.",
-    "Ma ta3raf 3la 7atta article. Jarreb taswira awdha7."
+    "El IA ma 3arfetch ta9ra el menu. Jarreb taswira awdha7."
   ],
   "Image trop volumineuse.": [
     "Image too large.",
@@ -1483,23 +1483,23 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Importer un menu avec l’IA": [
     "Import a menu with AI",
-    "Importi menu bel IA"
+    "7ot menu mte3ek bel IA"
   ],
   "Plusieurs photos, scans ou PDF en un seul import.": [
     "Multiple photos, scans or PDFs in one import.",
-    "Barcha tsawer, scans wala PDF fi import wa7da."
+    "Tsawer wala PDF mta3 menu? Importihom el kol marra wa7da."
   ],
   "Un restaurateur numérise son menu avec l’intelligence artificielle": [
     "A restaurant owner digitizes his menu with AI",
-    "Moul resto 9a3ed ydigitilisi menu bel IA"
+    "Moul resto y7ot menu mte3ou fel app b moust3anet el IA"
   ],
   "Vos documents sont envoyés à OpenAI pour extraire les articles, prix restaurant et photos. Vérifiez les résultats avant d’ajouter les produits. Aucun menu n’est publié automatiquement.": [
     "Your documents are sent to OpenAI to extract items, restaurant prices and photos. Check the results before adding products. No menu is published automatically.",
-    "Documents mte3ek yetba3thou l OpenAI bech yo5rej articles, aswem resto w tsawer. Thabet résultats 9bal ma tzid produits. Menu ma yetpubliech wa7dou."
+    "Nab3thou documents mte3ek l OpenAI bech yo5rej les articles, aswem el resto w tsawer. Thabet fihom 9bal ma tzid les produits. Menu mte3ek ma yodhher lel clients ken ki tpublieh."
   ],
   "Choisir ou déposer vos photos et PDF": [
     "Choose or drop photos and PDFs",
-    "E5tar wala 7ot tsawer w PDF"
+    "E5tar wala 7ot tsawer w PDF mte3ek"
   ],
   "4 pages au total · 15 Mo par fichier · 50 articles maximum": [
     "4 pages total · 15 MB per file · 50 items maximum",
@@ -1515,15 +1515,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Analyse du menu en cours…": [
     "Analyzing menu…",
-    "9a3din n7alllou fel menu…"
+    "El IA 9a3da ta9ra menu mte3ek…"
   ],
   "Analyser mon menu": [
     "Analyze my menu",
-    "7allel menu mte3i"
+    "5alli l'IA ta9ra menu mte3i"
   ],
   "article(s) détecté(s), à vérifier": [
     "item(s) detected, please review",
-    "article(s) l9inehom, thabet fehom"
+    "article(s) l9inehom. Thabet fihom."
   ],
   "Importer cet article": [
     "Import this item",
@@ -1535,11 +1535,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Génération…": [
     "Generating…",
-    "9a3ed ygénéri…"
+    "Ta7dhir el taswira…"
   ],
   "Générer une illustration": [
     "Generate an illustration",
-    "Généri taswira"
+    "A3mel taswira bel IA"
   ],
   "Retirer la photo": [
     "Remove photo",
@@ -1559,7 +1559,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Prix à vérifier": [
     "Price to check",
-    "Soum lezem tathbet"
+    "Thabet el soum"
   ],
   "Description": [
     "Description",
@@ -1571,7 +1571,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Harissa réglable": [
     "Adjustable harissa",
-    "Harissa tetbaddel"
+    "El client ya5tar 9addech harissa"
   ],
   "Ajouter au menu en ligne": [
     "Add to live menu",
@@ -1583,7 +1583,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Les suppléments réutilisables peuvent être ajoutés après import. Vérifiez les noms, les prix, les ingrédients et les photos.": [
     "Reusable extras can be added after import. Check names, prices, ingredients and photos.",
-    "Tnajjem tzid suppléments réutilisables ba3d import. Thabet les esm, aswem, ingrédients w tsawer."
+    "Tnajjem tzid les suppléments ba3d el import. Thabet mel asami, aswem, ingrédients w tsawer."
   ],
   "Entrez un prix valide en DT, avec 3 décimales maximum.": [
     "Enter a valid DT price with up to 3 decimal places.",
@@ -1611,19 +1611,19 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Sauces et ingrédients amovibles (un par ligne)": [
     "Removable sauces and ingredients (one per line)",
-    "Sauces w ingrédients elli tnajjem tna77ihom (we7ed fi kol star)"
+    "Sauces w ingrédients elli el client ynajjem yna77ihom (we7ed fi kol star)"
   ],
   "Ces ingrédients sont inclus par défaut. Le client peut les retirer gratuitement.": [
     "These ingredients are included by default. Customers can remove them for free.",
-    "Ingrédients hedhom mawjoudin par défaut. Client ynajjem yna77ihom blech flous."
+    "Ingrédients hedhom mawjoudin mel lowel. El client ynajjem yna77ihom blech zyada."
   ],
   "Intensité par défaut : {0}%": [
     "Default intensity: {0}%",
-    "9wa el harissa par défaut: {0}%"
+    "9addech harissa mel lowel: {0}%"
   ],
   "Suppléments payants": [
     "Paid extras",
-    "Suppléments b flous"
+    "Suppléments b zyada"
   ],
   "Nom du supplément": [
     "Extra name",
@@ -1691,15 +1691,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Disponible à la vente": [
     "Available for sale",
-    "Disponible lel bi3"
+    "Disponible lel commande"
   ],
   "Enregistrer le produit": [
     "Save product",
-    "Enregistri produit"
+    "Sajjel el produit"
   ],
   "Enregistrement…": [
     "Saving…",
-    "9a3ed yetenregistri…"
+    "9a3din nsajlou…"
   ],
   "Nom du modèle": [
     "Template name",
@@ -1711,7 +1711,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Enregistrer le modèle": [
     "Save template",
-    "Enregistri modèle"
+    "Sajjel el modèle"
   ],
   "Informations et publication": [
     "Information and publishing",
@@ -1735,11 +1735,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Placez le repère sur l’entrée où les livreurs récupèrent les commandes, ou utilisez votre position actuelle.": [
     "Pin the entrance where couriers collect orders, or use your current location.",
-    "7ot el pin 3al beb elli ye5dhou menou livreurs les commandes, wala esta3mel blastek taw."
+    "7ot el pin 3al beb elli el livreurs bech ye5dhou mennou les commandes, wala esta3mel el GPS mte3ek."
   ],
   "Point de retrait sélectionné. Enregistrez pour confirmer.": [
     "Pickup point selected. Save to confirm.",
-    "Blassa retrait me5tara. Enregistri bech tconfirmi."
+    "E5tart blasset el retrait. Sajjel bech tconfirmi."
   ],
   "Sélectionnez un point de retrait avant d’enregistrer.": [
     "Select a pickup point before saving.",
@@ -1751,15 +1751,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Modifications enregistrées.": [
     "Changes saved.",
-    "Les modifications enregistrées."
+    "El modifications tsajlou!"
   ],
   "Créer votre restaurant": [
     "Create your restaurant",
-    "A3mel resto mte3ek"
+    "A3mel espace lel resto mte3ek"
   ],
   "Votre menu reste en brouillon tant que vous ne le publiez pas.": [
     "Your menu stays a draft until you publish it.",
-    "Menu mte3ek yo93od brouillon 7atta lin tpublieh."
+    "Menu mte3ek yo93od brouillon. Enti ta5tar wa9tech tpublieh."
   ],
   "Créer mon menu": [
     "Create my menu",
@@ -1787,7 +1787,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Gestion du restaurant": [
     "Restaurant management",
-    "Gestion resto"
+    "Tassarrof fel resto"
   ],
   "Importer avec IA": [
     "Import with AI",
@@ -1847,7 +1847,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Prix à renseigner": [
     "Price required",
-    "Lezem t7ot soum"
+    "Mezel lezem t7ot soum"
   ],
   "Disponible": [
     "Available",
@@ -1863,7 +1863,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Aucun produit. Ajoutez votre premier article.": [
     "No products. Add your first item.",
-    "Ma fama 7atta produit. Zid awel article."
+    "Mezel ma famech produit. Zid awel article mte3ek!"
   ],
   "Modèles réutilisables": [
     "Reusable templates",
@@ -1875,7 +1875,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Créez les sauces, ingrédients et suppléments une fois, puis copiez-les dans un produit ou toute une catégorie. Vous pouvez ensuite personnaliser chaque article.": [
     "Create sauces, ingredients and extras once, then copy them to a product or a whole category. You can still customize each item.",
-    "A3mel sauces, ingrédients w suppléments marra wa7da, ba3d copi lel produit wala catégorie kemla. Tnajjem tbaddel kol article wa7dou."
+    "7adher les sauces, ingrédients w suppléments marra bark. Ba3d zid'hom lel produit wala catégorie kemla, w baddel elli t7eb fi kol article."
   ],
   "ingrédients ·": [
     "ingredients ·",
@@ -1931,19 +1931,19 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Vos coordonnées de livraison": [
     "Your delivery details",
-    "Les infos livraison mte3ek"
+    "Les infos bech nwassloulk"
   ],
   "Choisir le lieu de livraison": [
     "Choose delivery location",
-    "E5tar blassa livraison"
+    "E5tar blasset livraison"
   ],
   "Votre panier a changé. Fermez cette fenêtre et vérifiez vos articles.": [
     "Your basket changed. Close this window and review your items.",
-    "Panier mte3ek tbaddel. Sakker el fenêtre w thabet articles."
+    "Panier mte3ek tbaddel. Sakker el fenêtre w thabet chnowa fih."
   ],
   "Fermer la livraison": [
     "Close delivery",
-    "Sakker livraison"
+    "Sakker el livraison"
   ],
   "Continuer vers la carte": [
     "Continue to map",
@@ -1955,15 +1955,15 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Confirmer ma commande · {0}": [
     "Confirm my order · {0}",
-    "Confirmi commande mte3i · {0}"
+    "Confirmi commandti · {0}"
   ],
   "Cette commande a été annulée par le client.": [
     "The customer cancelled this order.",
-    "Client annulé commande hedhi."
+    "El client annula el commande."
   ],
   "Livraison confirmée. Retrouvez cette course dans vos revenus.": [
     "Delivery confirmed. Find this trip in your earnings.",
-    "Livraison confirmée. Tal9a course hedhi fel madakhil mte3ek."
+    "Livraison confirmée! Tal9a el course fi madakhilek."
   ],
   "Cette commande n’est plus disponible.": [
     "This order is no longer available.",
@@ -1971,7 +1971,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Montant à encaisser :": [
     "Amount to collect:",
-    "Montant bech ta9bdhou:"
+    "9addech lezem ta9bedh:"
   ],
   "Montant payé au commerce (DT)": [
     "Amount paid to shop (DT)",
@@ -1983,11 +1983,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Prix d’achat non renseigné. Saisissez le montant réellement payé au commerce pour calculer la commission.": [
     "Purchase price missing. Enter the amount actually paid to calculate the commission.",
-    "Soum chre moch ma7tout. 7ot 9addech 5allast bel7a9 lel ma7al bech net7asbou commission."
+    "Soum chre mezel moch ma7tout. 7ot 9addech 5allast bel7a9 lel ma7al bech net7asbou commission."
   ],
   "Confirmez uniquement après avoir remis la commande et encaissé le total auprès du client.": [
     "Confirm only after handing over the order and collecting the total from the customer.",
-    "Confirmi ken ba3d ma twassel commande w ta9bedh total mel client."
+    "Confirmi ken ki tsallem el commande lel client w ta9bedh menou el total."
   ],
   "Accepter la commande": [
     "Accept order",
@@ -2011,11 +2011,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Annuler cette commande ? Cette action est définitive.": [
     "Cancel this order? This cannot be undone.",
-    "T7eb tannuli commande hedhi? Ma fama chay yrajja3ha."
+    "Met2akked t7eb tannuli commandtek? Ma tnajjemch traja3ha ba3d."
   ],
   "Le livreur a déjà accepté votre commande. Il verra son annulation.": [
     "The courier already accepted your order. They will see the cancellation.",
-    "Livreur déjà 9bel commande mte3ek. Bech ychouf annulation."
+    "El livreur déjà 9bel commandtek. Bech ychouf elli annuletha."
   ],
   "Oui, annuler": [
     "Yes, cancel",
@@ -2023,11 +2023,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Garder la commande": [
     "Keep order",
-    "5alli commande"
+    "5alli commandti"
   ],
   "Annuler la commande": [
     "Cancel order",
-    "Annuli commande"
+    "Annuli commandti"
   ],
   "Annulation…": [
     "Cancelling…",
@@ -2035,11 +2035,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Impossible d’actualiser vos commandes.": [
     "Couldn't refresh your orders.",
-    "Ma najamnech nactualisiw les commandes mte3ek."
+    "Ma najmnech n7addthou les commandes mte3ek. 3awed jarreb."
   ],
   "Vous n’avez pas encore de commande.": [
     "You don't have any orders yet.",
-    "Mezel ma 3andek 7atta commande."
+    "Mezel ma 3andek 7atta commande. Yalla, chouf chnowa fama!"
   ],
   "Impossible d’actualiser la liste des commandes.": [
     "Couldn't refresh the orders list.",
@@ -2051,7 +2051,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Aucune commande disponible.": [
     "No orders available.",
-    "Ma fama 7atta commande disponible."
+    "Tawa ma famech commande disponible."
   ],
   "Vous n’avez encore accepté aucune commande.": [
     "You haven't accepted any orders yet.",
@@ -2063,7 +2063,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Récupérée": [
     "Picked up",
-    "Te5dhet"
+    "El livreur 5dheha"
   ],
   "Livrée": [
     "Delivered",
@@ -2079,7 +2079,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Une erreur est survenue. Réessayez plus tard.": [
     "Something went wrong. Try again later.",
-    "Saret mochkla. 3awed jarreb ba3d."
+    "Saret mochkla. 3awed jarreb ba3d chweya."
   ],
   "Requête invalide.": [
     "Invalid request.",
@@ -2179,7 +2179,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Saisissez une adresse e-mail valide.": [
     "Enter a valid email address.",
-    "7ot email s7i7."
+    "Thabet mel email mte3ek."
   ],
   "Indiquez le nom de votre restaurant.": [
     "Enter your restaurant name.",
@@ -2243,7 +2243,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Votre profil est déjà configuré.": [
     "Your profile is already set up.",
-    "Profil mte3ek déjà configuré."
+    "Profil mte3ek déjà 7adher."
   ],
   "Terminez la configuration de votre compte.": [
     "Finish setting up your account.",
@@ -2279,7 +2279,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Votre mot de passe a été modifié.": [
     "Your password has been updated.",
-    "Mot de passe mte3ek tbaddel."
+    "Mot de passe mte3ek tbaddel!"
   ],
   "Cette commande concerne un autre commerce.": [
     "This order belongs to another shop.",
@@ -2287,7 +2287,7 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Le prix du panier a changé. Vérifiez le nouveau total avant de confirmer.": [
     "The basket price changed. Check the new total before confirming.",
-    "Soum panier tbaddel. Thabet total jdid 9bal confirmation."
+    "Soum panier tbaddel. Thabet mel total jdid 9bal ma tconfirmi."
   ],
   "La commande a déjà été récupérée et ne peut plus être annulée.": [
     "The order has already been picked up and cannot be cancelled.",
@@ -2359,11 +2359,11 @@ const messages: Record<string, readonly [string,string]> = {
   ],
   "Votre espace de livraison à La Marsa.": [
     "Your delivery space in La Marsa.",
-    "Espace livraison mte3ek fel Marsa."
+    "Chahit 7aja? JIBGO yjibhelek lebeb darek fel Marsa."
   ],
   "Nom de famille": [
     "Last name",
-    "La9ab"
+    "La9bek"
   ],
   "carrousel": [
     "carousel",

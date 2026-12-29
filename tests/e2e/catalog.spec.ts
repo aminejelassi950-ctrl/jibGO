@@ -433,7 +433,7 @@ test("customer sign-in opens the mobile shopping homepage and saves delivery loc
   await page.getByRole("combobox",{name:"Langue"}).selectOption("en");
   await expect(page.getByText("What can we deliver to you today?",{exact:true})).toBeVisible();
   await page.getByRole("combobox",{name:"Language"}).selectOption("tn");
-  await expect(page.getByText("Chnowa t7eb nwassloulk lyoum?",{exact:true})).toBeVisible();
+  await expect(page.getByText("Chnowa chahit lyoum?",{exact:true})).toBeVisible();
   await page.reload();
   await expect(page.getByRole("combobox",{name:"Lou8a"})).toHaveValue("tn");
 });

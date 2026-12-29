@@ -1,12 +1,12 @@
 # JIBGO development
 
-JIBGO is a Next.js App Router modular monolith with PostgreSQL, Prisma, and Auth.js. The UI defaults to French and uses Tunisia, Africa/Tunis, and TND.
+JIBGO is a Next.js App Router modular monolith with PostgreSQL, Prisma, and Auth.js. The UI defaults to Tunisian Arabizi (Tounsi), with French and English available, and uses Tunisia, Africa/Tunis, and TND.
 
 - Organize pages and REST routes in `src/app`. Keep use cases, Zod schemas, repository queries and authorization policies in `src/modules`.
 - Use server-side authorization at each protected entry point. Re-read account state and roles from PostgreSQL. Keep browser authentication same-origin.
 - Use Prisma migrations for schema changes. Never issue destructive database commands against an existing database or commit environment values, outbox contents, tokens, or passwords.
 - Enforce role transitions and write audit events in the same transaction. Preserve the last active administrator.
-- Use shadcn/ui primitives, keyboard-accessible forms, French user-facing copy, and responsive layouts. Keep the offline cache public and allowlisted.
+- Use shadcn/ui primitives, keyboard-accessible forms, localized user-facing copy (Tounsi in natural chat-style Arabizi, French and English), and responsive layouts. Keep the offline cache public and allowlisted.
 - Use `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm test:e2e`, and `pnpm build` before delivery. Integration and browser tests require a dedicated PostgreSQL database. See the README.
 
 <!-- BEGIN:nextjs-agent-rules -->

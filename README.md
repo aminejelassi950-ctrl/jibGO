@@ -191,3 +191,8 @@ English and Tunisian translations. Dynamic text uses numbered placeholders
 (e.g. `t("Bonjour {0}.", name)`). Keep identifiers, enum values, and
 restaurant-entered names/descriptions unchanged. API messages and validation
 errors are translated when presented to the user.
+
+For Tounsi, prefer short, natural Tunisian chat language, familiar words such as
+menu, panier and livraison, and useful calls to action rather than literal
+translations. Keep operational and financial messages precise. The customer
+headline is “Chahit 7aja? JIBGO yjibhelek lebeb darek!”.

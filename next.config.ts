@@ -26,7 +26,7 @@ const nextConfig: NextConfig = {
         "/api/:path*", "/admin/:path*", "/account/:path*", "/onboarding", "/:space(client|provider|livreur)/:path*", "/:page(login|register|forgot-password|reset-password|verify-email)"].map(
         (source) => ({ source, headers: privateCache }),
       ),
-      ...["/", "/account/location", "/paniers/:slug"].map((source) => ({
+      ...["/", "/account/location", "/paniers/:slug", "/provider/dashboard"].map((source) => ({
         source,
         headers: [
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },

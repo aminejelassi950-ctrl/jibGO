@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Image from "next/image";
-import { Sparkles, Upload, ImageIcon } from "lucide-react";
+import { Sparkles, Upload, ImageIcon, X, FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/http-client";
 import type { ParsedMenu } from "./ai";
@@ -24,15 +24,20 @@ function webp(canvas:HTMLCanvasElement){
   }
   return null;
 }
-async function pagesFrom(file:File){
-  if(file.size>15*1024*1024)throw new Error("Fichier trop volumineux (15 Mo maximum).");
+const maxPages=4;
+const maxFileSize=15*1024*1024;
+const fileTypes=["application/pdf","image/jpeg","image/png","image/webp"];
+const pageLimitMessage="Importez 4 pages au total maximum (photos et pages PDF confondues).";
+async function pagesFrom(file:File,remaining:number){
+  if(remaining<1)throw new Error(pageLimitMessage);
+  if(file.size>maxFileSize)throw new Error("Fichier trop volumineux (15 Mo maximum).");
   if(file.type==="application/pdf"){
     const pdfjs=await import("pdfjs-dist");
     pdfjs.GlobalWorkerOptions.workerSrc="/pdf.worker.min.mjs";
     const task=pdfjs.getDocument({data:await file.arrayBuffer(),disableFontFace:false,useSystemFonts:true});
     try{
       const pdf=await task.promise;
-      if(pdf.numPages>4)throw new Error("Importez 4 pages maximum à la fois (divisez les longs PDF).");
+      if(pdf.numPages>remaining)throw new Error(pageLimitMessage);
       const pages:HTMLCanvasElement[]=[];
       for(let i=1;i<=pdf.numPages;i++){
         const page=await pdf.getPage(i);const size=page.getViewport({scale:1});const viewport=page.getViewport({scale:Math.min(3,1800/Math.max(size.width,size.height))});
@@ -42,9 +47,16 @@ async function pagesFrom(file:File){
       return pages;
     }finally{await task.destroy();}
   }
-  if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Choisissez un PDF ou une photo JPG, PNG ou WebP.");
+  if(!fileTypes.includes(file.type))throw new Error("Choisissez un PDF ou une photo JPG, PNG ou WebP.");
   const image=await createImageBitmap(file);
   try{return [canvasFor(image,1800)];}finally{image.close();}
+}
+function jpegPage(page:HTMLCanvasElement){
+  for(const quality of [.8,.65,.5,.35]){
+    const jpeg=page.toDataURL("image/jpeg",quality);
+    if(jpeg.length<=1_400_000)return jpeg;
+  }
+  throw new Error("Une page est trop volumineuse. Essayez une image moins détaillée.");
 }
 function cropPhoto(pages:HTMLCanvasElement[],photo:ParsedMenu["products"][number]["photo"]){
   if(!photo||!pages[photo.page]||photo.x+photo.w>1.02||photo.y+photo.h>1.02)return null;
@@ -55,14 +67,27 @@ function cropPhoto(pages:HTMLCanvasElement[],photo:ParsedMenu["products"][number
   return webp(canvas);
 }
 export function AiImport({send,published,busy}:{send:(command:MenuCommand)=>Promise<boolean>;published:boolean;busy:boolean}){
-  const [file,setFile]=useState<File|null>(null),[loading,setLoading]=useState(false),[rows,setRows]=useState<Row[]>([]),[warnings,setWarnings]=useState<string[]>([]),[error,setError]=useState(""),[generating,setGenerating]=useState<string|null>(null);
+  const [files,setFiles]=useState<File[]>([]),[loading,setLoading]=useState(false),[rows,setRows]=useState<Row[]>([]),[warnings,setWarnings]=useState<string[]>([]),[error,setError]=useState(""),[generating,setGenerating]=useState<string|null>(null);
   const patch=(key:string,change:Partial<Row>)=>setRows(current=>current.map(row=>row.key===key?{...row,...change}:row));
+  function addFiles(incoming:File[]){
+    if(loading||busy||generating||!incoming.length)return;
+    setError("");
+    const combined=[...files];
+    for(const file of incoming){
+      if(!fileTypes.includes(file.type)){setError("Choisissez des PDF ou des images JPG, PNG ou WebP.");return;}
+      if(file.size>maxFileSize){setError(file.name+" : 15 Mo maximum par fichier.");return;}
+      if(!combined.some(f=>f.name===file.name&&f.size===file.size&&f.lastModified===file.lastModified))combined.push(file);
+    }
+    if(combined.length>maxPages){setError(pageLimitMessage);return;}
+    setFiles(combined);
+  }
   async function analyse(){
-    if(!file)return;
-    setError("");setLoading(true);setRows([]);setWarnings([]);
+    if(!files.length||loading||busy||generating)return;
+    setError("");setLoading(true);
     try{
-      const pages=await pagesFrom(file);
-      const result=await api<ParsedMenu>("/api/provider/menu/extract",{pages:pages.map(page=>page.toDataURL("image/jpeg",.8))});
+      const pages:HTMLCanvasElement[]=[];
+      for(const file of files)pages.push(...await pagesFrom(file,maxPages-pages.length));
+      const result=await api<ParsedMenu>("/api/provider/menu/extract",{pages:pages.map(jpegPage)});
       setWarnings(result.warnings);
       setRows(result.products.map(p=>({key:crypto.randomUUID(),selected:true,name:p.name,category:p.category,description:p.description,price:p.priceMillimes===null?"":(p.priceMillimes/1000).toFixed(3),ingredients:[...new Set(p.ingredients)].join("\n"),harissaDefault:p.harissaDefault,photo:cropPhoto(pages,p.photo),imageGenerated:false})));
       if(!result.products.length)setError("Aucun article reconnu. Essayez une image plus nette.");
@@ -87,28 +112,43 @@ export function AiImport({send,published,busy}:{send:(command:MenuCommand)=>Prom
         if(!/^\d+(\.\d{1,3})?$/.test(str)||Number(str)<=0)throw new Error("Vérifiez le prix de "+row.name+".");
         return {name:row.name,category:row.category,description:row.description,cost:Math.round(Number(str)*1000),ingredients:[...new Set(row.ingredients.split("\n").map(s=>s.trim()).filter(Boolean))],harissaDefault:row.harissaDefault,photo:row.photo,imageGenerated:row.imageGenerated};
       });
-      if(await send({action:"importProducts",products})){setRows([]);setWarnings([]);setFile(null);}
+      if(await send({action:"importProducts",products})){setRows([]);setWarnings([]);setFiles([]);}
     }catch(e){setError((e as Error).message);}
   }
   return <section className="rounded-3xl border bg-white p-4 sm:p-6 grid gap-4">
-    <div className="flex gap-3 items-center"><div className="grid size-12 place-items-center rounded-xl bg-[#e5f5ed] text-primary"><Sparkles/></div><div><h2 className="text-xl font-extrabold">Importer un menu avec l’IA</h2><p className="text-sm text-muted-foreground">Photo, scan ou PDF jusqu’à 4 pages.</p></div></div>
-    <p className="text-sm text-muted-foreground">Le document est envoyé à OpenAI pour extraire les articles, prix restaurant et photos. Vérifiez les résultats avant d’ajouter les produits. Aucun menu n’est publié automatiquement.</p>
-    <label className="grid gap-2 font-bold text-sm rounded-xl border-2 border-dashed p-4"><Upload size={20}/> Choisir une photo ou un PDF<input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" onChange={e=>setFile(e.target.files?.[0]??null)} className="text-sm"/></label>
-    <Button onClick={()=>void analyse()} disabled={!file||loading||busy||!!generating}><Sparkles/>{loading?"Analyse du menu en cours…":"Analyser mon menu"}</Button>
+    <div className="flex gap-3 items-center"><div className="grid size-12 place-items-center rounded-xl bg-[#e5f5ed] text-primary"><Sparkles/></div><div><h2 className="text-xl font-extrabold">Importer un menu avec l’IA</h2><p className="text-sm text-muted-foreground">Plusieurs photos, scans ou PDF en un seul import.</p></div></div>
+    <div className="grid gap-4 lg:grid-cols-2 lg:items-center">
+      <Image src="/merchant-menu-import.webp" alt="Un restaurateur numérise son menu avec l’intelligence artificielle" width={960} height={640} className="w-full max-h-64 rounded-2xl object-contain bg-[#fbf8ef]" />
+      <div className="grid gap-3">
+        <p className="text-sm text-muted-foreground">Vos documents sont envoyés à OpenAI pour extraire les articles, prix restaurant et photos. Vérifiez les résultats avant d’ajouter les produits. Aucun menu n’est publié automatiquement.</p>
+        <label className="grid cursor-pointer gap-2 font-bold text-sm rounded-xl border-2 border-dashed border-primary/40 bg-[#f6fbf8] p-4" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addFiles(Array.from(e.dataTransfer.files));}}>
+          <Upload size={20}/> Choisir ou déposer vos photos et PDF
+          <input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" disabled={loading||busy||!!generating} onChange={e=>{addFiles(Array.from(e.target.files??[]));e.target.value="";}} className="w-full text-sm" />
+          <span className="font-normal text-xs text-muted-foreground">4 pages au total · 15 Mo par fichier · 50 articles maximum</span>
+        </label>
+        {!!files.length&&<ul aria-label="Fichiers sélectionnés" className="grid gap-2">
+          {files.map((file,index)=><li key={file.name+"-"+file.size+"-"+file.lastModified} className="flex items-center gap-2 rounded-xl border p-2 text-sm">
+            <FileText size={18} className="shrink-0 text-primary"/><span className="min-w-0 flex-1 break-all">{file.name}</span>
+            <Button type="button" size="icon" variant="ghost" aria-label={"Retirer "+file.name} disabled={loading||busy||!!generating} onClick={()=>{setFiles(current=>current.filter((_,i)=>i!==index));setError("");}}><X size={18}/></Button>
+          </li>)}
+        </ul>}
+        <Button onClick={()=>void analyse()} disabled={!files.length||loading||busy||!!generating}><Sparkles/>{loading?"Analyse du menu en cours…":"Analyser mon menu"}{!loading&&files.length>0?" ("+files.length+")":""}</Button>
+      </div>
+    </div>
     {error&&<p role="alert" className="rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}
     {warnings.map((warning,index)=><p key={index} className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{warning}</p>)}
     {!!rows.length&&<><h3 className="font-extrabold">{rows.length} article(s) détecté(s), à vérifier</h3>
       {rows.map(row=><article key={row.key} className={"grid gap-3 rounded-2xl border p-3 "+(!row.selected?"opacity-60":"")}>
         <label className="flex gap-2 items-center text-sm font-bold"><input type="checkbox" checked={row.selected} onChange={e=>patch(row.key,{selected:e.target.checked})}/> Importer cet article</label>
         <div className="flex flex-wrap items-center gap-3">{row.photo?<Image unoptimized src={"data:image/webp;base64,"+row.photo} width={92} height={92} alt="Photo proposée" className="size-24 rounded-xl object-cover"/>:<div className="grid size-24 place-items-center rounded-xl bg-muted"><ImageIcon/></div>}
-          <div className="grid gap-2"><Button size="sm" variant="outline" disabled={!!generating||busy||!row.name.trim()} onClick={()=>void generate(row)}><Sparkles size={16}/>{generating===row.key?"Génération…":"Générer une illustration"}</Button>{row.photo&&<Button size="sm" variant="outline" onClick={()=>patch(row.key,{photo:null,imageGenerated:false})}>Retirer la photo</Button>}{row.imageGenerated&&<span className="text-xs text-muted-foreground">Illustration IA</span>}</div></div>
+          <div className="grid gap-2"><Button size="sm" variant="outline" disabled={loading||!!generating||busy||!row.name.trim()} onClick={()=>void generate(row)}><Sparkles size={16}/>{generating===row.key?"Génération…":"Générer une illustration"}</Button>{row.photo&&<Button size="sm" variant="outline" onClick={()=>patch(row.key,{photo:null,imageGenerated:false})}>Retirer la photo</Button>}{row.imageGenerated&&<span className="text-xs text-muted-foreground">Illustration IA</span>}</div></div>
         <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm font-bold">Nom<input className={field} value={row.name} onChange={e=>patch(row.key,{name:e.target.value})}/></label><label className="grid gap-1 text-sm font-bold">Catégorie<input className={field} value={row.category} onChange={e=>patch(row.key,{category:e.target.value})}/></label></div>
         <label className="grid gap-1 text-sm font-bold">Prix restaurant (DT)<input className={field+(!row.price?" border-red-500":"")} value={row.price} inputMode="decimal" placeholder="Prix à vérifier" onChange={e=>patch(row.key,{price:e.target.value})}/></label>
         <label className="grid gap-1 text-sm font-bold">Description<textarea className={field} value={row.description} onChange={e=>patch(row.key,{description:e.target.value})}/></label>
         <label className="grid gap-1 text-sm font-bold">Ingrédients (un par ligne)<textarea className={field} rows={3} value={row.ingredients} onChange={e=>patch(row.key,{ingredients:e.target.value})}/></label>
         <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={row.harissaDefault!==null} onChange={e=>patch(row.key,{harissaDefault:e.target.checked?50:null})}/> Harissa réglable</label>
       </article>)}
-      <Button disabled={busy||!!generating||!rows.some(r=>r.selected)} onClick={()=>void save()}>{published?"Ajouter au menu en ligne":"Ajouter au menu brouillon"} ({rows.filter(r=>r.selected).length})</Button>
+      <Button disabled={loading||busy||!!generating||!rows.some(r=>r.selected)} onClick={()=>void save()}>{published?"Ajouter au menu en ligne":"Ajouter au menu brouillon"} ({rows.filter(r=>r.selected).length})</Button>
       <p className="text-xs text-muted-foreground">Les suppléments réutilisables peuvent être ajoutés après import. Vérifiez les noms, les prix, les ingrédients et les photos.</p>
     </>}
   </section>;

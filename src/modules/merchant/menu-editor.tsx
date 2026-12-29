@@ -10,6 +10,7 @@ import { formatMillimes } from "@/modules/catalog/money";
 import type { MerchantMenu } from "./service";
 import type { MenuCommand, MenuSupplement } from "./schema";
 import { AiImport } from "./ai-import";
+import { LocationPicker, useLocationPicker, type MapConfiguration } from "@/modules/location/picker";
 
 const field = "w-full rounded-xl border bg-white px-3 py-2.5 text-sm";
 const panel = "rounded-3xl border bg-white p-4 sm:p-6";
@@ -117,7 +118,34 @@ function TemplateEditor({ template, send, close, busy }: {template?:Template;sen
   </form>;
 }
 
-export function MenuEditor({ initial, businessName }: { initial: MerchantMenu | null; businessName: string }){
+function RestaurantSettings({menu,maps,send,busy}:{menu:MerchantMenu;maps:MapConfiguration|null;send:Send;busy:boolean}){
+  const picker=useLocationPicker(menu.latitude!==null&&menu.longitude!==null?{lat:menu.latitude,lng:menu.longitude}:null);
+  return <section className={panel}>
+    <h2 className={heading}>Informations et publication</h2>
+    <p className="mt-2 text-sm text-muted-foreground">Le téléphone et les coordonnées de retrait sont réservés à la livraison. Les clients voient votre menu et les prix de vente calculés par JIBGO.</p>
+    <form className="mt-4 grid gap-3" onSubmit={e=>{
+      e.preventDefault();
+      if(!picker.point||picker.locating||busy)return;
+      const f=new FormData(e.currentTarget);
+      void send({action:"settings",name:String(f.get("name")),description:String(f.get("description")),phone:String(f.get("phone")),address:String(f.get("address")),latitude:picker.point.lat,longitude:picker.point.lng,published:f.get("published")==="on"});
+    }}>
+      <Field label="Nom"><input className={field} name="name" defaultValue={menu.name} required maxLength={120}/></Field>
+      <Field label="Description"><textarea className={field} name="description" defaultValue={menu.description??""} maxLength={1000}/></Field>
+      <Field label="Téléphone (ex. +21612345678)"><input className={field} name="phone" defaultValue={menu.phone??""} required type="tel"/></Field>
+      <Field label="Adresse de retrait"><input className={field} name="address" defaultValue={menu.address??""} required maxLength={300}/></Field>
+      <div className="grid gap-3 rounded-2xl border p-3 sm:p-4">
+        <h3 className="font-extrabold">Localisation du restaurant</h3>
+        <p className="text-sm text-muted-foreground">Placez le repère sur l’entrée où les livreurs récupèrent les commandes, ou utilisez votre position actuelle.</p>
+        <LocationPicker picker={picker} maps={maps} useCommunityMap/>
+        <p className="text-sm text-muted-foreground">{picker.point?"Point de retrait sélectionné. Enregistrez pour confirmer.":"Sélectionnez un point de retrait avant d’enregistrer."}</p>
+      </div>
+      <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="published" defaultChecked={menu.published}/> Publier le menu pour les clients</label>
+      <Button disabled={busy||picker.locating||!picker.point}>Enregistrer</Button>
+    </form>
+  </section>;
+}
+
+export function MenuEditor({ initial, businessName, maps }: { initial: MerchantMenu | null; businessName: string; maps: MapConfiguration | null }){
   const [menu,setMenu]=useState(initial);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
@@ -163,12 +191,6 @@ export function MenuEditor({ initial, businessName }: { initial: MerchantMenu | 
     {tab==="options"&&<section className={panel}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className={heading}>Modèles réutilisables</h2><Button type="button" onClick={()=>{setTemplate(undefined);setEditingTemplate(true);}}><Plus/> Nouveau modèle</Button></div><p className="mt-2 text-sm text-muted-foreground">Créez les sauces, ingrédients et suppléments une fois, puis copiez-les dans un produit ou toute une catégorie. Vous pouvez ensuite personnaliser chaque article.</p>
       <div className="my-4 grid gap-2">{menu.optionTemplates.map(t=><div key={t.id} className="rounded-xl border p-3 flex flex-wrap justify-between items-center gap-2"><div><p className="font-bold">{t.name}</p><p className="text-xs text-muted-foreground">{t.ingredients.length} ingrédients · {t.supplements.length} suppléments</p></div><Button type="button" size="sm" variant="outline" onClick={()=>{setTemplate(t);setEditingTemplate(true);}}>Modifier</Button></div>)}</div>
       {editingTemplate&&<TemplateEditor key={template?.id??"new"} template={template} send={send} close={()=>setEditingTemplate(false)} busy={busy}/>}</section>}
-    {tab==="settings"&&<section className={panel}><h2 className={heading}>Informations et publication</h2><p className="mt-2 text-sm text-muted-foreground">Le téléphone et les coordonnées de retrait sont réservés à la livraison. Les clients voient votre menu et les prix de vente calculés par JIBGO.</p>
-      <form className="mt-4 grid gap-3" onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void send({action:"settings",name:String(f.get("name")),description:String(f.get("description")),phone:String(f.get("phone")),address:String(f.get("address")),latitude:Number(f.get("latitude")),longitude:Number(f.get("longitude")),published:f.get("published")==="on"});}}>
-        <Field label="Nom"><input className={field} name="name" defaultValue={menu.name} required maxLength={120}/></Field><Field label="Description"><textarea className={field} name="description" defaultValue={menu.description??""} maxLength={1000}/></Field>
-        <Field label="Téléphone (ex. +21612345678)"><input className={field} name="phone" defaultValue={menu.phone??""} required type="tel"/></Field><Field label="Adresse de retrait"><input className={field} name="address" defaultValue={menu.address??""} required maxLength={300}/></Field>
-        <div className="grid sm:grid-cols-2 gap-3"><Field label="Latitude"><input className={field} name="latitude" type="number" required step="any" min={-90} max={90} defaultValue={menu.latitude??""}/></Field><Field label="Longitude"><input className={field} name="longitude" type="number" required step="any" min={-180} max={180} defaultValue={menu.longitude??""}/></Field></div>
-        <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="published" defaultChecked={menu.published}/> Publier le menu pour les clients</label><Button disabled={busy}>Enregistrer</Button>
-      </form></section>}
+    {tab==="settings"&&<RestaurantSettings menu={menu} maps={maps} send={send} busy={busy}/>}
   </div>;
 }

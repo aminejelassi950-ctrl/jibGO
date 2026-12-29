@@ -25,7 +25,7 @@ function pdfFixture(){
   const xref=pdf.length;pdf+="xref\n0 "+offsets.length+"\n0000000000 65535 f \n"+offsets.slice(1).map(x=>String(x).padStart(10,"0")+" 00000 n \n").join("")+"trailer\n<< /Size "+offsets.length+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF";
   return Buffer.from(pdf);
 }
-test("merchant edits draft menu and reviews parsed PDF before importing",async({page})=>{
+test("merchant reviews mixed menu files and saves a pickup location",async({page,context})=>{
   await page.goto("/login");
   await page.locator('input[name="email"]').fill(email);
   await page.getByLabel("Mot de passe",{exact:true}).fill(password);
@@ -43,16 +43,80 @@ test("merchant edits draft menu and reviews parsed PDF before importing",async({
   await page.getByRole("button",{name:"Enregistrer le produit"}).click();
   await expect(page.getByText("6,500 DT · Disponible")).toBeVisible();
   await page.getByRole("button",{name:"Importer avec IA"}).click();
+  const illustration=page.getByRole("img",{name:"Un restaurateur numérise son menu avec l’intelligence artificielle"});
+  await expect(illustration).toBeVisible();
+  await expect.poll(()=>illustration.evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
+  const image=Buffer.from(await page.evaluate(()=>{
+    const canvas=document.createElement("canvas");canvas.width=120;canvas.height=120;
+    const ctx=canvas.getContext("2d")!;ctx.fillStyle="#00775f";ctx.fillRect(0,0,120,120);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }),"base64");
+  const pdf={name:"menu.pdf",mimeType:"application/pdf",buffer:pdfFixture()};
+  const photo={name:"menu-photo.png",mimeType:"image/png",buffer:image};
+  const input=page.locator('input[type="file"]');
+  await expect(input).toHaveAttribute("multiple","");
+  await input.setInputFiles(Array.from({length:5},(_,i)=>({...photo,name:"page-"+i+".png"})));
+  await expect(page.getByRole("alert").filter({hasText:"4 pages au total"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Analyser mon menu"})).toBeDisabled();
+  await input.setInputFiles([pdf,photo]);
+  await expect(page.getByRole("list",{name:"Fichiers sélectionnés"}).getByRole("listitem")).toHaveCount(2);
+  await input.setInputFiles({...photo,name:"extra.png"});
+  await expect(page.getByRole("list",{name:"Fichiers sélectionnés"}).getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("button",{name:"Retirer extra.png"}).click();
   await page.route("**/api/provider/menu/extract",async route=>{
-    const data=route.request().postDataJSON();expect(data.pages).toHaveLength(1);expect(data.pages[0]).toContain("data:image/jpeg;base64,");
-    await route.fulfill({json:{data:{products:[{name:"Sandwich PDF",category:"Sandwichs",description:"",priceMillimes:6000,ingredients:[],harissaDefault:null,photo:null}],warnings:[]}}});
+    const data=route.request().postDataJSON();expect(data.pages).toHaveLength(2);
+    for(const item of data.pages)expect(item).toContain("data:image/jpeg;base64,");
+    await route.fulfill({json:{data:{products:[
+      {name:"Sandwich PDF",category:"Sandwichs",description:"",priceMillimes:6000,ingredients:[],harissaDefault:null,photo:null},
+      {name:"Pizza photo",category:"Pizzas",description:"",priceMillimes:9000,ingredients:[],harissaDefault:null,photo:{page:1,x:0,y:0,w:1,h:1}}
+    ],warnings:[]}}});
   });
-  await page.locator('input[type="file"]').setInputFiles({name:"menu.pdf",mimeType:"application/pdf",buffer:pdfFixture()});
-  await page.getByRole("button",{name:"Analyser mon menu"}).click();
-  await expect(page.getByText("1 article(s) détecté(s), à vérifier")).toBeVisible({timeout:25000});
-  await page.getByRole("button",{name:"Ajouter au menu brouillon (1)"}).click();
+  await page.getByRole("button",{name:"Analyser mon menu (2)"}).click();
+  await expect(page.getByText("2 article(s) détecté(s), à vérifier")).toBeVisible({timeout:25000});
+  await expect(page.getByRole("img",{name:"Photo proposée"})).toHaveAttribute("src",/^data:image\/webp;base64,/);
+  await page.getByRole("button",{name:"Ajouter au menu brouillon (2)"}).click();
   await expect(page.getByRole("status")).toHaveText("Modifications enregistrées.");
   await page.getByRole("button",{name:"Menu",exact:true}).click();
   await expect(page.getByText("Sandwich PDF",{exact:true})).toBeVisible();
   await expect(page.getByText("6,000 DT · Disponible")).toBeVisible();
+  await expect(page.getByText("Pizza photo",{exact:true})).toBeVisible();
+
+  await context.setGeolocation({latitude:36.875,longitude:10.338,accuracy:8});
+  await context.grantPermissions(["geolocation"],{origin:"http://localhost:3107"});
+  await page.route("https://maps.googleapis.com/maps/api/js?*",route=>route.fulfill({
+    contentType:"application/javascript",
+    body:`
+      const ready = google.maps.__ib__;
+      class TestMap {
+        constructor(host,{center}) {
+          this.host=host;this.panTo(center);this.setZoom(15);
+          const pin=document.createElement("button");pin.type="button";pin.textContent="Choisir un point de test";
+          pin.onclick=()=>this.click?.({latLng:{toJSON:()=>({lat:36.8881,lng:10.3321})}});host.append(pin);
+        }
+        panTo(point){this.center=point;this.host.dataset.center=JSON.stringify(point);}
+        setCenter(point){this.panTo(point);}
+        setZoom(zoom){this.host.dataset.zoom=String(zoom);}
+        getCenter(){return{toJSON:()=>this.center};}
+        addListener(_name,cb){this.click=cb;return{remove:()=>{this.click=null;}};}
+      }
+      google.maps.importLibrary=async name=>name==="maps"?{Map:TestMap}:{AdvancedMarkerElement:class{}};
+      ready();
+    `
+  }));
+  await page.getByRole("button",{name:"Établissement"}).click();
+  await expect(page.getByRole("button",{name:"Enregistrer",exact:true})).toBeDisabled();
+  await page.getByLabel("Téléphone (ex. +21612345678)").fill("+21620000000");
+  await page.getByLabel("Adresse de retrait").fill("Adresse test, La Marsa");
+  const map=page.getByRole("region",{name:"Carte Google Maps"});
+  await map.getByRole("button",{name:"Choisir un point de test"}).click();
+  await expect(map).toHaveAttribute("data-center",'{"lat":36.8881,"lng":10.3321}');
+  await page.getByRole("button",{name:"Utiliser ma position actuelle"}).click();
+  await expect(map).toHaveAttribute("data-center",'{"lat":36.875,"lng":10.338}');
+  await expect(map).toHaveAttribute("data-zoom","18");
+  expect((await (await page.request.get("/api/provider/menu")).json()).data.latitude).toBeNull();
+  await page.getByRole("button",{name:"Enregistrer",exact:true}).click();
+  await expect.poll(async()=> (await (await page.request.get("/api/provider/menu")).json()).data.latitude).toBe(36.875);
+  await page.reload();
+  await page.getByRole("button",{name:"Établissement"}).click();
+  await expect(map).toHaveAttribute("data-center",'{"lat":36.875,"lng":10.338}');
 });

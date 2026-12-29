@@ -9,9 +9,20 @@ export async function seedPreviewMerchant(database:ReturnType<typeof db>) {
   if(!password||password.length<12)return;
   let user=await database.user.findUnique({where:{email},include:{roles:true,providerProfile:true}});
   if(user){
-    if(user.lastName!=="Test Preview"||!user.passwordHash||!(await verifyPassword(user.passwordHash,password))||user.status!=="ACTIVE"||
+    if(user.lastName!=="Test Preview"||!user.passwordHash||user.status!=="ACTIVE"||
       user.roles.length!==2||!user.roles.every(r=>r.approval==="APPROVED"&&(r.role==="CLIENT"||r.role==="PROVIDER"))||!user.providerProfile){
       console.warn("Preview merchant email already in use; not modifying it.");return;
+    }
+    if(!(await verifyPassword(user.passwordHash,password))){
+      // Only rotate the intentionally disposable account created by this seed.
+      // Other accounts, privileges, menus, orders and AI quota counters stay unchanged.
+      const marker=await database.auditLog.findFirst({where:{targetId:user.id,action:"ROLE_APPROVAL_CHANGED",changes:{path:["source"],equals:"preview-merchant-seed"}},select:{id:true}});
+      if(!marker||password!==email||user.firstName!=="Restaurant"||user.providerProfile.businessName!=="Restaurant démo JIBGO"){
+        console.warn("Preview merchant credentials differ; not modifying this account.");return;
+      }
+      const updated=await database.user.updateMany({where:{id:user.id,passwordHash:user.passwordHash,status:"ACTIVE"},data:{passwordHash:await hashPassword(password),sessionVersion:{increment:1}}});
+      if(updated.count!==1)throw new Error("Preview merchant password changed concurrently.");
+      console.log("Preview merchant login reset.");
     }
   }else{
     const now=new Date();

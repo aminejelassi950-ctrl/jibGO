@@ -25,7 +25,10 @@ async function main() {
   }));
 
   const database = db();
+  let stage = "merchant-preview-seed";
   try {
+    await seedPreviewMerchant(database);
+    stage = "catalog-write";
     await database.$transaction(async (tx) => {
       const storeData = {
         ...input,
@@ -51,10 +54,14 @@ async function main() {
           }
         }
       }
-    }, { maxWait: 5_000, timeout: 60_000 });
+    }, { maxWait: 15_000, timeout: 120_000 });
+    stage = "legacy-preview-users";
     await seedPreviewUsers(database);
-    if (input.slug === "benkay") { await seedPreviewEarnings(database); await seedPreviewMerchant(database); }
-  } catch {
+    stage = "preview-earnings";
+    if (input.slug === "benkay") await seedPreviewEarnings(database);
+  } catch (error) {
+    const code = typeof error === "object" && error !== null && "code" in error && typeof error.code === "string" && /^P[0-9]{4}$/.test(error.code) ? error.code : "unknown";
+    console.error("Catalog startup failed:", stage, code);
     throw new Error("The catalog import could not be saved. Check database access and existing store-price constraints.");
   } finally {
     await database.$disconnect();

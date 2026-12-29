@@ -8,7 +8,8 @@ export async function seedPreviewUsers(database: ReturnType<typeof db>) {
   const courierPassword = process.env.JIBGO_DEMO_COURIER_PASSWORD;
   if (!clientPassword && !courierPassword) return;
   if (!clientPassword || !courierPassword || clientPassword.length < 12 || courierPassword.length < 12 || clientPassword === courierPassword) {
-    throw new Error("Both distinct preview account passwords of at least 12 characters are required.");
+    console.warn("Legacy preview passwords are not configured correctly; leaving existing accounts unchanged.");
+    return;
   }
 
   const accounts = [
@@ -27,7 +28,8 @@ export async function seedPreviewUsers(database: ReturnType<typeof db>) {
         if (!existing.passwordHash || !existing.emailVerified || existing.status !== "ACTIVE" || !existing.clientProfile
             || (account.courier && !existing.livreurProfile) || !expectedRoles
             || !(await verifyPassword(existing.passwordHash, account.password))) {
-          throw new Error("A preview email is already in use with a different account configuration.");
+          console.warn("A legacy preview email is already in use with a different account configuration; leaving it unchanged.");
+          continue;
         }
         continue;
       }

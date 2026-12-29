@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { importLibrary, setOptions } from "@googlemaps/js-api-loader";
 import { useEffect, useRef, useState } from "react";
@@ -28,6 +30,7 @@ export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa, focu
   center?: LocationPoint;
   focusZoom?: number;
 }) {
+  const t=useT();
   const host = useRef<HTMLDivElement>(null);
   const selection = useRef<MapSelection>(null);
   const [ready, setReady] = useState(false);
@@ -50,7 +53,7 @@ export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa, focu
 
     async function load() {
       if (!configured) {
-        setOptions({ key: apiKey, language: "fr", region: "TN", authReferrerPolicy: "origin" });
+        setOptions({ key: apiKey, language: t.locale==="en"?"en":"fr", region: "TN", authReferrerPolicy: "origin" });
         configured = true;
       }
       const [{ Map }, { AdvancedMarkerElement }] = await Promise.all([importLibrary("maps"), importLibrary("marker")]);
@@ -60,7 +63,7 @@ export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa, focu
         center: { lat, lng }, zoom: 15, mapId, clickableIcons: false,
         streetViewControl: false, mapTypeControl: false, fullscreenControl: false,
       });
-      marker = new AdvancedMarkerElement({ title: "Point sélectionné" });
+      marker = new AdvancedMarkerElement({ title: t("Point sélectionné") });
       listener = map.addListener("click", ({ latLng }: google.maps.MapMouseEvent) => {
         if (latLng) onPick(latLng.toJSON());
       });
@@ -77,7 +80,7 @@ export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa, focu
       element.replaceChildren();
       if (window.gm_authFailure === onFailure) window.gm_authFailure = previousFailure;
     };
-  }, [apiKey, mapId, onPick, lat, lng]);
+  }, [apiKey, mapId, onPick, lat, lng, t]);
 
   useEffect(() => {
     if (!selection.current || failed) return;
@@ -94,19 +97,15 @@ export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa, focu
 
   return <div className="grid gap-3">
     <div className="relative overflow-hidden rounded-2xl border bg-muted">
-      <div ref={host} role="region" aria-label="Carte Google Maps" inert={failed} className="h-[340px] w-full sm:h-[410px]" />
-      {failed ? <p role="status" className="absolute inset-0 grid place-content-center p-8 text-center text-sm text-muted-foreground">
-        La carte est indisponible. Utilisez la position de votre appareil ou saisissez vos coordonnées.
-      </p> : !ready && <p role="status" className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-        <LoaderCircle className="size-5 animate-spin" aria-hidden /> Chargement de Google Maps…
-      </p>}
+      <div ref={host} role="region" aria-label={t("Carte Google Maps")} inert={failed} className="h-[340px] w-full sm:h-[410px]" />
+      {failed ? <p role="status" className="absolute inset-0 grid place-content-center p-8 text-center text-sm text-muted-foreground">{t("La carte est indisponible. Utilisez la position de votre appareil ou saisissez vos coordonnées.")}</p> : !ready && <p role="status" className="absolute inset-0 flex items-center justify-center gap-2 text-sm text-muted-foreground">
+        <LoaderCircle className="size-5 animate-spin" aria-hidden />{" "}{t("Chargement de Google Maps…")}</p>}
     </div>
     {!failed && ready && <Button type="button" variant="outline" className="min-h-11 justify-self-start rounded-full"
       onClick={() => {
         const center = selection.current?.map.getCenter();
         if (center) onPick(center.toJSON());
       }}>
-      <Crosshair aria-hidden /> Choisir le centre de la carte
-    </Button>}
+      <Crosshair aria-hidden />{" "}{t("Choisir le centre de la carte")}</Button>}
   </div>;
 }

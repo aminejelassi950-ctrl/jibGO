@@ -119,4 +119,13 @@ test("merchant reviews mixed menu files and saves a pickup location",async({page
   await page.reload();
   await page.getByRole("button",{name:"Établissement"}).click();
   await expect(map).toHaveAttribute("data-center",'{"lat":36.875,"lng":10.338}');
+  await page.getByRole("combobox",{name:"Langue"}).selectOption("en");
+  await expect(page.getByRole("heading",{name:"Restaurant space"})).toBeVisible();
+  await page.getByRole("button",{name:"Import with AI"}).click();
+  await expect(page.getByRole("heading",{name:"Import a menu with AI"})).toBeVisible();
+  await page.getByRole("combobox",{name:"Language"}).selectOption("tn");
+  await expect(page.getByRole("heading",{name:"Espace resto"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Importi bel IA"})).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("combobox",{name:"Lou8a"})).toHaveValue("tn");
 });

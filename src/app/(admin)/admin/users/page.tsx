@@ -1,3 +1,4 @@
+import { getT } from "@/modules/i18n/server";
 import { Suspense } from "react";
 import { AdminLayout } from "@/components/layouts/admin";
 import { NoAccess, PageTitle } from "@/components/layouts/workspace";
@@ -9,16 +10,17 @@ import { Pagination, UsersFilter, UsersTable } from "@/modules/admin/views";
 import { pageUser } from "@/modules/authorization/pages";
 import { hasRole } from "@/modules/authorization/policy";
 
-export const metadata = { title: "Utilisateurs" };
+export async function generateMetadata() { const t=await getT(); return { title: t("Utilisateurs") }; }
 
 export default async function UsersPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const t=await getT();
   const user = await pageUser();
   if (!hasRole(user, "ADMIN")) return <NoAccess user={user} />;
   const values = await searchParams;
   const parsed = userFilters.safeParse(Object.fromEntries(Object.entries(values).filter(([, value]) => value !== "")));
   const filters = parsed.success ? parsed.data : userFilters.parse({});
   return <AdminLayout user={user}>
-    <PageTitle title="Utilisateurs" description="Parcourez les comptes et ouvrez un profil pour le gérer." />
+    <PageTitle title={t("Utilisateurs")} description={t("Parcourez les comptes et ouvrez un profil pour le gérer.")} />
     <div className="grid gap-4">
       {!parsed.success && <FormError message="Certains filtres sont invalides." />}
       <UsersFilter filters={filters} />

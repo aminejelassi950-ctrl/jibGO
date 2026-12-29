@@ -1,3 +1,4 @@
+import { getT } from "@/modules/i18n/server";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,9 +11,10 @@ import { googleMapsDirectionsLink } from "@/modules/location/schema";
 import { currentUser } from "@/modules/authorization/server";
 import { hasRole } from "@/modules/authorization/policy";
 
-export const metadata = { title: "Menu" };
+export async function generateMetadata() { const t=await getT(); return { title: t("Menu") }; }
 
 export default async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
+  const t=await getT();
   const slug = storeSlugSchema.safeParse((await params).slug);
   if (!slug.success) notFound();
   const [data, user] = await Promise.all([findStore(slug.data), currentUser()]);
@@ -26,7 +28,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
 
   return <main id="contenu" className="mx-auto min-h-[70dvh] max-w-[1280px] px-5 pt-5 pb-24 md:px-12 md:pt-8 lg:pb-16">
     <Button asChild variant="ghost" className="mb-4 min-h-11 rounded-full">
-      <Link href="/commerces"><ArrowLeft aria-hidden /> Tous les commerces</Link>
+      <Link href="/commerces"><ArrowLeft aria-hidden />{" "}{t("Tous les commerces")}</Link>
     </Button>
 
     <header className="mb-7 overflow-hidden rounded-[26px] border bg-white">
@@ -38,7 +40,7 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
           className="size-16 shrink-0 rounded-[18px] border bg-white object-contain p-1" /> :
           <div className="grid size-16 shrink-0 place-items-center rounded-[18px] bg-secondary text-primary"><Store aria-hidden /></div>}
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-primary">{storeTypeLabels[store.type]}</p>
+          <p className="text-sm font-semibold text-primary">{t(storeTypeLabels[store.type])}</p>
           <h1 className="text-3xl leading-tight font-extrabold tracking-[-.045em] break-words md:text-4xl">{store.name}</h1>
           {store.description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{store.description}</p>}
         </div>
@@ -50,14 +52,13 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
         </p>}
         <div className="flex flex-wrap items-center gap-2">
           {phone && <Button asChild variant="outline" className="min-h-11 rounded-full">
-            <a href={`tel:${phone}`} aria-label={`Appeler ${store.name} au ${phoneLabel}`}>
+            <a href={`tel:${phone}`} aria-label={t("Appeler {0} au {1}", store.name, phoneLabel)}>
               <Phone aria-hidden /> {phoneLabel}
             </a>
           </Button>}
           {destination && <Button asChild className="min-h-11 rounded-full">
             <a href={googleMapsDirectionsLink(destination)} target="_blank" rel="noopener noreferrer">
-              <Navigation aria-hidden /> Itinéraire GPS
-            </a>
+              <Navigation aria-hidden />{" "}{t("Itinéraire GPS")}</a>
           </Button>}
         </div>
       </div>}

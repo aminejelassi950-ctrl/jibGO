@@ -1,5 +1,5 @@
 /* global self, caches */
-const cacheName = "jibgo-public-v1";
+const cacheName = "jibgo-public-v2";
 const assets = ["/offline.html", "/jibgo.svg", "/jibgo-192.png", "/jibgo-512.png", "/jibgo-maskable.png"];
 
 self.addEventListener("install", (event) => {

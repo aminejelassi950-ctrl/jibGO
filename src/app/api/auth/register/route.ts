@@ -1,3 +1,4 @@
+import { localeFromCookieHeader } from "@/modules/i18n/locale";
 import { after } from "next/server";
 import { getEnv } from "@/config/env";
 import { AppError } from "@/lib/errors";
@@ -18,7 +19,7 @@ export function POST(request: Request) {
     after(async () => {
       try {
         const token = await register(input);
-        if (token) await deliverAuthMail(input.email, "verify-email", token);
+        if (token) await deliverAuthMail(input.email, "verify-email", token, localeFromCookieHeader(request.headers.get("cookie")));
       } catch {
         console.error("[auth] registration_failed");
       }

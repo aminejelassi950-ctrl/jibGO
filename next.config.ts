@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
           { key: "Content-Security-Policy", value: "frame-ancestors 'none'; base-uri 'self'; object-src 'none'; form-action 'self'" },
         ],
       },
-      ...["/", "/commerces/:path*", "/paniers/:path*", "/commandes/:path*", "/:legal(conditions|confidentialite)",
+      ...["/", "/manifest.webmanifest", "/commerces/:path*", "/paniers/:path*", "/commandes/:path*", "/:legal(conditions|confidentialite)",
         "/api/:path*", "/admin/:path*", "/account/:path*", "/onboarding", "/:space(client|provider|livreur)/:path*", "/:page(login|register|forgot-password|reset-password|verify-email)"].map(
         (source) => ({ source, headers: privateCache }),
       ),

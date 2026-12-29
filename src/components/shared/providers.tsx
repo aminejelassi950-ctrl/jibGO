@@ -2,9 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { LocaleProvider } from "@/modules/i18n/client";
+import type { Locale } from "@/modules/i18n/locale";
 import { Toaster } from "sonner";
 
-export function Providers({ children }: { children: ReactNode }) {
+export function Providers({ children, locale }: { children: ReactNode; locale: Locale }) {
   const [queryClient] = useState(() => new QueryClient({ defaultOptions: { queries: { retry: false } } }));
 
   useEffect(() => {
@@ -12,7 +14,7 @@ export function Providers({ children }: { children: ReactNode }) {
   }, []);
 
   return <QueryClientProvider client={queryClient}>
-    {children}
+    <LocaleProvider initialLocale={locale}>{children}</LocaleProvider>
     <Toaster position="top-center" richColors closeButton />
   </QueryClientProvider>;
 }

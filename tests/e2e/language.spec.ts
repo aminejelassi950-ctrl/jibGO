@@ -1,0 +1,23 @@
+import { test, expect } from "@playwright/test";
+test("switches all three app languages and remembers the choice on navigation and reload",async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto("/");
+  await expect(page.getByRole("heading",{name:"Un espace pour chacun."})).toBeVisible();
+  await page.getByRole("combobox",{name:"Langue"}).selectOption("en");
+  await expect(page.getByRole("heading",{name:"A space for everyone."})).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang","en");
+  await expect(page.getByRole("heading",{name:/Great food/})).toBeVisible();
+  await page.goto("/login");
+  await expect(page.getByRole("heading",{name:"Welcome back!"})).toBeVisible();
+  await expect(page.getByRole("combobox",{name:"Language"})).toHaveValue("en");
+  await page.getByRole("combobox",{name:"Language"}).selectOption("tn");
+  await expect(page.getByRole("heading",{name:"3aslema, mar7be bik!"})).toBeVisible();
+  await expect(page.locator("html")).toHaveAttribute("lang","aeb-Latn-TN");
+  await page.reload();
+  await expect(page.getByRole("combobox",{name:"Lou8a"})).toHaveValue("tn");
+  await page.getByRole("button",{name:"Connecti",exact:true}).click();
+  await expect(page.getByText("7ot email s7i7.")).toBeVisible();
+  await page.getByRole("combobox",{name:"Lou8a"}).selectOption("fr");
+  await expect(page.getByRole("heading",{name:"Bon retour !"})).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+});

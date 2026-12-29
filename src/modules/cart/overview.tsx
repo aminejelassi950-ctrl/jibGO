@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import Image from "next/image";
 import Link from "next/link";
@@ -10,10 +12,11 @@ import { basketPath } from "./paths";
 import { useCartQuote } from "./use-cart-quote";
 
 export function CartOverview({ stores }: { stores: { id: string; logo: string | null }[] }) {
+  const t=useT();
   const carts = useCarts();
   if (!carts.length) return <div className="rounded-[24px] border bg-white p-6">
-    <p className="text-muted-foreground">Vos paniers sont vides.</p>
-    <Button asChild className="mt-4 min-h-11 rounded-full"><Link href="/commerces">Voir les commerces</Link></Button>
+    <p className="text-muted-foreground">{t("Vos paniers sont vides.")}</p>
+    <Button asChild className="mt-4 min-h-11 rounded-full"><Link href="/commerces">{t("Voir les commerces")}</Link></Button>
   </div>;
 
   return <ul className="grid gap-3">
@@ -22,6 +25,7 @@ export function CartOverview({ stores }: { stores: { id: string; logo: string | 
 }
 
 function CartCard({ cart, logo }: { cart: BrowserCart; logo?: string | null }) {
+  const t=useT();
   const count = cartItemCount(cart);
   const quote = useCartQuote(cart);
   return <li>
@@ -31,10 +35,10 @@ function CartCard({ cart, logo }: { cart: BrowserCart; logo?: string | null }) {
           }
           <span className="min-w-0 flex-1">
             <span className="block font-extrabold break-words">{cart.store.name}</span>
-            <span className="block text-sm text-muted-foreground">{count} {count === 1 ? "article" : "articles"}</span>
+            <span className="block text-sm text-muted-foreground">{count} {count === 1 ? t("article") : t("articles")}</span>
           </span>
           <span className="shrink-0 text-end text-sm font-extrabold text-primary" aria-live="polite">
-            {quote.data ? formatMillimes(quote.data.totalMillimes) : quote.isError ? "À vérifier" : "…"}
+            {quote.data ? formatMillimes(quote.data.totalMillimes) : quote.isError ? t("À vérifier") : "…"}
           </span>
           <ArrowRight size={18} className="shrink-0 text-primary" aria-hidden />
         </a>

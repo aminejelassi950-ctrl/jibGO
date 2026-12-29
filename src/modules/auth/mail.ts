@@ -2,22 +2,25 @@ import { randomUUID } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import nodemailer from "nodemailer";
+import { translation } from "@/modules/i18n/dictionaries";
+import type { Locale } from "@/modules/i18n/locale";
 import { getEnv } from "@/config/env";
 
 export type AuthMail = "verify-email" | "reset-password";
 
-export async function deliverAuthMail(to: string, type: AuthMail, token: string) {
+export async function deliverAuthMail(to: string, type: AuthMail, token: string, locale:Locale="fr") {
+  const t=translation(locale);
   const env = getEnv();
   if (env.MAIL_TRANSPORT === "disabled") throw new Error("Email is disabled in this preview.");
   const link = new URL(`/${type}`, env.AUTH_URL);
   link.hash = new URLSearchParams({ token }).toString();
 
   const verify = type === "verify-email";
-  const subject = verify ? "Vérifiez votre adresse e-mail JIBGO" : "Réinitialisez votre mot de passe JIBGO";
+  const subject = verify ? t("Vérifiez votre adresse e-mail JIBGO") : t("Réinitialisez votre mot de passe JIBGO");
   const instruction = verify
-    ? "Ouvrez ce lien dans les 24 heures et indiquez le mot de passe choisi à l’inscription."
-    : "Ouvrez ce lien dans les 30 minutes pour choisir un nouveau mot de passe.";
-  const message = { to, from: env.MAIL_FROM, subject, text: `${instruction}\n\n${link.href}\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez ce message.` };
+    ? t("Ouvrez ce lien dans les 24 heures et indiquez le mot de passe choisi à l’inscription.")
+    : t("Ouvrez ce lien dans les 30 minutes pour choisir un nouveau mot de passe.");
+  const message = { to, from: env.MAIL_FROM, subject, text: `${instruction}\n\n${link.href}\n\n${t("Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.")}` };
 
   try {
     if (env.MAIL_TRANSPORT === "file") {

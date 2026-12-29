@@ -1,3 +1,4 @@
+import { getT } from "@/modules/i18n/server";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Store, Utensils } from "lucide-react";
@@ -12,16 +13,17 @@ const filters = [
   { value: "GROCERY", label: "Épiceries" },
 ] as const;
 
-export function StoreDirectory({ stores, type, basePath = "/commerces" }: {
+export async function StoreDirectory({ stores, type, basePath = "/commerces" }: {
   stores: CatalogStore[];
   type?: z.output<typeof storeTypeSchema>;
   basePath?: "/" | "/commerces";
 }) {
+  const t=await getT();
   return <>
-    <nav aria-label="Types de commerce" className="my-5 flex flex-wrap gap-2">
+    <nav aria-label={t("Types de commerce")} className="my-5 flex flex-wrap gap-2">
       {filters.map(({ value, label }) => ({ href: value ? `${basePath}?type=${value}` : basePath, value, label })).map(({ href, value, label }) => <Button key={href} asChild variant={value === type ? "default" : "outline"}
         className="min-h-11 rounded-full px-4 font-bold">
-        <Link href={href} aria-current={value === type ? "page" : undefined}>{label}</Link>
+        <Link href={href} aria-current={value === type ? "page" : undefined}>{t(label)}</Link>
       </Button>)}
     </nav>
     {stores.length ? <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -37,7 +39,7 @@ export function StoreDirectory({ stores, type, basePath = "/commerces" }: {
               </div>}
             <div className="min-w-0 flex-1">
               <h2 className="text-lg font-extrabold break-words">{store.name}</h2>
-              <p className="mt-0.5 text-sm text-muted-foreground">{storeTypeLabels[store.type]}</p>
+              <p className="mt-0.5 text-sm text-muted-foreground">{t(storeTypeLabels[store.type])}</p>
               {store.description && <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">{store.description}</p>}
             </div>
             <ArrowRight size={18} className="mt-1 shrink-0 text-primary transition-transform group-hover:translate-x-1 motion-reduce:transition-none" aria-hidden />
@@ -45,7 +47,7 @@ export function StoreDirectory({ stores, type, basePath = "/commerces" }: {
         </Link>
       </li>)}
     </ul> : <p className="rounded-2xl border bg-muted p-5 text-sm text-muted-foreground">
-      {type ? "Aucun commerce de ce type n’est disponible pour le moment." : "Les commerces de La Marsa seront bientôt disponibles."}
+      {type ? t("Aucun commerce de ce type n’est disponible pour le moment.") : t("Les commerces de La Marsa seront bientôt disponibles.")}
     </p>}
   </>;
 }

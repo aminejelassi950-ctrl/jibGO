@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -9,6 +11,7 @@ import { useLocationPicker, type MapConfiguration } from "./picker";
 import type { LocationPoint } from "./schema";
 
 export function HomeLocation({ initialPoint, maps }: { initialPoint: LocationPoint | null; maps: MapConfiguration | null }) {
+  const t=useT();
   const [saved, setSaved] = useState(initialPoint);
   const [expanded, setExpanded] = useState(false);
   const router = useRouter();
@@ -33,8 +36,8 @@ export function HomeLocation({ initialPoint, maps }: { initialPoint: LocationPoi
       onClick={toggleLocation}>
       <MapPin className="size-5 shrink-0 text-primary" aria-hidden />
       <span className="min-w-0 flex-1 whitespace-normal">
-        <span className="block text-xs text-muted-foreground">Livrer à</span>
-        <span className="block font-extrabold text-primary">{saved ? "Modifier ma localisation" : "Choisir ma localisation"}</span>
+        <span className="block text-xs text-muted-foreground">{t("Livrer à")}</span>
+        <span className="block font-extrabold text-primary">{saved ? t("Modifier ma localisation") : t("Choisir ma localisation")}</span>
       </span>
       <ChevronDown aria-hidden className={`shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
     </Button>

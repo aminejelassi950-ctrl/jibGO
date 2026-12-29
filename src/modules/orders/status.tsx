@@ -1,3 +1,5 @@
+"use client";
+import { useT } from "@/modules/i18n/client";
 import type { DeliveryOrderStatus } from "@/generated/prisma/client";
 
 const statusLabels: Record<DeliveryOrderStatus, string> = {
@@ -17,7 +19,8 @@ const statusStyles: Record<DeliveryOrderStatus, string> = {
 };
 
 export function OrderStatus({ status }: { status: DeliveryOrderStatus }) {
+  const t=useT();
   return <span className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${statusStyles[status]}`}>
-    <span className="size-1.5 rounded-full bg-current" aria-hidden />{statusLabels[status]}
+    <span className="size-1.5 rounded-full bg-current" aria-hidden />{t(statusLabels[status])}
   </span>;
 }

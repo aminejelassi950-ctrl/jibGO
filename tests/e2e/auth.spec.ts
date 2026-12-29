@@ -406,6 +406,10 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
     await expect(delivered.getByRole("link", { name: "Cuisine à livrer" })).toBeVisible();
     await expect(delivered.getByText("+ 3,500 DT", { exact: true })).toBeVisible();
     await expect(delivered.getByText("3,000 DT", { exact: true }).first()).toBeVisible();
+    await courier.getByRole("combobox",{name:"Langue"}).selectOption("en");
+    await expect(courier.getByRole("heading",{name:"My earnings"})).toBeVisible();
+    await courier.getByRole("combobox",{name:"Language"}).selectOption("fr");
+    await expect(courier.getByRole("heading",{name:"Mes revenus"})).toBeVisible();
     await rival.goto("/livreur/revenus");
     await expect(rival.getByRole("region", { name: "Livraisons du jour" }).getByText("Aucune livraison terminée ce jour.")).toBeVisible();
     await page.goto("/livreur/revenus");
@@ -447,6 +451,10 @@ test("approves and revokes a role, audits changes, and suspends an existing sess
   await signIn(adminPage, admin, bootstrapPassword);
   await expect(adminPage).toHaveURL(/\/admin$/);
   await adminPage.goto("/admin/users");
+  await adminPage.getByRole("combobox",{name:"Langue"}).selectOption("en");
+  await expect(adminPage.getByRole("heading",{name:"Users"})).toBeVisible();
+  await adminPage.getByRole("combobox",{name:"Language"}).selectOption("fr");
+  await expect(adminPage.getByRole("heading",{name:"Utilisateurs"})).toBeVisible();
   await adminPage.getByLabel("Rechercher").fill(applicant);
   await adminPage.getByRole("button", { name: "Rechercher" }).click();
   await adminPage.getByRole("link", { name: "Nour Marsa" }).click();
@@ -567,7 +575,7 @@ test("provides an installable manifest and keeps private routes out of offline c
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await page.goto("/login");
   const urls = await page.evaluate(async () => {
-    const items = await (await caches.open("jibgo-public-v1")).keys();
+    const items = await (await caches.open("jibgo-public-v2")).keys();
     return items.map((item) => new URL(item.url).pathname).sort();
   });
   expect(urls).toEqual(["/jibgo-192.png", "/jibgo-512.png", "/jibgo-maskable.png", "/jibgo.svg", "/offline.html"]);

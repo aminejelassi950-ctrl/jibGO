@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { useEffect, useRef, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -40,6 +42,7 @@ export function CheckoutDialog({ cart, quote, checkout, onClose }: {
   checkout: CheckoutContext;
   onClose: () => void;
 }) {
+  const t=useT();
   const { user, google, maps, savedPoint, storePoint } = checkout;
   const [step, setStep] = useState<keyof typeof titles>(user ? user.onboardingComplete ? "phone" : "profile" : "login");
   const [phone, setPhone] = useState(user?.phone ?? "");
@@ -70,7 +73,7 @@ export function CheckoutDialog({ cart, quote, checkout, onClose }: {
     if (!picker.point || picker.locating || submitting.current) return;
     const current = readCart(cart.store.id);
     if (!current || JSON.stringify(quoteInput(current)) !== JSON.stringify(quoteInput(cart))) {
-      setSubmitError("Votre panier a changé. Fermez cette fenêtre et vérifiez vos articles.");
+      setSubmitError(t("Votre panier a changé. Fermez cette fenêtre et vérifiez vos articles."));
       return;
     }
     const requestId = current.checkoutId ?? crypto.randomUUID();
@@ -86,11 +89,11 @@ export function CheckoutDialog({ cart, quote, checkout, onClose }: {
     <div className="flex max-h-[92dvh] flex-col">
       <header className="flex shrink-0 items-start justify-between gap-3 border-b px-5 py-3 sm:px-6">
         <div className="min-w-0">
-          <h2 id="checkout-title" className="text-xl leading-tight font-extrabold tracking-tight">{titles[step]}</h2>
+          <h2 id="checkout-title" className="text-xl leading-tight font-extrabold tracking-tight">{t(titles[step])}</h2>
           <p className="mt-1 text-sm font-semibold break-words text-muted-foreground">{cart.store.name}</p>
         </div>
         <Button type="button" variant="outline" size="icon" className="size-11 rounded-full"
-          aria-label="Fermer la livraison" disabled={order.isPending} onClick={() => dialog.current?.close()}><X aria-hidden /></Button>
+          aria-label={t("Fermer la livraison")} disabled={order.isPending} onClick={() => dialog.current?.close()}><X aria-hidden /></Button>
       </header>
       <div className="min-h-0 overflow-y-auto px-5 py-5 sm:px-6">
         {step === "login" && <LoginForm google={google} error={false} compact returnTo={checkoutPath(cart.store.slug)} />}
@@ -108,12 +111,12 @@ export function CheckoutDialog({ cart, quote, checkout, onClose }: {
           setPhone(parsed.data);
           setStep("location");
         }}>
-          <Field id="delivery-phone" label="Téléphone tunisien" type="tel" autoComplete="tel" maxLength={30}
+          <Field id="delivery-phone" label={t("Téléphone tunisien")} type="tel" autoComplete="tel" maxLength={30}
             value={phone} placeholder="+216 22 345 678" error={phoneError} onChange={(event) => {
               setPhone(event.currentTarget.value);
               setPhoneError(undefined);
             }} />
-          <Submit busy={false}>Continuer vers la carte <ArrowRight aria-hidden /></Submit>
+          <Submit busy={false}>{t("Continuer vers la carte")}{" "}<ArrowRight aria-hidden /></Submit>
         </form>}
         {step === "location" && <form id="delivery-point" className="grid gap-4" onSubmit={(event) => {
           event.preventDefault();
@@ -121,18 +124,17 @@ export function CheckoutDialog({ cart, quote, checkout, onClose }: {
         }}>
           <LocationPicker picker={picker} maps={maps} useCommunityMap center={storePoint} />
           {picker.point && <p className="flex items-center gap-2 text-sm font-semibold text-primary">
-            <MapPin size={16} aria-hidden /> Point sélectionné <span className="tabular-nums">{picker.point.lat.toFixed(6)}, {picker.point.lng.toFixed(6)}</span>
+            <MapPin size={16} aria-hidden />{" "}{t("Point sélectionné")}{" "}<span className="tabular-nums">{picker.point.lat.toFixed(6)}, {picker.point.lng.toFixed(6)}</span>
           </p>}
           <FormError message={submitError ?? order.error?.message} />
         </form>}
       </div>
       {step === "location" && <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-white px-5 py-3 sm:px-6">
         <Button type="button" variant="ghost" className="min-h-11 rounded-full" disabled={order.isPending} onClick={() => setStep("phone")}>
-          <ArrowLeft aria-hidden /> Modifier le téléphone
-        </Button>
+          <ArrowLeft aria-hidden />{" "}{t("Modifier le téléphone")}</Button>
         <Button type="submit" form="delivery-point" className="min-h-11 flex-1 rounded-full font-bold sm:flex-none"
           disabled={!picker.point || picker.locating || order.isPending}>
-          {order.isPending ? "Enregistrement…" : `Confirmer ma commande · ${formatMillimes(quote.totalMillimes)}`}
+          {order.isPending ? t("Enregistrement…") : t("Confirmer ma commande · {0}", formatMillimes(quote.totalMillimes))}
         </Button>
       </div>}
     </div>

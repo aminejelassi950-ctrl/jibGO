@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import Image from "next/image";
 import Link from "next/link";
@@ -11,6 +13,7 @@ import { useCustomerOrders } from "@/modules/orders/use-customer-orders";
 import type { UserDto } from "@/modules/users/dto";
 
 export function AccountHeader({ id, firstName, lastName, image, onboardingComplete }: Pick<UserDto, "id" | "firstName" | "lastName" | "image" | "onboardingComplete">) {
+  const t=useT();
   const [failedImage, setFailedImage] = useState<string>();
   const carts = useCarts();
   const count = carts.reduce((sum, cart) => sum + cartItemCount(cart), 0);
@@ -21,7 +24,7 @@ export function AccountHeader({ id, firstName, lastName, image, onboardingComple
 
   return <div className="flex shrink-0 items-center gap-1 sm:gap-2">
     <Button asChild variant="outline" size="icon" className="relative size-11 rounded-full">
-      <Link href="/paniers" aria-label={count ? `Panier, ${count} ${count === 1 ? "article" : "articles"}` : "Panier"} title="Panier">
+      <Link href="/paniers" aria-label={count ? t("Panier, {0} {1}", count, count === 1 ? t("article") : t("articles")) : t("Panier")} title={t("Panier")}>
         <ShoppingBag aria-hidden />
         {count > 0 && <span aria-hidden className="absolute -end-1 -top-1 min-w-5 rounded-full bg-primary px-1 text-center text-[11px] leading-5 font-bold text-white">
           {count > 99 ? "99+" : count}
@@ -29,7 +32,7 @@ export function AccountHeader({ id, firstName, lastName, image, onboardingComple
       </Link>
     </Button>
     {onboardingComplete && <Button asChild variant="outline" size="icon" className="relative size-11 rounded-full">
-      <Link href="/commandes" aria-label={pending ? `Mes commandes, ${pending} en attente` : "Mes commandes"} title="Mes commandes">
+      <Link href="/commandes" aria-label={pending ? t("Mes commandes, {0} en attente", pending) : t("Mes commandes")} title={t("Mes commandes")}>
         <ClipboardList aria-hidden />
         {pending > 0 && <span aria-hidden className="absolute -end-1 -top-1 min-w-5 rounded-full bg-[#ffe29a] px-1 text-center text-[11px] leading-5 font-bold text-[#664700]">
           {pending > 99 ? "99+" : pending}
@@ -37,7 +40,7 @@ export function AccountHeader({ id, firstName, lastName, image, onboardingComple
       </Link>
     </Button>}
     <Button asChild variant="ghost" className="min-h-11 min-w-11 max-w-44 gap-2 rounded-full px-0 sm:px-2">
-      <Link href={onboardingComplete ? "/account" : "/onboarding"} aria-label="Mon profil" title="Mon profil">
+      <Link href={onboardingComplete ? "/account" : "/onboarding"} aria-label={t("Mon profil")} title={t("Mon profil")}>
         <span className="relative grid size-10 shrink-0 place-items-center overflow-hidden rounded-full border bg-secondary text-sm font-extrabold text-secondary-foreground" aria-hidden>
           {initials || <UserRound />}
           {avatar && <Image src={avatar} alt="" width={40} height={40} unoptimized referrerPolicy="no-referrer"

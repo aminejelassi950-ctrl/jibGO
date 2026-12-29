@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import Image from "next/image";
 import Link from "next/link";
@@ -15,6 +17,7 @@ import { CustomerOrderActions } from "./customer-actions";
 import { useCustomerOrders } from "./use-customer-orders";
 
 function OrderRow({ order, href, address, userId }: { order: OrderCard; href: string; address?: string | null; userId?: string }) {
+  const t=useT();
   return <li>
     <Link href={href} className="flex items-center gap-3 rounded-[20px] border bg-white p-4 hover:border-brand sm:gap-4">
       {order.store.logo
@@ -23,7 +26,7 @@ function OrderRow({ order, href, address, userId }: { order: OrderCard; href: st
       <div className="min-w-0 flex-1">
         <p className="font-extrabold break-words">{order.storeName}</p>
         {address && <p className="mt-0.5 text-sm text-muted-foreground">{address}</p>}
-        <p className="mt-1 text-xs text-muted-foreground">{formatDate(new Date(order.createdAt))}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{formatDate(new Date(order.createdAt),t.locale)}</p>
         <p className="mt-1 text-sm font-bold text-primary">{formatMillimes(order.totalMillimes)}</p>
       </div>
       <OrderStatus status={order.status} />
@@ -34,14 +37,15 @@ function OrderRow({ order, href, address, userId }: { order: OrderCard; href: st
 }
 
 export function CustomerOrders({ userId, initial }: { userId: string; initial: OrderCard[] }) {
+  const t=useT();
   const orders = useCustomerOrders(userId, { initialData: initial });
   return <>
-    {orders.isError && <p role="status" className="mb-3 text-sm text-destructive">Impossible d’actualiser vos commandes.</p>}
+    {orders.isError && <p role="status" className="mb-3 text-sm text-destructive">{t("Impossible d’actualiser vos commandes.")}</p>}
     {orders.data?.length ? <ul className="grid gap-3">
       {orders.data.map((order) => <OrderRow key={order.id} order={order} href={`/commandes/${order.id}`} userId={userId} />)}
     </ul> : <div className="rounded-3xl border bg-white p-6">
-      <p className="text-muted-foreground">Vous n’avez pas encore de commande.</p>
-      <Button asChild className="mt-4 min-h-11 rounded-full"><Link href="/commerces">Voir les commerces</Link></Button>
+      <p className="text-muted-foreground">{t("Vous n’avez pas encore de commande.")}</p>
+      <Button asChild className="mt-4 min-h-11 rounded-full"><Link href="/commerces">{t("Voir les commerces")}</Link></Button>
     </div>}
   </>;
 }
@@ -56,6 +60,7 @@ export function CustomerOrderStatus({ userId, id, initial }: { userId: string; i
 }
 
 export function CourierOrderQueue({ courierId, initial }: { courierId: string; initial: CourierOrderCard[] }) {
+  const t=useT();
   const queue = useQuery({
     queryKey: ["courier-orders", courierId],
     queryFn: () => api<CourierOrderCard[]>("/api/courier/orders"),
@@ -66,18 +71,18 @@ export function CourierOrderQueue({ courierId, initial }: { courierId: string; i
   const available = queue.data.filter((order) => order.status === "PENDING");
   const mine = queue.data.filter((order) => order.status !== "PENDING");
   return <>
-    {queue.isError && <p role="status" className="mb-3 text-sm text-destructive">Impossible d’actualiser la liste des commandes.</p>}
+    {queue.isError && <p role="status" className="mb-3 text-sm text-destructive">{t("Impossible d’actualiser la liste des commandes.")}</p>}
     <section className="mb-7" aria-labelledby="courier-available-title">
-      <h2 id="courier-available-title" className="mb-3 text-lg font-extrabold">À accepter</h2>
+      <h2 id="courier-available-title" className="mb-3 text-lg font-extrabold">{t("À accepter")}</h2>
       {available.length ? <ul className="grid gap-3">
         {available.map((order) => <OrderRow key={order.id} order={order} address={order.pickupAddress} href={`/livreur/commandes/${order.id}`} />)}
-      </ul> : <p className="rounded-2xl border bg-white p-4 text-sm text-muted-foreground">Aucune commande disponible.</p>}
+      </ul> : <p className="rounded-2xl border bg-white p-4 text-sm text-muted-foreground">{t("Aucune commande disponible.")}</p>}
     </section>
     <section aria-labelledby="courier-assigned-title">
-      <h2 id="courier-assigned-title" className="mb-3 text-lg font-extrabold">Mes commandes</h2>
+      <h2 id="courier-assigned-title" className="mb-3 text-lg font-extrabold">{t("Mes commandes")}</h2>
       {mine.length ? <ul className="grid gap-3">
         {mine.map((order) => <OrderRow key={order.id} order={order} address={order.pickupAddress} href={`/livreur/commandes/${order.id}`} />)}
-      </ul> : <p className="rounded-2xl border bg-white p-4 text-sm text-muted-foreground">Vous n’avez encore accepté aucune commande.</p>}
+      </ul> : <p className="rounded-2xl border bg-white p-4 text-sm text-muted-foreground">{t("Vous n’avez encore accepté aucune commande.")}</p>}
     </section>
   </>;
 }

@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { useState } from "react";
 import Image from "next/image";
@@ -26,6 +28,7 @@ function hasOptions(product: CatalogProduct) {
 export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
   store: CatalogStore; products: CatalogProduct[]; checkout?: CheckoutContext; stickyHeader?: boolean;
 }) {
+  const t=useT();
   const cart = useCart(store.id);
   const quote = useCartQuote(cart);
   const [selected, setSelected] = useState<{ product: CatalogProduct; editing?: BasketItem }>();
@@ -55,13 +58,13 @@ export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
     const edited = selected?.editing;
     const editKey = edited && cartLineKey(edited);
     if (editKey && !items.some((item) => cartLineKey(item) === editKey)) {
-      toast.error("Cet article n’est plus dans votre panier.");
+      toast.error(t("Cet article n’est plus dans votre panier."));
       return false;
     }
     const remaining = items.filter((item) => cartLineKey(item) !== editKey);
     const previous = remaining.find((item) => cartLineKey(item) === key);
     if (quantity + (previous?.quantity ?? 0) > maxLineQuantity || (!previous && remaining.length >= maxCartLines)) {
-      toast.error("La limite de quantité de votre panier est atteinte.");
+      toast.error(t("La limite de quantité de votre panier est atteinte."));
       return false;
     }
     line.quantity += previous?.quantity ?? 0;
@@ -81,12 +84,12 @@ export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
   return <div className={checkout ? "" : "grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]"}>
     {!checkout && <div className="min-w-0">
       {!!groups.length && <MenuCategoryNav key={store.id} categories={groups.map(([category]) => category)} stickyHeader={stickyHeader} />}
-      {!groups.length && <p className="rounded-2xl border bg-muted p-5 text-muted-foreground">Le menu de ce commerce sera bientôt disponible.</p>}
+      {!groups.length && <p className="rounded-2xl border bg-muted p-5 text-muted-foreground">{t("Le menu de ce commerce sera bientôt disponible.")}</p>}
       {groups.map(([category, entries], index) => <section key={category} id={`menu-${index}`} className="mb-8" style={{ scrollMarginTop: "calc(var(--menu-sticky-top, 0px) + var(--menu-navigation-height, 60px) + 12px)" }}>
         <h2 className="mb-3 text-2xl font-extrabold tracking-tight">{category}</h2>
         <ul className="grid gap-3 xl:grid-cols-2">
           {entries.map((product) => <li key={product.id} className="flex min-h-28 gap-3 rounded-[20px] border bg-white p-3.5 sm:p-4">
-            {product.image && <button type="button" aria-label={`Voir les détails de ${product.name}`}
+            {product.image && <button type="button" aria-label={t("Voir les détails de {0}", product.name)}
               className="group relative size-[84px] shrink-0 self-start overflow-hidden rounded-[14px] bg-muted sm:size-[104px]"
               onClick={() => setSelected({ product })}>
               <Image unoptimized={product.image.startsWith("/api/catalog/photo/")} src={product.image} alt="" fill sizes="(min-width: 640px) 104px, 84px"
@@ -103,7 +106,7 @@ export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
               <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-2">
                 <p className="font-extrabold text-primary">{formatMillimes(product.sellingPriceMillimes)}</p>
                 <Button type="button" variant="outline" size="icon" className={roundButton}
-                  aria-label={`Ajouter ${product.name}`} onClick={() => addOrConfigure(product)}>
+                  aria-label={t("Ajouter {0}", product.name)} onClick={() => addOrConfigure(product)}>
                   <Plus aria-hidden />
                 </Button>
               </div>
@@ -113,7 +116,7 @@ export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
       </section>)}
     </div>}
 
-    <aside id="panier" aria-label="Panier" className={checkout ? "min-w-0" : "min-w-0 scroll-mt-24 lg:sticky lg:top-24"}>
+    <aside id="panier" aria-label={t("Panier")} className={checkout ? "min-w-0" : "min-w-0 scroll-mt-24 lg:sticky lg:top-24"}>
       <Basket cart={cart} quote={quote} storeName={store.name} products={products} drinks={categories.get(drinkCategory) ?? []}
         onAddDrink={addOrConfigure} onEdit={(product, editing) => setSelected({ product, editing })} onQuantity={(key, delta) => {
         const current = readCart(store.id);
@@ -124,9 +127,9 @@ export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
         writeCart(store.id, items.length ? { store: reference, items } : null);
       }}>
         {cart && (checkout ? <Button type="button" className="mt-4 min-h-11 w-full rounded-full font-bold" disabled={!quote.data || quote.isError}
-          onClick={() => setCheckingOut(true)}>Continuer vers la livraison <ArrowRight aria-hidden /></Button>
+          onClick={() => setCheckingOut(true)}>{t("Continuer vers la livraison")}{" "}<ArrowRight aria-hidden /></Button>
           : <Button asChild className="mt-4 min-h-11 w-full rounded-full font-bold">
-            <a href={basketPath(store.slug)}>Ouvrir le panier <ArrowRight aria-hidden /></a>
+            <a href={basketPath(store.slug)}>{t("Ouvrir le panier")}{" "}<ArrowRight aria-hidden /></a>
           </Button>)}
       </Basket>
     </aside>
@@ -137,7 +140,7 @@ export function StoreMenu({ store, products, checkout, stickyHeader = false }: {
       if (checkout.resume) window.history.replaceState(null, "", basketPath(store.slug));
     }} />}
     {!checkout && count > 0 && <a href={basketPath(store.slug)} className="fixed inset-x-4 bottom-4 z-10 flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-white shadow-lg lg:hidden">
-      <ShoppingBag size={18} aria-hidden /> Voir mon panier · {count}
+      <ShoppingBag size={18} aria-hidden />{" "}{t("Voir mon panier ·")}{" "}{count}
     </a>}
   </div>;
 }
@@ -153,14 +156,15 @@ function Basket({ cart, quote, storeName, products, drinks, onAddDrink, onQuanti
   onEdit: (product: CatalogProduct, item: BasketItem) => void;
   children: React.ReactNode;
 }) {
+  const t=useT();
   return <div className="rounded-[24px] border bg-white p-5">
     <div className="flex items-center gap-2">
       <ShoppingBag className="text-primary" size={20} aria-hidden />
-      <h2 className="text-xl font-extrabold">Mon panier</h2>
+      <h2 className="text-xl font-extrabold">{t("Mon panier")}</h2>
     </div>
     <p className="mt-2 text-sm font-semibold text-muted-foreground">{storeName}</p>
     {cart ?
-      <ul aria-label="Articles du panier" className="mt-4 divide-y">
+      <ul aria-label={t("Articles du panier")} className="mt-4 divide-y">
         {cart.items.map((item) => {
           const key = cartLineKey(item);
           const priced = quote.data?.lines.find(({ lineKey }) => lineKey === key);
@@ -174,32 +178,32 @@ function Basket({ cart, quote, storeName, products, drinks, onAddDrink, onQuanti
             <div className="min-w-0 flex-1">
               <p className="font-bold break-words">{item.name}</p>
               {harissaLevel !== undefined && <p className="break-words text-muted-foreground">
-                {harissaLevel === 0 ? "Sans harissa" : `Harissa · ${harissaLevel} %`}
+                {harissaLevel === 0 ? t("Sans harissa") : t("Harissa · {0} %", harissaLevel)}
               </p>}
-              {!!removedIngredients.length && <p className="break-words text-muted-foreground">Sans {removedIngredients.join(", ")}</p>}
+              {!!removedIngredients.length && <p className="break-words text-muted-foreground">{t("Sans")}{" "}{removedIngredients.join(", ")}</p>}
               {!!supplementNames.length && <p className="break-words text-muted-foreground">+ {supplementNames.join(", ")}</p>}
               <p className="text-muted-foreground">{formatMillimes(priced?.subtotalMillimes ?? item.quantity * item.sellingPriceMillimes)}</p>
               {product && hasOptions(product) && <button type="button"
                 className="mt-1 inline-flex min-h-9 items-center gap-1 text-sm font-bold text-primary hover:underline"
-                aria-label={`Modifier ${item.name}`} onClick={() => onEdit(product, item)}><Pencil size={13} aria-hidden /> Modifier</button>}
+                aria-label={t("Modifier {0}", item.name)} onClick={() => onEdit(product, item)}><Pencil size={13} aria-hidden />{" "}{t("Modifier")}</button>}
             </div>
             <div className="flex items-center gap-1">
               <Button type="button" size="icon" variant="ghost" className={roundButton}
-                aria-label={`Retirer un ${item.name}`} onClick={() => onQuantity(key, -1)}><Minus aria-hidden /></Button>
-              <span aria-label="Quantité">{item.quantity}</span>
+                aria-label={t("Retirer un {0}", item.name)} onClick={() => onQuantity(key, -1)}><Minus aria-hidden /></Button>
+              <span aria-label={t("Quantité")}>{item.quantity}</span>
               <Button type="button" size="icon" variant="ghost" className={roundButton} disabled={item.quantity === maxLineQuantity}
-                aria-label={`Ajouter un ${item.name}`} onClick={() => onQuantity(key, 1)}><Plus aria-hidden /></Button>
+                aria-label={t("Ajouter un {0}", item.name)} onClick={() => onQuantity(key, 1)}><Plus aria-hidden /></Button>
             </div>
           </li>;
         })}
-      </ul> : <p className="mt-3 text-sm text-muted-foreground">Votre panier est vide.</p>}
+      </ul> : <p className="mt-3 text-sm text-muted-foreground">{t("Votre panier est vide.")}</p>}
     {!!drinks.length && <details className="group mt-4 overflow-hidden rounded-2xl border bg-muted">
       <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-3 py-2 text-sm font-bold text-primary [&::-webkit-details-marker]:hidden">
         <CupSoda size={18} aria-hidden />
-        <span className="flex-1">Ajouter une boisson</span>
+        <span className="flex-1">{t("Ajouter une boisson")}</span>
         <ChevronDown size={16} aria-hidden className="group-open:rotate-180" />
       </summary>
-      <ul aria-label="Boissons disponibles" className="max-h-64 divide-y overflow-y-auto overscroll-contain border-t bg-white px-3">
+      <ul aria-label={t("Boissons disponibles")} className="max-h-64 divide-y overflow-y-auto overscroll-contain border-t bg-white px-3">
         {drinks.map((drink) => <li key={drink.id} className="flex min-h-14 items-center gap-2 py-1">
           {drink.image && <Image unoptimized={drink.image.startsWith("/api/catalog/photo/")} src={drink.image} alt="" width={40} height={40}
             className="size-10 shrink-0 rounded-lg border bg-white object-contain p-0.5" />}
@@ -207,25 +211,25 @@ function Basket({ cart, quote, storeName, products, drinks, onAddDrink, onQuanti
             {drink.name}<span className="block font-normal text-muted-foreground">{formatMillimes(drink.sellingPriceMillimes)}</span>
           </p>
           <Button type="button" size="icon" variant="outline" className={roundButton}
-            aria-label={`Ajouter ${drink.name} au panier`} onClick={() => onAddDrink(drink)}><Plus aria-hidden /></Button>
+            aria-label={t("Ajouter {0} au panier", drink.name)} onClick={() => onAddDrink(drink)}><Plus aria-hidden /></Button>
         </li>)}
       </ul>
     </details>}
     {cart && <>
       {quote.isError && <p role="alert" className="mt-3 text-sm text-destructive">{quote.error.message}</p>}
-      {quote.isPending && <p role="status" className="mt-3 border-t pt-3 text-sm text-muted-foreground">Vérification des prix…</p>}
+      {quote.isPending && <p role="status" className="mt-3 border-t pt-3 text-sm text-muted-foreground">{t("Vérification des prix…")}</p>}
       {quote.data && <dl className="mt-3 space-y-2 border-t pt-3 text-sm">
         <div className="flex justify-between gap-3">
-          <dt>Sous-total</dt><dd className="tabular-nums">{formatMillimes(quote.data.subtotalMillimes)}</dd>
+          <dt>{t("Sous-total")}</dt><dd className="tabular-nums">{formatMillimes(quote.data.subtotalMillimes)}</dd>
         </div>
         <div className="flex justify-between gap-3 text-muted-foreground">
-          <dt>Frais de service</dt><dd className="tabular-nums">{formatMillimes(quote.data.serviceFeeMillimes)}</dd>
+          <dt>{t("Frais de service")}</dt><dd className="tabular-nums">{formatMillimes(quote.data.serviceFeeMillimes)}</dd>
         </div>
         <div className="flex justify-between gap-3 text-muted-foreground">
-          <dt>Frais de livraison</dt><dd className="tabular-nums">{formatMillimes(quote.data.deliveryFeeMillimes)}</dd>
+          <dt>{t("Frais de livraison")}</dt><dd className="tabular-nums">{formatMillimes(quote.data.deliveryFeeMillimes)}</dd>
         </div>
         <div className="flex justify-between gap-3 border-t pt-2 text-base font-extrabold">
-          <dt>Total</dt><dd className="tabular-nums">{formatMillimes(quote.data.totalMillimes)}</dd>
+          <dt>{t("Total")}</dt><dd className="tabular-nums">{formatMillimes(quote.data.totalMillimes)}</dd>
         </div>
       </dl>}
     </>}

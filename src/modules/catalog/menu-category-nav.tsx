@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -6,6 +8,7 @@ import { Button } from "@/components/ui/button";
 const sectionGap = 12;
 
 export function MenuCategoryNav({ categories, stickyHeader }: { categories: string[]; stickyHeader: boolean }) {
+  const t=useT();
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
   const navRef = useRef<HTMLElement>(null);
@@ -96,7 +99,7 @@ export function MenuCategoryNav({ categories, stickyHeader }: { categories: stri
     window.scrollTo({ top: Math.max(0, window.scrollY + target.getBoundingClientRect().top - top), behavior: "instant" });
   }
 
-  return <nav ref={navRef} aria-label="Catégories du menu"
+  return <nav ref={navRef} aria-label={t("Catégories du menu")}
     className="sticky z-[15] mb-5 overflow-hidden rounded-2xl border bg-white/95 shadow-sm backdrop-blur"
     style={{ top: `var(--menu-sticky-top, ${stickyHeader ? 78 : 0}px)` }}>
     <div ref={railRef} className="flex gap-2 overflow-x-auto overscroll-x-contain px-2 py-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

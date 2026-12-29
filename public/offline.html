@@ -10,5 +10,9 @@
   main{background:#fff;border:1px solid #e5e7eb;border-radius:24px;padding:32px;max-width:480px}a{color:#00775f;font-weight:700}p{line-height:1.6}
 </style>
 </head>
-<body><main><img src="/jibgo.svg" alt="JIBGO" width="46" height="46"><h1>Vous êtes hors connexion.</h1><p>Reconnectez-vous à Internet pour accéder à votre espace JIBGO.</p><a href="/">Réessayer</a></main></body>
+<body><main><img src="/jibgo.svg" alt="JIBGO" width="46" height="46"><h1 id="offline-title">Vous êtes hors connexion.</h1><p id="offline-text">Reconnectez-vous à Internet pour accéder à votre espace JIBGO.</p><a id="offline-retry" href="/">Réessayer</a></main><script>
+const language=document.cookie.split(";").map(s=>s.trim()).find(s=>s.startsWith("jibgo_locale="))?.split("=")[1];
+const translations={en:["en","Offline · JIBGO","You are offline.","Reconnect to the internet to access JIBGO.","Try again"],tn:["aeb-Latn-TN","Moch connecté · JIBGO","Enti hors connexion.","Connecti lel internet bech todkhol lel espace JIBGO.","3awed jarreb"]};
+const copy=translations[language];if(Array.isArray(copy)){document.documentElement.lang=copy[0];document.title=copy[1];document.getElementById("offline-title").textContent=copy[2];document.getElementById("offline-text").textContent=copy[3];document.getElementById("offline-retry").textContent=copy[4];}
+</script></body>
 </html>

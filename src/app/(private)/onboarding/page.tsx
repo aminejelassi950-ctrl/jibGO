@@ -1,10 +1,11 @@
+import { getT } from "@/modules/i18n/server";
 import { redirect } from "next/navigation";
 import { SignupForm } from "@/modules/auth/form";
 import { pageUser } from "@/modules/authorization/pages";
 import { destination } from "@/modules/authorization/policy";
 import { Workspace } from "@/components/layouts/workspace";
 
-export const metadata = { title: "Configurer mon compte" };
+export async function generateMetadata() { const t=await getT(); return { title: t("Configurer mon compte") }; }
 
 export default async function Onboarding() {
   const user = await pageUser(true);

@@ -1,3 +1,4 @@
+import { localeFromCookieHeader } from "@/modules/i18n/locale";
 import { after } from "next/server";
 import { getEnv } from "@/config/env";
 import { AppError } from "@/lib/errors";
@@ -15,7 +16,7 @@ export function POST(request: Request) {
     after(async () => {
       try {
         const token = await issuePasswordReset(email);
-        if (token) await deliverAuthMail(email, "reset-password", token);
+        if (token) await deliverAuthMail(email, "reset-password", token, localeFromCookieHeader(request.headers.get("cookie")));
       } catch {
         console.error("[auth] reset_request_failed");
       }

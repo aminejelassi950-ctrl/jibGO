@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -16,6 +18,7 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
   onClose: () => void;
   onSave: (product: CatalogProduct, customization: CartCustomization, quantity: number) => boolean;
 }) {
+  const t=useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const [quantity, setQuantity] = useState(editing?.quantity ?? 1);
   const [harissa, setHarissa] = useState(product.harissaDefault === null ? null : editing?.customization?.harissaLevel ?? product.harissaDefault);
@@ -37,7 +40,7 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
       <div className="flex shrink-0 items-center justify-between gap-3 border-b px-5 py-2.5">
         <h2 id="catalog-product-title" className="text-xl leading-tight font-extrabold tracking-tight">{product.name}</h2>
         <Button type="button" variant="outline" size="icon" className="size-11 shrink-0 rounded-full bg-white"
-          aria-label="Fermer les détails du produit" onClick={() => dialog.current?.close()}>
+          aria-label={t("Fermer les détails du produit")} onClick={() => dialog.current?.close()}>
           <X aria-hidden />
         </Button>
       </div>
@@ -47,14 +50,14 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
             className={product.category === drinkCategory ? "bg-white object-contain p-3" : "object-cover"} />
         </div>}
         <div className="space-y-5 p-5">
-          {product.imageGenerated && <p className="text-xs text-muted-foreground">Photo illustrative générée par IA, non contractuelle.</p>}
+          {product.imageGenerated && <p className="text-xs text-muted-foreground">{t("Photo illustrative générée par IA, non contractuelle.")}</p>}
           {product.description && !product.ingredients.length && <div>
-            <h3 className="text-sm font-extrabold">{storeType === "RESTAURANT" ? "Ingrédients" : "Description"}</h3>
+            <h3 className="text-sm font-extrabold">{storeType === "RESTAURANT" ? t("Ingrédients") : t("Description")}</h3>
             <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{product.description}</p>
           </div>}
           {harissa !== null && <HarissaSlider level={harissa} onChange={setHarissa} />}
           {!!product.ingredients.length && <fieldset>
-            <legend className="mb-1 text-base font-extrabold">Ingrédients</legend>
+            <legend className="mb-1 text-base font-extrabold">{t("Ingrédients")}</legend>
             <div className="divide-y">
               {product.ingredients.map((ingredient) => <label key={ingredient} className="flex min-h-11 cursor-pointer items-center gap-3 py-2 text-sm">
                 <input type="checkbox" className="size-5 shrink-0 accent-primary" checked={!removedIngredients.includes(ingredient)}
@@ -67,10 +70,9 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
             </div>
           </fieldset>}
           {!!product.supplements.length && <fieldset>
-            <legend className="mb-1 text-base font-extrabold">Suppléments</legend>
+            <legend className="mb-1 text-base font-extrabold">{t("Suppléments")}</legend>
             {product.supplements.length > maxSelectedSupplements && <p className="text-sm text-muted-foreground">
-              {supplementSlugs.length} sur {maxSelectedSupplements} sélectionnés
-            </p>}
+              {supplementSlugs.length}{" "}{t("sur")}{" "}{maxSelectedSupplements}{" "}{t("sélectionnés")}</p>}
             <div className="divide-y">
               {product.supplements.map(({ slug, name, sellingPriceMillimes }) => {
                 const selected = supplementSlugs.includes(slug);
@@ -90,12 +92,12 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
         </div>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-t bg-white p-4">
-        {editing && <div className="flex items-center gap-1" aria-label="Quantité à enregistrer">
+        {editing && <div className="flex items-center gap-1" aria-label={t("Quantité à enregistrer")}>
           <Button type="button" size="icon" variant="outline" className="size-11 rounded-full" disabled={quantity === 1}
-            aria-label="Réduire la quantité" onClick={() => setQuantity(quantity - 1)}><Minus aria-hidden /></Button>
+            aria-label={t("Réduire la quantité")} onClick={() => setQuantity(quantity - 1)}><Minus aria-hidden /></Button>
           <span className="min-w-5 text-center text-sm font-bold tabular-nums" aria-live="polite">{quantity}</span>
           <Button type="button" size="icon" variant="outline" className="size-11 rounded-full" disabled={quantity === maxLineQuantity}
-            aria-label="Augmenter la quantité" onClick={() => setQuantity(quantity + 1)}><Plus aria-hidden /></Button>
+            aria-label={t("Augmenter la quantité")} onClick={() => setQuantity(quantity + 1)}><Plus aria-hidden /></Button>
         </div>}
         <Button type="button" className="min-h-11 flex-1 rounded-full font-bold"
           onClick={() => {
@@ -106,7 +108,7 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
             }, quantity);
             if (saved) dialog.current?.close();
           }}>
-          <ShoppingBag aria-hidden /> {editing ? "Enregistrer" : "Ajouter au panier"} · {formatMillimes(unitPrice * quantity)}
+          <ShoppingBag aria-hidden /> {editing ? t("Enregistrer") : t("Ajouter au panier")} · {formatMillimes(unitPrice * quantity)}
         </Button>
       </div>
     </div>
@@ -114,11 +116,12 @@ export function ProductDetails({ product, storeType, editing, onClose, onSave }:
 }
 
 function HarissaSlider({ level, onChange }: { level: number; onChange: (level: number) => void }) {
-  const intensity = level === 0 ? "Sans harissa" : level <= 25 ? "Doux" : level <= 60 ? "Moyen" : level < 85 ? "Piquant" : "Très piquant";
+  const t=useT();
+  const intensity = level === 0 ? t("Sans harissa") : level <= 25 ? t("Doux") : level <= 60 ? t("Moyen") : level < 85 ? t("Piquant") : t("Très piquant");
   const color = `color-mix(in oklab, #2563eb ${100 - level}%, #dc2626)`;
   return <div className="rounded-2xl border bg-muted p-4">
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <label htmlFor="catalog-harissa" className="text-base font-extrabold">Harissa</label>
+      <label htmlFor="catalog-harissa" className="text-base font-extrabold">{t("Harissa")}</label>
       <span className="font-bold tabular-nums" style={{ color }}>{intensity} · {level} %</span>
     </div>
     <input id="catalog-harissa" type="range" min={0} max={100} step={1} value={level}
@@ -126,8 +129,8 @@ function HarissaSlider({ level, onChange }: { level: number; onChange: (level: n
       className="catalog-harissa-slider block h-11 w-full cursor-pointer appearance-none bg-transparent"
       style={{ color }} />
     <div className="flex justify-between gap-2 text-xs font-semibold text-muted-foreground" aria-hidden="true">
-      <span>Sans harissa</span>
-      <span>Très piquant</span>
+      <span>{t("Sans harissa")}</span>
+      <span>{t("Très piquant")}</span>
     </div>
   </div>;
 }

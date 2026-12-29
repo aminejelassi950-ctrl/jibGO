@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,6 +11,7 @@ import { api } from "@/lib/http-client";
 import type { OrderCard } from "./service";
 
 export function CustomerOrderActions({ orderId, userId, status }: { orderId: string; userId: string; status: DeliveryOrderStatus }) {
+  const t=useT();
   const [confirming, setConfirming] = useState(false);
   const queryClient = useQueryClient();
   const queryKey = ["customer-orders", userId];
@@ -26,16 +29,16 @@ export function CustomerOrderActions({ orderId, userId, status }: { orderId: str
   if ((status !== "PENDING" && status !== "ACCEPTED") || mutation.isSuccess) return null;
   return <div className="mt-2 rounded-2xl border bg-white p-3">
     <FormError message={mutation.error?.message} />
-    {confirming ? <div role="group" aria-label="Confirmer l’annulation" className="grid gap-2">
-      <p className="text-sm font-semibold">Annuler cette commande ? Cette action est définitive.</p>
-      {status === "ACCEPTED" && <p className="text-sm text-muted-foreground">Le livreur a déjà accepté votre commande. Il verra son annulation.</p>}
+    {confirming ? <div role="group" aria-label={t("Confirmer l’annulation")} className="grid gap-2">
+      <p className="text-sm font-semibold">{t("Annuler cette commande ? Cette action est définitive.")}</p>
+      {status === "ACCEPTED" && <p className="text-sm text-muted-foreground">{t("Le livreur a déjà accepté votre commande. Il verra son annulation.")}</p>}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="destructive" className="min-h-11 rounded-full" disabled={mutation.isPending}
-          onClick={() => mutation.mutate()}>{mutation.isPending ? "Annulation…" : "Oui, annuler"}</Button>
+          onClick={() => mutation.mutate()}>{mutation.isPending ? t("Annulation…") : t("Oui, annuler")}</Button>
         <Button type="button" variant="outline" className="min-h-11 rounded-full" disabled={mutation.isPending}
-          onClick={() => { setConfirming(false); mutation.reset(); }}>Garder la commande</Button>
+          onClick={() => { setConfirming(false); mutation.reset(); }}>{t("Garder la commande")}</Button>
       </div>
     </div> : <Button type="button" variant="outline" className="min-h-11 rounded-full border-destructive/40 text-destructive"
-      onClick={() => setConfirming(true)}>Annuler la commande</Button>}
+      onClick={() => setConfirming(true)}>{t("Annuler la commande")}</Button>}
   </div>;
 }

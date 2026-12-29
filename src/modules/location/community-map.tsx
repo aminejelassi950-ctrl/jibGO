@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { useEffect, useRef, useState } from "react";
 import type { CircleMarker, Map as LeafletMap } from "leaflet";
@@ -15,6 +17,7 @@ export function CommunityMap({ point, center = laMarsa, onPick, focusZoom }: {
   focusZoom?: number;
   onPick: (point: LocationPoint) => void;
 }) {
+  const t=useT();
   const host = useRef<HTMLDivElement>(null);
   const selection = useRef<{ map: LeafletMap; marker: CircleMarker }>(null);
   const [ready, setReady] = useState(false);
@@ -62,14 +65,14 @@ export function CommunityMap({ point, center = laMarsa, onPick, focusZoom }: {
 
   return <div className="grid gap-3">
     <div className="relative isolate overflow-hidden rounded-2xl border bg-muted">
-      <div ref={host} role="region" aria-label="Carte de livraison" className="h-[340px] w-full sm:h-[410px]" />
+      <div ref={host} role="region" aria-label={t("Carte de livraison")} className="h-[340px] w-full sm:h-[410px]" />
       {!ready && <p role="status" className="absolute inset-0 grid place-content-center p-6 text-center text-sm text-muted-foreground">
-        {failed ? "La carte est indisponible. Utilisez le GPS ou saisissez les coordonnées." : "Chargement de la carte…"}
+        {failed ? t("La carte est indisponible. Utilisez le GPS ou saisissez les coordonnées.") : t("Chargement de la carte…")}
       </p>}
     </div>
     {ready && <Button type="button" variant="outline" className="min-h-11 justify-self-start rounded-full" onClick={() => {
       const centerPoint = selection.current?.map.getCenter();
       if (centerPoint) onPick({ lat: centerPoint.lat, lng: centerPoint.lng });
-    }}><Crosshair aria-hidden /> Choisir le centre de la carte</Button>}
+    }}><Crosshair aria-hidden />{" "}{t("Choisir le centre de la carte")}</Button>}
   </div>;
 }

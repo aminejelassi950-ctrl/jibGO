@@ -1,9 +1,12 @@
+import { getT } from "@/modules/i18n/server";
+import { localeLanguages } from "@/modules/i18n/locale";
 import type { MetadataRoute } from "next";
 
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const t=await getT();
   return {
-    id: "/", name: "JIBGO", short_name: "JIBGO", description: "Votre espace de livraison à La Marsa.",
-    lang: "fr", dir: "ltr", start_url: "/", scope: "/", display: "standalone",
+    id: "/", name: "JIBGO", short_name: "JIBGO", description: t("Votre espace de livraison à La Marsa."),
+    lang: t.locale==="fr"?"fr":localeLanguages[t.locale], dir: "ltr", start_url: "/", scope: "/", display: "standalone",
     theme_color: "#008f72", background_color: "#ffffff",
     icons: [
       { src: "/jibgo-192.png", sizes: "192x192", type: "image/png" },

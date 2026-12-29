@@ -1,3 +1,4 @@
+import { getT } from "@/modules/i18n/server";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,9 +15,10 @@ import { orderIdSchema } from "@/modules/orders/schema";
 import { findCourierOrder, type CourierOrder } from "@/modules/orders/service";
 import { OrderStatus } from "@/modules/orders/status";
 
-export const metadata = { title: "Détails de la commande" };
+export async function generateMetadata() { const t=await getT(); return { title: t("Détails de la commande") }; }
 
 export default async function CourierOrderPage({ params }: { params: Promise<{ id: string }> }) {
+  const t=await getT();
   const user = await pageUser();
   if (!hasRole(user, "LIVREUR")) return <NoAccess user={user} />;
   const id = orderIdSchema.safeParse((await params).id);
@@ -31,7 +33,7 @@ export default async function CourierOrderPage({ params }: { params: Promise<{ i
   return <Workspace user={user}>
     <div className="mx-auto grid max-w-5xl gap-4">
       <Button asChild variant="ghost" className="min-h-11 justify-self-start rounded-full">
-        <Link href="/livreur/commandes"><ArrowLeft aria-hidden /> Commandes à livrer</Link>
+        <Link href="/livreur/commandes"><ArrowLeft aria-hidden />{" "}{t("Commandes à livrer")}</Link>
       </Button>
       <header className="rounded-[24px] border bg-white p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-3">
@@ -41,27 +43,27 @@ export default async function CourierOrderPage({ params }: { params: Promise<{ i
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-extrabold tracking-tight break-words">{order.storeName}</h1>
             <time dateTime={order.createdAt} className="mt-1 block text-sm text-muted-foreground">
-              {formatDate(new Date(order.createdAt))}
+              {formatDate(new Date(order.createdAt),t.locale)}
             </time>
           </div>
           <OrderStatus status={order.status} />
         </div>
         <dl className="mt-4 flex flex-wrap gap-x-7 gap-y-3 border-t pt-3 text-sm">
           <div>
-            <dt className="text-muted-foreground">Numéro de commande</dt>
+            <dt className="text-muted-foreground">{t("Numéro de commande")}</dt>
             <dd className="mt-0.5 font-semibold break-all">{order.id}</dd>
           </div>
           {order.acceptedAt && <div>
-            <dt className="text-muted-foreground">Acceptée le</dt>
-            <dd className="mt-0.5 font-semibold"><time dateTime={order.acceptedAt.toISOString()}>{formatDate(order.acceptedAt)}</time></dd>
+            <dt className="text-muted-foreground">{t("Acceptée le")}</dt>
+            <dd className="mt-0.5 font-semibold"><time dateTime={order.acceptedAt.toISOString()}>{formatDate(order.acceptedAt,t.locale)}</time></dd>
           </div>}
           {order.deliveredAt && <div>
-            <dt className="text-muted-foreground">Livrée le</dt>
-            <dd className="mt-0.5 font-semibold"><time dateTime={order.deliveredAt.toISOString()}>{formatDate(order.deliveredAt)}</time></dd>
+            <dt className="text-muted-foreground">{t("Livrée le")}</dt>
+            <dd className="mt-0.5 font-semibold"><time dateTime={order.deliveredAt.toISOString()}>{formatDate(order.deliveredAt,t.locale)}</time></dd>
           </div>}
           {order.pickedUpAt && <div>
-            <dt className="text-muted-foreground">Retrait confirmé le</dt>
-            <dd className="mt-0.5 font-semibold"><time dateTime={order.pickedUpAt.toISOString()}>{formatDate(order.pickedUpAt)}</time></dd>
+            <dt className="text-muted-foreground">{t("Retrait confirmé le")}</dt>
+            <dd className="mt-0.5 font-semibold"><time dateTime={order.pickedUpAt.toISOString()}>{formatDate(order.pickedUpAt,t.locale)}</time></dd>
           </div>}
         </dl>
       </header>
@@ -71,25 +73,25 @@ export default async function CourierOrderPage({ params }: { params: Promise<{ i
         <div className="grid gap-4">
           <OrderTotals order={order} />
           <section className="rounded-[24px] border bg-white p-5" aria-labelledby="courier-pickup">
-            <h2 id="courier-pickup" className="text-lg font-extrabold">Retrait au restaurant</h2>
+            <h2 id="courier-pickup" className="text-lg font-extrabold">{t("Retrait au restaurant")}</h2>
             <p className="mt-2 font-semibold">{pickup.name}</p>
             {pickup.address && <p className="mt-1 text-sm text-muted-foreground">{pickup.address}</p>}
             <div className="mt-3 flex flex-wrap gap-2">
               {pickup.phone && <Button asChild variant="outline" className="min-h-11 rounded-full">
-                <a href={`tel:${pickup.phone}`} aria-label={`Appeler le restaurant au ${pickup.phone}`}><Phone aria-hidden /> {pickup.phone}</a>
+                <a href={`tel:${pickup.phone}`} aria-label={t("Appeler le restaurant au {0}", pickup.phone)}><Phone aria-hidden /> {pickup.phone}</a>
               </Button>}
-              {pickupDestination && <DirectionsButton destination={pickupDestination}>GPS restaurant</DirectionsButton>}
+              {pickupDestination && <DirectionsButton destination={pickupDestination}>{t("GPS restaurant")}</DirectionsButton>}
             </div>
           </section>
 
           <section className="rounded-[24px] border bg-white p-5" aria-labelledby="courier-dropoff">
-            <h2 id="courier-dropoff" className="text-lg font-extrabold">Livraison au client</h2>
-            {order.status === "CANCELLED" ? <p className="mt-2 text-sm text-muted-foreground">Commande annulée : aucune livraison à effectuer.</p> : order.status === "DELIVERED" ? <p className="mt-2 text-sm text-muted-foreground">Livraison terminée.</p> : order.customer ? <div className="mt-3 flex flex-wrap gap-2">
+            <h2 id="courier-dropoff" className="text-lg font-extrabold">{t("Livraison au client")}</h2>
+            {order.status === "CANCELLED" ? <p className="mt-2 text-sm text-muted-foreground">{t("Commande annulée : aucune livraison à effectuer.")}</p> : order.status === "DELIVERED" ? <p className="mt-2 text-sm text-muted-foreground">{t("Livraison terminée.")}</p> : order.customer ? <div className="mt-3 flex flex-wrap gap-2">
               <Button asChild variant="outline" className="min-h-11 rounded-full">
-                <a href={`tel:${order.customer.phone}`} aria-label={`Appeler le client au ${order.customer.phone}`}><Phone aria-hidden /> {order.customer.phone}</a>
+                <a href={`tel:${order.customer.phone}`} aria-label={t("Appeler le client au {0}", order.customer.phone)}><Phone aria-hidden /> {order.customer.phone}</a>
               </Button>
-              <DirectionsButton destination={`${order.customer.lat},${order.customer.lng}`}>GPS client</DirectionsButton>
-            </div> : <p className="mt-2 text-sm text-muted-foreground">Le numéro et le point de livraison seront disponibles après acceptation.</p>}
+              <DirectionsButton destination={`${order.customer.lat},${order.customer.lng}`}>{t("GPS client")}</DirectionsButton>
+            </div> : <p className="mt-2 text-sm text-muted-foreground">{t("Le numéro et le point de livraison seront disponibles après acceptation.")}</p>}
           </section>
           <CourierActions key={order.status} orderId={order.id} courierId={user.id} status={order.status} restaurantCostMillimes={order.restaurantCostMillimes} subtotalMillimes={order.subtotalMillimes} totalMillimes={order.totalMillimes} />
         </div>
@@ -98,12 +100,13 @@ export default async function CourierOrderPage({ params }: { params: Promise<{ i
   </Workspace>;
 }
 
-function OrderItems({ items }: { items: CourierOrder["items"] }) {
+async function OrderItems({ items }: { items: CourierOrder["items"] }) {
+  const t=await getT();
   const quantity = items.reduce((sum, item) => sum + item.quantity, 0);
   return <section className="rounded-[24px] border bg-white p-4 sm:p-5" aria-labelledby="courier-items">
     <div className="mb-1 flex items-baseline justify-between gap-2 pb-2">
-      <h2 id="courier-items" className="text-lg font-extrabold">Articles commandés</h2>
-      <span className="text-sm font-semibold text-muted-foreground">{quantity} {quantity === 1 ? "article" : "articles"}</span>
+      <h2 id="courier-items" className="text-lg font-extrabold">{t("Articles commandés")}</h2>
+      <span className="text-sm font-semibold text-muted-foreground">{quantity} {quantity === 1 ? t("article") : t("articles")}</span>
     </div>
     {items.length ? <ul className="divide-y">
       {items.map((item, index) => {
@@ -120,34 +123,34 @@ function OrderItems({ items }: { items: CourierOrder["items"] }) {
               <p className="font-extrabold tabular-nums text-primary">{formatMillimes(item.quantity * item.sellingPriceMillimes)}</p>
             </div>
             {!!ingredients?.length && <p className="mt-2 leading-relaxed text-muted-foreground">
-              <span className="font-bold text-foreground">{item.ingredients ? "Ingrédients" : "Ingrédients du menu"}</span> · {ingredients.join(", ")}
+              <span className="font-bold text-foreground">{item.ingredients ? t("Ingrédients") : t("Ingrédients du menu")}</span> · {ingredients.join(", ")}
             </p>}
             {item.harissaLevel !== null && <p className="mt-1 text-muted-foreground">
-              {item.harissaLevel === 0 ? "Sans harissa" : `Harissa · ${item.harissaLevel} %`}
+              {item.harissaLevel === 0 ? t("Sans harissa") : t("Harissa · {0} %", item.harissaLevel)}
             </p>}
-            {!!item.removedIngredients.length && <p className="mt-1 text-muted-foreground">Sans {item.removedIngredients.join(", ")}</p>}
+            {!!item.removedIngredients.length && <p className="mt-1 text-muted-foreground">{t("Sans")}{" "}{item.removedIngredients.join(", ")}</p>}
             {item.supplements?.length
               ? <ul className="mt-1 space-y-0.5 text-muted-foreground">
                 {item.supplements.map((supplement, supplementIndex) => <li key={`${supplement.name}-${supplementIndex}`}>
-                  + {supplement.name} · {formatMillimes(supplement.sellingPriceMillimes)} par article
-                </li>)}
+                  + {supplement.name} · {formatMillimes(supplement.sellingPriceMillimes)}{" "}{t("par article")}</li>)}
               </ul>
               : !!item.supplementNames.length && <p className="mt-1 text-muted-foreground">+ {item.supplementNames.join(", ")}</p>}
           </div>
         </li>;
       })}
-    </ul> : <p className="py-2 text-sm text-muted-foreground">Détail des articles indisponible.</p>}
+    </ul> : <p className="py-2 text-sm text-muted-foreground">{t("Détail des articles indisponible.")}</p>}
   </section>;
 }
 
-function OrderTotals({ order }: { order: CourierOrder }) {
+async function OrderTotals({ order }: { order: CourierOrder }) {
+  const t=await getT();
   return <section className="rounded-[24px] border bg-white p-5" aria-labelledby="courier-order-total">
-    <h2 id="courier-order-total" className="text-lg font-extrabold">Récapitulatif</h2>
+    <h2 id="courier-order-total" className="text-lg font-extrabold">{t("Récapitulatif")}</h2>
     <dl className="mt-3 grid gap-2 text-sm tabular-nums">
-      <div className="flex justify-between gap-3"><dt>Sous-total</dt><dd>{formatMillimes(order.subtotalMillimes)}</dd></div>
-      <div className="flex justify-between gap-3 text-muted-foreground"><dt>Frais de service</dt><dd>{formatMillimes(order.serviceFeeMillimes)}</dd></div>
-      <div className="flex justify-between gap-3 text-muted-foreground"><dt>Frais de livraison</dt><dd>{formatMillimes(order.deliveryFeeMillimes)}</dd></div>
-      <div className="mt-1 flex justify-between gap-3 border-t pt-3 text-base font-extrabold"><dt>Total</dt><dd>{formatMillimes(order.totalMillimes)}</dd></div>
+      <div className="flex justify-between gap-3"><dt>{t("Sous-total")}</dt><dd>{formatMillimes(order.subtotalMillimes)}</dd></div>
+      <div className="flex justify-between gap-3 text-muted-foreground"><dt>{t("Frais de service")}</dt><dd>{formatMillimes(order.serviceFeeMillimes)}</dd></div>
+      <div className="flex justify-between gap-3 text-muted-foreground"><dt>{t("Frais de livraison")}</dt><dd>{formatMillimes(order.deliveryFeeMillimes)}</dd></div>
+      <div className="mt-1 flex justify-between gap-3 border-t pt-3 text-base font-extrabold"><dt>{t("Total")}</dt><dd>{formatMillimes(order.totalMillimes)}</dd></div>
     </dl>
   </section>;
 }

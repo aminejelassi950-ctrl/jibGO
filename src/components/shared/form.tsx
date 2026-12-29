@@ -1,3 +1,4 @@
+import { LocalizedText } from "@/modules/i18n/client";
 import type { ComponentProps, ReactNode } from "react";
 import { LoaderCircle } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -13,13 +14,13 @@ export function Field({ id, label, error, className, ...props }: ComponentProps<
     <Label htmlFor={id} className="font-bold">{label}</Label>
     <Input id={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-erreur` : undefined}
       className={cn(inputClass, className)} {...props} />
-    {error && <p id={`${id}-erreur`} className="text-sm text-destructive">{error}</p>}
+    {error && <p id={`${id}-erreur`} className="text-sm text-destructive"><LocalizedText value={error}/></p>}
   </div>;
 }
 
 export function FormError({ message }: { message?: string }) {
   if (!message) return null;
-  return <p role="alert" className="rounded-xl border border-[#efcbd0] bg-[#fff4f5] px-4 py-3 text-sm text-destructive">{message}</p>;
+  return <p role="alert" className="rounded-xl border border-[#efcbd0] bg-[#fff4f5] px-4 py-3 text-sm text-destructive"><LocalizedText value={message}/></p>;
 }
 
 export function Submit({ busy, disabled, children, className }: { busy: boolean; disabled?: boolean; children: ReactNode; className?: string }) {

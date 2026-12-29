@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -43,6 +45,7 @@ export function AuthVisual({ fallback }: { fallback: ReactNode }) {
 }
 
 function LoginCarousel() {
+  const t=useT();
   const [active, setActive] = useState(0);
   const [rotation, setRotation] = useState<boolean | null>(null);
   const [hovered, setHovered] = useState(false);
@@ -60,7 +63,7 @@ function LoginCarousel() {
     setActive((index + slides.length) % slides.length);
   }
 
-  return <section aria-label="Photos de JIBGO à La Marsa" aria-roledescription="carrousel"
+  return <section aria-label={t("Photos de JIBGO à La Marsa")} aria-roledescription={t("carrousel")}
     className="relative isolate col-start-1 row-start-2 mx-5 mb-5 h-[215px] min-w-0 overflow-hidden rounded-[24px] bg-[#075847] sm:h-[270px] md:row-span-2 md:row-start-1 md:m-4 md:h-auto md:min-h-[calc(100dvh-32px)] md:rounded-[28px]"
     onMouseEnter={() => setHovered(true)}
     onMouseLeave={() => setHovered(false)}
@@ -69,7 +72,7 @@ function LoginCarousel() {
     }}>
     {slides.map((slide, index) => <Image key={slide.src}
       src={slide.src}
-      alt={slide.alt}
+      alt={t(slide.alt)}
       aria-hidden={index !== active}
       fill
       sizes="(max-width: 767px) calc(100vw - 40px), (max-width: 1550px) 46vw, 695px"
@@ -81,20 +84,19 @@ function LoginCarousel() {
 
     <div className="absolute inset-x-0 bottom-0 p-3.5 text-white sm:p-5 md:p-7 lg:p-9">
       <div aria-live={rotating ? "off" : "polite"} aria-atomic="true">
-        <div role="group" aria-roledescription="diapositive" aria-label={`${active + 1} sur ${slides.length}`}>
+        <div role="group" aria-roledescription={t("diapositive")} aria-label={t("{0} sur {1}", active + 1, slides.length)}>
           <p className="hidden items-center gap-2 text-sm font-bold text-[#ffe39a] md:inline-flex">
-            <MapPin size={16} aria-hidden /> La Marsa, Tunisie
-          </p>
+            <MapPin size={16} aria-hidden />{" "}{t("La Marsa, Tunisie")}</p>
           <p className="max-w-lg font-display text-[1.35rem] leading-tight font-extrabold tracking-tight sm:text-[1.75rem] md:mt-2 md:text-4xl lg:text-[2.75rem]">
-            {slides[active].title}
+            {t(slides[active].title)}
           </p>
         </div>
       </div>
 
       <div className="mt-1 flex items-center justify-between gap-2 md:mt-4">
-        <div className="flex items-center" role="group" aria-label="Choisir une photo">
+        <div className="flex items-center" role="group" aria-label={t("Choisir une photo")}>
           {slides.map((slide, index) => <button key={slide.src} type="button"
-            aria-label={slide.title} aria-current={index === active ? "true" : undefined}
+            aria-label={t(slide.title)} aria-current={index === active ? "true" : undefined}
             className="grid h-11 min-w-7 place-items-center rounded-full focus-visible:outline-white"
             onClick={() => choose(index)}>
             <span aria-hidden
@@ -104,14 +106,14 @@ function LoginCarousel() {
         </div>
 
         <div className="flex gap-1.5 sm:gap-2">
-          <button type="button" className={controlClass} aria-label="Photo précédente" onClick={() => choose(active - 1)}>
+          <button type="button" className={controlClass} aria-label={t("Photo précédente")} onClick={() => choose(active - 1)}>
             <ArrowLeft size={18} aria-hidden />
           </button>
-          <button type="button" className={controlClass} aria-label="Photo suivante" onClick={() => choose(active + 1)}>
+          <button type="button" className={controlClass} aria-label={t("Photo suivante")} onClick={() => choose(active + 1)}>
             <ArrowRight size={18} aria-hidden />
           </button>
           <button type="button" className={controlClass}
-            aria-label={rotating ? "Mettre le carrousel en pause" : "Lancer le carrousel"}
+            aria-label={rotating ? t("Mettre le carrousel en pause") : t("Lancer le carrousel")}
             onClick={() => setRotation(!rotating)}>
             {rotating ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
           </button>

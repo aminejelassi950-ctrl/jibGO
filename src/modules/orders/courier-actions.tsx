@@ -1,4 +1,6 @@
 "use client";
+import { useT } from "@/modules/i18n/client";
+
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bike, PackageCheck, CircleCheck } from "lucide-react";
@@ -14,6 +16,7 @@ import { api } from "@/lib/http-client";
 import type { CourierOrderUpdate } from "./schema";
 
 export function CourierActions({ orderId, courierId, status, restaurantCostMillimes, subtotalMillimes, totalMillimes }: { orderId: string; courierId: string; status: DeliveryOrderStatus; restaurantCostMillimes: number | null; subtotalMillimes: number; totalMillimes: number }) {
+  const t=useT();
   const router = useRouter();
   const [cost, setCost] = useState("");
   const [confirming, setConfirming] = useState(false);
@@ -39,9 +42,9 @@ export function CourierActions({ orderId, courierId, status, restaurantCostMilli
     onSuccess: () => router.refresh(),
   });
 
-  if (status === "CANCELLED" || liveStatus === "CANCELLED") return <p role="status" className="rounded-2xl border bg-white p-4 text-sm font-semibold text-destructive">Cette commande a été annulée par le client.</p>;
-  if (status === "DELIVERED") return <p role="status" className="rounded-2xl bg-secondary p-4 text-sm font-semibold text-primary">Livraison confirmée. Retrouvez cette course dans vos revenus.</p>;
-  if (unavailable) return <p role="status" className="rounded-2xl border bg-white p-4 text-sm text-muted-foreground">Cette commande n’est plus disponible.</p>;
+  if (status === "CANCELLED" || liveStatus === "CANCELLED") return <p role="status" className="rounded-2xl border bg-white p-4 text-sm font-semibold text-destructive">{t("Cette commande a été annulée par le client.")}</p>;
+  if (status === "DELIVERED") return <p role="status" className="rounded-2xl bg-secondary p-4 text-sm font-semibold text-primary">{t("Livraison confirmée. Retrouvez cette course dans vos revenus.")}</p>;
+  if (unavailable) return <p role="status" className="rounded-2xl border bg-white p-4 text-sm text-muted-foreground">{t("Cette commande n’est plus disponible.")}</p>;
   const accepting = status === "PENDING";
   const delivering = status === "PICKED_UP";
   const needsCost = delivering && restaurantCostMillimes === null;
@@ -49,13 +52,13 @@ export function CourierActions({ orderId, courierId, status, restaurantCostMilli
   const invalidCost = needsCost && (!/^\d+(?:[.,]\d{1,3})?$/.test(cost) || !Number.isFinite(parsedCost) || Math.round(parsedCost * 1000) > subtotalMillimes);
   return <div className="grid gap-3 rounded-[24px] border bg-white p-4">
     <FormError message={mutation.error?.message} />
-    {delivering && <p className="text-sm font-semibold">Montant à encaisser : {formatMillimes(totalMillimes)}</p>}
+    {delivering && <p className="text-sm font-semibold">{t("Montant à encaisser :")}{" "}{formatMillimes(totalMillimes)}</p>}
     {needsCost && <div className="grid gap-2">
-      <label htmlFor="restaurant-cost" className="text-sm font-semibold">Montant payé au commerce (DT)</label>
-      <Input id="restaurant-cost" inputMode="decimal" value={cost} onChange={(event) => { setCost(event.target.value); setConfirming(false); }} placeholder="Ex. 20,500" />
-      <p className="text-xs text-muted-foreground">Prix d’achat non renseigné. Saisissez le montant réellement payé au commerce pour calculer la commission.</p>
+      <label htmlFor="restaurant-cost" className="text-sm font-semibold">{t("Montant payé au commerce (DT)")}</label>
+      <Input id="restaurant-cost" inputMode="decimal" value={cost} onChange={(event) => { setCost(event.target.value); setConfirming(false); }} placeholder={t("Ex. 20,500")} />
+      <p className="text-xs text-muted-foreground">{t("Prix d’achat non renseigné. Saisissez le montant réellement payé au commerce pour calculer la commission.")}</p>
     </div>}
-    {delivering && confirming && <p className="text-sm">Confirmez uniquement après avoir remis la commande et encaissé le total auprès du client.</p>}
+    {delivering && confirming && <p className="text-sm">{t("Confirmez uniquement après avoir remis la commande et encaissé le total auprès du client.")}</p>}
     <Button type="button" className="min-h-11 rounded-full font-bold sm:justify-self-start"
       disabled={mutation.isPending || mutation.isSuccess || invalidCost}
       onClick={() => {
@@ -63,7 +66,7 @@ export function CourierActions({ orderId, courierId, status, restaurantCostMilli
         mutation.mutate(accepting ? "ACCEPTED" : delivering ? "DELIVERED" : "PICKED_UP");
       }}>
       {accepting ? <Bike aria-hidden /> : delivering ? <CircleCheck aria-hidden /> : <PackageCheck aria-hidden />}
-      {mutation.isPending ? "Enregistrement…" : accepting ? "Accepter la commande" : delivering ? (confirming ? "Oui, confirmer la livraison" : "Confirmer la livraison") : "Confirmer le retrait"}
+      {mutation.isPending ? t("Enregistrement…") : accepting ? t("Accepter la commande") : delivering ? (confirming ? t("Oui, confirmer la livraison") : t("Confirmer la livraison")) : t("Confirmer le retrait")}
     </Button>
   </div>;
 }

@@ -177,3 +177,18 @@ The explicit private preview account is seeded only if
 `JIBGO_DEMO_PROVIDER_PASSWORD` is present. Email: `restaurant@test.com`.
 The seed creates a draft demo restaurant only once; subsequent deploys preserve
 merchant edits. Never use the preview credential in production.
+
+### Interface languages
+
+JIBGO supports French (default), English, and Tunisian Arabic written in Latin
+Arabizi (`tn`, displayed as Tounsi). The header language selector stores a
+one-year `jibgo_locale` cookie and refreshes the current route. It does not
+modify account roles, delivery data, restaurant menu content, or prices.
+
+Translations are maintained in `src/modules/i18n/dictionaries.ts`. For
+server components, use `const t = await getT()`; for client components, use
+`const t = useT()`. Use the French source text as the key and add both
+English and Tunisian translations. Dynamic text uses numbered placeholders
+(e.g. `t("Bonjour {0}.", name)`). Keep identifiers, enum values, and
+restaurant-entered names/descriptions unchanged. API messages and validation
+errors are translated when presented to the user.

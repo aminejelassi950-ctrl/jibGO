@@ -470,6 +470,7 @@ test("picks a map point or permitted GPS location and saves it only on confirmat
           constructor(host, { center }) {
             this.host = host;
             this.panTo(center);
+            this.setZoom(15);
             const pin = document.createElement("button");
             pin.type = "button";
             pin.textContent = "Choisir un point de test";
@@ -477,6 +478,8 @@ test("picks a map point or permitted GPS location and saves it only on confirmat
             host.append(pin);
           }
           panTo(point) { this.center = point; this.host.dataset.center = JSON.stringify(point); }
+          setCenter(point) { this.panTo(point); }
+          setZoom(zoom) { this.host.dataset.zoom = String(zoom); }
           getCenter() { return { toJSON: () => this.center }; }
           addListener(_name, callback) {
             this.click = callback;
@@ -507,6 +510,7 @@ test("picks a map point or permitted GPS location and saves it only on confirmat
   await geoButton.click();
   await expect(page.getByText("Précision estimée à 8 m")).toBeVisible();
   await expect(map).toHaveAttribute("data-center", '{"lat":36.875,"lng":10.338}');
+  await expect(map).toHaveAttribute("data-zoom", "18");
   expect(await getSaved()).toBeNull();
   await page.getByRole("button", { name: "Enregistrer la localisation" }).click();
   await expect.poll(getSaved).toEqual({ lat: 36.875, lng: 10.338 });

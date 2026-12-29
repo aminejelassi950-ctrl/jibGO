@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { LocateFixed, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FormError } from "@/components/shared/form";
@@ -83,27 +83,30 @@ export function useLocationPicker(initialPoint: LocationPoint | null) {
   return { draft, point, locating, accuracy, locationError, choose, locate, edit, clear, stopLocating };
 }
 
-export function LocationPicker({ picker, maps, useCommunityMap = false, center }: {
+export function LocationPicker({ picker, maps, useCommunityMap = false, center, primaryAction }: {
   picker: ReturnType<typeof useLocationPicker>;
   maps: MapConfiguration | null;
   useCommunityMap?: boolean;
   center?: LocationPoint;
+  primaryAction?: ReactNode;
 }) {
   const { draft, point, locating, accuracy, locationError, choose, locate, edit } = picker;
+  const focusZoom = accuracy === undefined ? undefined : accuracy <= 50 ? 18 : accuracy <= 250 ? 17 : 16;
   const coordinatesInvalid = Boolean(draft.lat.trim() || draft.lng.trim()) && !point;
   return <>
     <div className="flex flex-wrap items-center gap-3">
       <Button type="button" variant="outline" className="min-h-11 rounded-full font-bold" onClick={locate} disabled={locating}>
         <LocateFixed aria-hidden /> {locating ? "Recherche de votre position…" : "Utiliser ma position actuelle"}
       </Button>
+      {primaryAction}
       {accuracy !== undefined && <p role="status" className="text-sm text-muted-foreground">Précision estimée à {accuracy} m</p>}
     </div>
     <FormError message={locationError} />
 
     {maps || useCommunityMap ? <div className="grid gap-2">
       <p className="text-sm text-muted-foreground">Touchez la carte pour déplacer le repère.</p>
-      {maps ? <GoogleMap apiKey={maps.apiKey} mapId={maps.mapId} point={point} onPick={choose} center={center} />
-        : <CommunityMap point={point} onPick={choose} center={center} />}
+      {maps ? <GoogleMap apiKey={maps.apiKey} mapId={maps.mapId} point={point} onPick={choose} center={center} focusZoom={focusZoom} />
+        : <CommunityMap point={point} onPick={choose} center={center} focusZoom={focusZoom} />}
     </div> : <div className="flex items-start gap-3 rounded-2xl border bg-muted p-4">
       <MapPin className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
       <p className="text-sm text-muted-foreground">La carte interactive est indisponible. Vous pouvez utiliser votre position actuelle ou saisir vos coordonnées.</p>

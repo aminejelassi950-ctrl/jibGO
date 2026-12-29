@@ -9,9 +9,10 @@ import "leaflet/dist/leaflet.css";
 
 const laMarsa = { lat: 36.8782, lng: 10.3247 };
 
-export function CommunityMap({ point, center = laMarsa, onPick }: {
+export function CommunityMap({ point, center = laMarsa, onPick, focusZoom }: {
   point: LocationPoint | null;
   center?: LocationPoint;
+  focusZoom?: number;
   onPick: (point: LocationPoint) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -55,8 +56,9 @@ export function CommunityMap({ point, center = laMarsa, onPick }: {
       return;
     }
     marker.setLatLng(point).addTo(map);
-    map.panTo(point);
-  }, [ready, point]);
+    if (focusZoom !== undefined) map.setView(point, focusZoom, { animate: false });
+    else map.panTo(point);
+  }, [ready, point, focusZoom]);
 
   return <div className="grid gap-3">
     <div className="relative isolate overflow-hidden rounded-2xl border bg-muted">

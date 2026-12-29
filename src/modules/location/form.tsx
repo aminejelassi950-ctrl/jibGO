@@ -46,10 +46,11 @@ export function LocationEditor({ initialPoint, maps, useCommunityMap = false, on
     event.preventDefault();
     if (point && !unchanged && !mutation.isPending) mutation.mutate(point);
   }}>
-    <LocationPicker picker={picker} maps={maps} useCommunityMap={useCommunityMap} />
+    <LocationPicker picker={picker} maps={maps} useCommunityMap={useCommunityMap} primaryAction={
+      <Submit busy={mutation.isPending} disabled={locating || !point || Boolean(unchanged)}>Enregistrer la localisation</Submit>
+    } />
     <FormError message={mutation.error?.message} />
     <div className="flex flex-wrap items-center gap-2">
-      <Submit busy={mutation.isPending} disabled={locating || !point || Boolean(unchanged)}>Enregistrer la localisation</Submit>
       {point && <Button asChild variant="ghost" className="min-h-11 rounded-full">
         <a href={googleMapsLink(point)} target="_blank" rel="noreferrer"><ExternalLink aria-hidden /> Ouvrir dans Google Maps</a>
       </Button>}

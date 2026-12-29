@@ -347,7 +347,27 @@ test("customer sign-in opens the mobile shopping homepage and saves delivery loc
   await page.setViewportSize({ width: 390, height: 844 });
   await context.setGeolocation({ latitude: 36.875, longitude: 10.338, accuracy: 8 });
   await context.grantPermissions(["geolocation"], { origin });
-  await page.route("https://maps.googleapis.com/maps/api/js?*", route => route.abort());
+  await page.route("https://maps.googleapis.com/maps/api/js?*", route => route.fulfill({
+    contentType: "application/javascript",
+    body: `
+      const ready = google.maps.__ib__;
+      class TestMap {
+        constructor(host, { center, zoom }) {
+          this.host = host;
+          this.setCenter(center);
+          this.setZoom(zoom);
+        }
+        setCenter(point) { this.host.dataset.center = JSON.stringify(point); }
+        panTo(point) { this.setCenter(point); }
+        setZoom(zoom) { this.host.dataset.zoom = String(zoom); }
+        addListener() { return { remove() {} }; }
+      }
+      google.maps.importLibrary = async (name) => name === "maps"
+        ? { Map: TestMap }
+        : { AdvancedMarkerElement: class {} };
+      ready();
+    `,
+  }));
   await page.goto("/login");
   await page.getByLabel("Adresse e-mail").fill(clientEmail);
   await page.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
@@ -371,6 +391,13 @@ test("customer sign-in opens the mobile shopping homepage and saves delivery loc
   await expect(page.locator("html")).toHaveAttribute("data-gps-requested", "true");
   await expect(page.getByRole("button", { name: "Recherche de votre position…" })).toBeDisabled();
   await expect(page.getByText("Précision estimée à 8 m")).toBeVisible();
+  const confirmLocation = page.getByRole("button", { name: "Enregistrer la localisation" });
+  const map = page.getByRole("region", { name: "Carte Google Maps" });
+  await expect(map).toHaveAttribute("data-center", '{"lat":36.875,"lng":10.338}');
+  await expect(map).toHaveAttribute("data-zoom", "18");
+  const buttonBox = await confirmLocation.boundingBox();
+  const mapBox = await map.boundingBox();
+  expect(buttonBox!.y + buttonBox!.height).toBeLessThan(mapBox!.y);
   expect(await getSaved()).toBeNull();
   await page.getByRole("button", { name: "Enregistrer la localisation" }).click();
   await expect(page.getByRole("button", { name: /Modifier ma localisation/ })).toHaveAttribute("aria-expanded", "false");

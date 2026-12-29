@@ -20,12 +20,13 @@ type MapSelection = {
   marker: google.maps.marker.AdvancedMarkerElement;
 };
 
-export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa }: {
+export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa, focusZoom }: {
   apiKey: string;
   mapId: string;
   point: LocationPoint | null;
   onPick: (point: LocationPoint) => void;
   center?: LocationPoint;
+  focusZoom?: number;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const selection = useRef<MapSelection>(null);
@@ -84,9 +85,12 @@ export function GoogleMap({ apiKey, mapId, point, onPick, center = laMarsa }: {
     marker.map = point ? map : null;
     if (point) {
       marker.position = point;
-      map.panTo(point);
+      if (focusZoom !== undefined) {
+        map.setCenter(point);
+        map.setZoom(focusZoom);
+      } else map.panTo(point);
     }
-  }, [ready, point, failed]);
+  }, [ready, point, failed, focusZoom]);
 
   return <div className="grid gap-3">
     <div className="relative overflow-hidden rounded-2xl border bg-muted">

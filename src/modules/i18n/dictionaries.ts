@@ -2372,6 +2372,46 @@ const messages: Record<string, readonly [string,string]> = {
   "diapositive": [
     "slide",
     "Taswira"
+  ],
+  "Menus, photos de plats, scans et PDF : importez-les ensemble.": [
+    "Menus, dish photos, scans and PDFs: import them together.",
+    "Menu, tsawer mta3 plats wala PDF? 7ot'hom el kol marra wa7da."
+  ],
+  "Photographiez vos plats ou importez votre menu. Les documents sont envoyés à OpenAI pour proposer les articles, catégories, photos et ingrédients. Les prix absents restent à renseigner. Vérifiez et confirmez avant d’ajouter au menu.": [
+    "Take photos of your dishes or import your menu. Documents are sent to OpenAI to suggest items, categories, photos and ingredients. Enter any missing prices. Review and confirm before adding to your menu.",
+    "Sawwer el plats mte3ek wala 7ot menu. Nab3thou les documents l OpenAI bech ya3tik les produits, catégories, tsawer w ingrédients. Ken ma famech soum, 7otou enti. Thabet w confirmi 9bal ma tzid lel menu."
+  ],
+  "Choisir ou déposer menus, photos de plats et PDF": [
+    "Choose or drop menus, dish photos and PDFs",
+    "E5tar wala 7ot menu, tsawer mta3 plats w PDF"
+  ],
+  "Prendre une photo": [
+    "Take a photo",
+    "Sawwer plat"
+  ],
+  "Plat reconnu sur photo": [
+    "Dish recognized from photo",
+    "Plat l9ineh fel taswira"
+  ],
+  "Ingrédients proposés par IA : une photo ne révèle pas toute la recette. Vérifiez les ingrédients et gardez ici seulement ceux que le client peut retirer. Corrigez aussi le nom et la description.": [
+    "AI-suggested ingredients: a photo cannot reveal the whole recipe. Check the ingredients and keep only those customers can remove. Correct the name and description too.",
+    "Ingrédients proposés bel IA: taswira ma twarrich recette kemla. Thabet fihom w 5alli houni ken elli el client ynajjem yna77ihom. Thabet esm el plat w description zeda."
+  ],
+  "J’ai vérifié le plat, sa description et les ingrédients amovibles.": [
+    "I checked the dish, description and removable ingredients.",
+    "Thabbet fel plat, description w ingrédients elli el client ynajjem yna77ihom."
+  ],
+  "Confirmez les ingrédients proposés avant d’ajouter les plats.": [
+    "Confirm the suggested ingredients before adding dishes.",
+    "Thabet w confirmi les ingrédients 9bal ma tzid les plats."
+  ],
+  "Vérifiez les ingrédients proposés pour {0}.": [
+    "Review the suggested ingredients for {0}.",
+    "Thabet les ingrédients proposés lel {0}."
+  ],
+  "Aucun plat ni article reconnu. Essayez une photo de plat ou un menu plus lisible.": [
+    "No dish or menu item recognized. Try a clear dish photo or menu.",
+    "Ma l9inech 7atta plat wala article. Jarreb taswira awdha7 mta3 plat wala menu."
   ]
 };
 export type Translation = ((key:string, ...params: (string|number|null|undefined)[])=>string) & {locale:Locale};

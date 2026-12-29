@@ -3,14 +3,14 @@ import { useT } from "@/modules/i18n/client";
 
 import { useState } from "react";
 import Image from "next/image";
-import { Sparkles, Upload, ImageIcon, X, FileText } from "lucide-react";
+import { Sparkles, Upload, ImageIcon, X, FileText, Camera } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/http-client";
 import type { ParsedMenu } from "./ai";
 import type { MenuCommand } from "./schema";
 
 const field="w-full rounded-xl border px-3 py-2 text-sm";
-type Row={key:string;selected:boolean;name:string;category:string;description:string;price:string;ingredients:string;harissaDefault:number|null;photo:string|null;imageGenerated:boolean};
+type Row={key:string;selected:boolean;name:string;category:string;description:string;price:string;ingredients:string;harissaDefault:number|null;photo:string|null;imageGenerated:boolean;source:ParsedMenu["products"][number]["source"];requiresReview:boolean;reviewed:boolean};
 function canvasFor(source:ImageBitmap|HTMLCanvasElement,limit:number){
   const canvas=document.createElement("canvas");
   const scale=Math.min(1,limit/Math.max(source.width,source.height));
@@ -92,8 +92,13 @@ export function AiImport({send,published,busy}:{send:(command:MenuCommand)=>Prom
       for(const file of files)pages.push(...await pagesFrom(file,maxPages-pages.length));
       const result=await api<ParsedMenu>("/api/provider/menu/extract",{pages:pages.map(jpegPage)});
       setWarnings(result.warnings);
-      setRows(result.products.map(p=>({key:crypto.randomUUID(),selected:true,name:p.name,category:p.category,description:p.description,price:p.priceMillimes===null?"":(p.priceMillimes/1000).toFixed(3),ingredients:[...new Set(p.ingredients)].join("\n"),harissaDefault:p.harissaDefault,photo:cropPhoto(pages,p.photo),imageGenerated:false})));
-      if(!result.products.length)setError(t("Aucun article reconnu. Essayez une image plus nette."));
+      setRows(result.products.map(p=>{
+        const source=p.source??"MENU_TEXT";
+        const suggestions=p.suggestedIngredients??[];
+        const requiresReview=source==="DISH_PHOTO"||suggestions.length>0;
+        return {key:crypto.randomUUID(),selected:true,name:p.name,category:p.category,description:p.description,price:source==="DISH_PHOTO"||p.priceMillimes===null?"":(p.priceMillimes/1000).toFixed(3),ingredients:[...new Set([...p.ingredients,...suggestions])].join("\n"),harissaDefault:p.harissaDefault,photo:cropPhoto(pages,p.photo),imageGenerated:false,source,requiresReview,reviewed:!requiresReview};
+      }));
+      if(!result.products.length)setError(t("Aucun plat ni article reconnu. Essayez une photo de plat ou un menu plus lisible."));
     }catch(e){setError((e as Error).message);}finally{setLoading(false);}
   }
   async function generate(row:Row){
@@ -110,6 +115,7 @@ export function AiImport({send,published,busy}:{send:(command:MenuCommand)=>Prom
       const selected=rows.filter(row=>row.selected);
       if(!selected.length)throw new Error(t("Sélectionnez au moins un article."));
       const products=selected.map(row=>{
+        if(row.requiresReview&&!row.reviewed)throw new Error(t("Vérifiez les ingrédients proposés pour {0}.",row.name));
         if(!row.name.trim()||!row.category.trim())throw new Error(t("Chaque article doit avoir un nom et une catégorie."));
         const str=row.price.trim().replace(",",".");
         if(!/^\d+(\.\d{1,3})?$/.test(str)||Number(str)<=0)throw new Error(t("Vérifiez le prix de {0}.",row.name));
@@ -119,14 +125,18 @@ export function AiImport({send,published,busy}:{send:(command:MenuCommand)=>Prom
     }catch(e){setError((e as Error).message);}
   }
   return <section className="rounded-3xl border bg-white p-4 sm:p-6 grid gap-4">
-    <div className="flex gap-3 items-center"><div className="grid size-12 place-items-center rounded-xl bg-[#e5f5ed] text-primary"><Sparkles/></div><div><h2 className="text-xl font-extrabold">{t("Importer un menu avec l’IA")}</h2><p className="text-sm text-muted-foreground">{t("Plusieurs photos, scans ou PDF en un seul import.")}</p></div></div>
+    <div className="flex gap-3 items-center"><div className="grid size-12 place-items-center rounded-xl bg-[#e5f5ed] text-primary"><Sparkles/></div><div><h2 className="text-xl font-extrabold">{t("Importer un menu avec l’IA")}</h2><p className="text-sm text-muted-foreground">{t("Menus, photos de plats, scans et PDF : importez-les ensemble.")}</p></div></div>
     <div className="grid gap-4 lg:grid-cols-2 lg:items-center">
       <Image src="/merchant-menu-import.webp" alt={t("Un restaurateur numérise son menu avec l’intelligence artificielle")} width={960} height={640} className="w-full max-h-64 rounded-2xl object-contain bg-[#fbf8ef]" />
       <div className="grid gap-3">
-        <p className="text-sm text-muted-foreground">{t("Vos documents sont envoyés à OpenAI pour extraire les articles, prix restaurant et photos. Vérifiez les résultats avant d’ajouter les produits. Aucun menu n’est publié automatiquement.")}</p>
+        <p className="text-sm text-muted-foreground">{t("Photographiez vos plats ou importez votre menu. Les documents sont envoyés à OpenAI pour proposer les articles, catégories, photos et ingrédients. Les prix absents restent à renseigner. Vérifiez et confirmez avant d’ajouter au menu.")}</p>
         <label className="grid cursor-pointer gap-2 font-bold text-sm rounded-xl border-2 border-dashed border-primary/40 bg-[#f6fbf8] p-4" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();addFiles(Array.from(e.dataTransfer.files));}}>
-          <Upload size={20}/>{" "}{t("Choisir ou déposer vos photos et PDF")}<input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" disabled={loading||busy||!!generating} onChange={e=>{addFiles(Array.from(e.target.files??[]));e.target.value="";}} className="w-full text-sm" />
+          <Upload size={20}/>{" "}{t("Choisir ou déposer menus, photos de plats et PDF")}<input type="file" multiple accept="application/pdf,image/jpeg,image/png,image/webp" disabled={loading||busy||!!generating} onChange={e=>{addFiles(Array.from(e.target.files??[]));e.target.value="";}} className="w-full text-sm" />
           <span className="font-normal text-xs text-muted-foreground">{t("4 pages au total · 15 Mo par fichier · 50 articles maximum")}</span>
+        </label>
+        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border p-3 text-sm font-bold text-primary focus-within:ring-2 focus-within:ring-primary/50">
+          <Camera size={20}/>{t("Prendre une photo")}
+          <input aria-label={t("Prendre une photo")} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" disabled={loading||busy||!!generating} className="sr-only" onChange={e=>{addFiles(Array.from(e.target.files??[]));e.target.value="";}}/>
         </label>
         {!!files.length&&<ul aria-label={t("Fichiers sélectionnés")} className="grid gap-2">
           {files.map((file,index)=><li key={file.name+"-"+file.size+"-"+file.lastModified} className="flex items-center gap-2 rounded-xl border p-2 text-sm">
@@ -142,15 +152,19 @@ export function AiImport({send,published,busy}:{send:(command:MenuCommand)=>Prom
     {!!rows.length&&<><h3 className="font-extrabold">{rows.length}{" "}{t("article(s) détecté(s), à vérifier")}</h3>
       {rows.map(row=><article key={row.key} className={"grid gap-3 rounded-2xl border p-3 "+(!row.selected?"opacity-60":"")}>
         <label className="flex gap-2 items-center text-sm font-bold"><input type="checkbox" checked={row.selected} onChange={e=>patch(row.key,{selected:e.target.checked})}/>{" "}{t("Importer cet article")}</label>
+        {row.source==="DISH_PHOTO"&&<span className="w-fit rounded-full bg-[#e5f5ed] px-3 py-1 text-xs font-bold text-primary">{t("Plat reconnu sur photo")}</span>}
         <div className="flex flex-wrap items-center gap-3">{row.photo?<Image unoptimized src={"data:image/webp;base64,"+row.photo} width={92} height={92} alt={t("Photo proposée")} className="size-24 rounded-xl object-cover"/>:<div className="grid size-24 place-items-center rounded-xl bg-muted"><ImageIcon/></div>}
           <div className="grid gap-2"><Button size="sm" variant="outline" disabled={loading||!!generating||busy||!row.name.trim()} onClick={()=>void generate(row)}><Sparkles size={16}/>{generating===row.key?t("Génération…"):t("Générer une illustration")}</Button>{row.photo&&<Button size="sm" variant="outline" onClick={()=>patch(row.key,{photo:null,imageGenerated:false})}>{t("Retirer la photo")}</Button>}{row.imageGenerated&&<span className="text-xs text-muted-foreground">{t("Illustration IA")}</span>}</div></div>
-        <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm font-bold">{t("Nom")}<input className={field} value={row.name} onChange={e=>patch(row.key,{name:e.target.value})}/></label><label className="grid gap-1 text-sm font-bold">{t("Catégorie")}<input className={field} value={row.category} onChange={e=>patch(row.key,{category:e.target.value})}/></label></div>
+        <div className="grid gap-2 sm:grid-cols-2"><label className="grid gap-1 text-sm font-bold">{t("Nom")}<input className={field} value={row.name} onChange={e=>patch(row.key,{name:e.target.value,...(row.requiresReview?{reviewed:false}:{})})}/></label><label className="grid gap-1 text-sm font-bold">{t("Catégorie")}<input className={field} value={row.category} onChange={e=>patch(row.key,{category:e.target.value})}/></label></div>
         <label className="grid gap-1 text-sm font-bold">{t("Prix restaurant (DT)")}<input className={field+(!row.price?" border-red-500":"")} value={row.price} inputMode="decimal" placeholder={t("Prix à vérifier")} onChange={e=>patch(row.key,{price:e.target.value})}/></label>
-        <label className="grid gap-1 text-sm font-bold">{t("Description")}<textarea className={field} value={row.description} onChange={e=>patch(row.key,{description:e.target.value})}/></label>
-        <label className="grid gap-1 text-sm font-bold">{t("Ingrédients (un par ligne)")}<textarea className={field} rows={3} value={row.ingredients} onChange={e=>patch(row.key,{ingredients:e.target.value})}/></label>
+        <label className="grid gap-1 text-sm font-bold">{t("Description")}<textarea className={field} value={row.description} onChange={e=>patch(row.key,{description:e.target.value,...(row.requiresReview?{reviewed:false}:{})})}/></label>
+        {row.requiresReview&&<p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{t("Ingrédients proposés par IA : une photo ne révèle pas toute la recette. Vérifiez les ingrédients et gardez ici seulement ceux que le client peut retirer. Corrigez aussi le nom et la description.")}</p>}
+        <label className="grid gap-1 text-sm font-bold">{t("Ingrédients (un par ligne)")}<textarea className={field} rows={3} value={row.ingredients} onChange={e=>patch(row.key,{ingredients:e.target.value,...(row.requiresReview?{reviewed:false}:{})})}/></label>
+        {row.requiresReview&&<label className="flex items-start gap-2 rounded-xl border p-3 text-sm font-bold"><input type="checkbox" className="mt-1" checked={row.reviewed} onChange={e=>patch(row.key,{reviewed:e.target.checked})}/>{t("J’ai vérifié le plat, sa description et les ingrédients amovibles.")}</label>}
         <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={row.harissaDefault!==null} onChange={e=>patch(row.key,{harissaDefault:e.target.checked?50:null})}/>{" "}{t("Harissa réglable")}</label>
       </article>)}
-      <Button disabled={loading||busy||!!generating||!rows.some(r=>r.selected)} onClick={()=>void save()}>{published?t("Ajouter au menu en ligne"):t("Ajouter au menu brouillon")} ({rows.filter(r=>r.selected).length})</Button>
+      <Button disabled={loading||busy||!!generating||!rows.some(r=>r.selected)||rows.some(r=>r.selected&&r.requiresReview&&!r.reviewed)} onClick={()=>void save()}>{published?t("Ajouter au menu en ligne"):t("Ajouter au menu brouillon")} ({rows.filter(r=>r.selected).length})</Button>
+      {rows.some(r=>r.selected&&r.requiresReview&&!r.reviewed)&&<p className="text-sm font-semibold text-amber-800">{t("Confirmez les ingrédients proposés avant d’ajouter les plats.")}</p>}
       <p className="text-xs text-muted-foreground">{t("Les suppléments réutilisables peuvent être ajoutés après import. Vérifiez les noms, les prix, les ingrédients et les photos.")}</p>
     </>}
   </section>;

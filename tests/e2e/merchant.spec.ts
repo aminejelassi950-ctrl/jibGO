@@ -33,6 +33,9 @@ test("merchant reviews mixed menu files and saves a pickup location",async({page
   await expect(page).toHaveURL(/provider\/dashboard/);
   await page.getByRole("button",{name:"Créer mon menu"}).click();
   await expect(page.getByText("Brouillon · invisible aux clients")).toBeVisible();
+  await expect(page.getByRole("button",{name:"Importer avec IA"})).toHaveAttribute("aria-pressed","true");
+  await expect(page.getByRole("heading",{name:"Importer un menu avec l’IA"})).toBeVisible();
+  await page.getByRole("button",{name:"Menu",exact:true}).click();
   await page.getByLabel("Nouvelle catégorie").fill("Sandwichs");
   await page.getByRole("button",{name:"Ajouter",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Sandwichs (0)"})).toBeVisible();
@@ -53,8 +56,9 @@ test("merchant reviews mixed menu files and saves a pickup location",async({page
   }),"base64");
   const pdf={name:"menu.pdf",mimeType:"application/pdf",buffer:pdfFixture()};
   const photo={name:"menu-photo.png",mimeType:"image/png",buffer:image};
-  const input=page.locator('input[type="file"]');
+  const input=page.locator('input[type="file"][multiple]');
   await expect(input).toHaveAttribute("multiple","");
+  await expect(page.getByLabel("Prendre une photo")).toHaveAttribute("capture","environment");
   await input.setInputFiles(Array.from({length:5},(_,i)=>({...photo,name:"page-"+i+".png"})));
   await expect(page.getByRole("alert").filter({hasText:"4 pages au total"})).toBeVisible();
   await expect(page.getByRole("button",{name:"Analyser mon menu"})).toBeDisabled();
@@ -67,19 +71,34 @@ test("merchant reviews mixed menu files and saves a pickup location",async({page
     const data=route.request().postDataJSON();expect(data.pages).toHaveLength(2);
     for(const item of data.pages)expect(item).toContain("data:image/jpeg;base64,");
     await route.fulfill({json:{data:{products:[
-      {name:"Sandwich PDF",category:"Sandwichs",description:"",priceMillimes:6000,ingredients:[],harissaDefault:null,photo:null},
-      {name:"Pizza photo",category:"Pizzas",description:"",priceMillimes:9000,ingredients:[],harissaDefault:null,photo:{page:1,x:0,y:0,w:1,h:1}}
+      {name:"Sandwich PDF",category:"Sandwichs",description:"",source:"MENU_TEXT",priceMillimes:6000,ingredients:[],suggestedIngredients:[],harissaDefault:null,photo:null},
+      {name:"Pizza photo",category:"Pizzas",description:"Pizza photographiée",source:"DISH_PHOTO",priceMillimes:null,ingredients:[],suggestedIngredients:["Tomate","Olives"],harissaDefault:null,photo:{page:1,x:0,y:0,w:1,h:1}}
     ],warnings:[]}}});
   });
   await page.getByRole("button",{name:"Analyser mon menu (2)"}).click();
   await expect(page.getByText("2 article(s) détecté(s), à vérifier")).toBeVisible({timeout:25000});
   await expect(page.getByRole("img",{name:"Photo proposée"})).toHaveAttribute("src",/^data:image\/webp;base64,/);
-  await page.getByRole("button",{name:"Ajouter au menu brouillon (2)"}).click();
+  await expect(page.getByText("Plat reconnu sur photo")).toBeVisible();
+  const dish=page.locator("article").filter({hasText:"Plat reconnu sur photo"});
+  await expect(dish.getByLabel("Ingrédients (un par ligne)")).toHaveValue("Tomate\nOlives");
+  await expect(dish.getByLabel("Prix restaurant (DT)")).toHaveValue("");
+  const importButton=page.getByRole("button",{name:"Ajouter au menu brouillon (2)"});
+  await expect(importButton).toBeDisabled();
+  await dish.getByLabel("Ingrédients (un par ligne)").fill("Olives\nPoivrons");
+  await dish.getByLabel("J’ai vérifié le plat, sa description et les ingrédients amovibles.").check();
+  await importButton.click();
+  await expect(page.getByRole("alert").filter({hasText:"Vérifiez le prix de Pizza photo."})).toBeVisible();
+  await dish.getByLabel("Prix restaurant (DT)").fill("9.000");
+  await importButton.click();
   await expect(page.getByRole("status")).toHaveText("Modifications enregistrées.");
   await page.getByRole("button",{name:"Menu",exact:true}).click();
   await expect(page.getByText("Sandwich PDF",{exact:true})).toBeVisible();
   await expect(page.getByText("6,000 DT · Disponible")).toBeVisible();
   await expect(page.getByText("Pizza photo",{exact:true})).toBeVisible();
+  const stored=(await (await page.request.get("/api/provider/menu")).json()).data.products.find((p:{name:string})=>p.name==="Pizza photo");
+  expect(stored.ingredients).toEqual(["Olives","Poivrons"]);
+  expect(stored.storePriceMillimes).toBe(9000);
+  expect(stored.image).toContain("/api/catalog/photo/");
 
   await context.setGeolocation({latitude:36.875,longitude:10.338,accuracy:8});
   await context.grantPermissions(["geolocation"],{origin:"http://localhost:3107"});
@@ -117,6 +136,7 @@ test("merchant reviews mixed menu files and saves a pickup location",async({page
   await page.getByRole("button",{name:"Enregistrer",exact:true}).click();
   await expect.poll(async()=> (await (await page.request.get("/api/provider/menu")).json()).data.latitude).toBe(36.875);
   await page.reload();
+  await expect(page.getByRole("button",{name:"Importer avec IA"})).toHaveAttribute("aria-pressed","true");
   await page.getByRole("button",{name:"Établissement"}).click();
   await expect(map).toHaveAttribute("data-center",'{"lat":36.875,"lng":10.338}');
   await page.getByRole("combobox",{name:"Langue"}).selectOption("en");

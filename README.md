@@ -164,9 +164,15 @@ Legacy imported catalogs and historical orders are not repriced.
 
 Set `OPENAI_API_KEY` on the server to enable menu import. Optional
 `OPENAI_MENU_MODEL` and `OPENAI_MENU_IMAGE_MODEL` override the configured text/vision
-and image models. Import accepts photos or up to four PDF pages per batch,
-rasterizes PDF pages in the browser with the shipped PDF.js worker, extracts
-up to 50 articles, and proposes crops of recognizable existing food photos.
+and image models. The restaurant dashboard opens the AI import tab by default.
+Import accepts menu PDFs, scans, and ordinary photos of dishes (up to four pages
+combined per batch), including a smartphone camera capture. PDF pages are rasterized
+in the browser with the shipped PDF.js worker. AI extracts up to 50 menu items or
+proposes menu items for recognizable food photos, using their original image crops.
+Dish-photo prices are always blank. AI-suggested visible ingredients are separated
+from explicit menu text and require restaurant-owner verification before adding
+the product; only genuinely removable ingredients should remain in the options list.
+Non-food restaurant photos are skipped rather than invented into menu products.
 Review and edit all names, categories, prices, and approximate photo crops before
 saving. Missing or unclear prices require manual input. Generated photos are
 optional and marked as illustrations. Limits: 5 extractions and 4 image

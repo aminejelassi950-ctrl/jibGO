@@ -157,7 +157,7 @@ export function MenuEditor({ initial, businessName, maps }: { initial: MerchantM
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const [tab,setTab]=useState<"menu"|"options"|"settings"|"import">("menu");
+  const [tab,setTab]=useState<"menu"|"options"|"settings"|"import">("import");
   const [editor,setEditor]=useState<{categoryId:string;product?:Product}>();
   const [template,setTemplate]=useState<Template|undefined>();
   const [editingTemplate,setEditingTemplate]=useState(false);
@@ -175,7 +175,7 @@ export function MenuEditor({ initial, businessName, maps }: { initial: MerchantM
       <div className="flex items-center gap-6"><div><p className="text-2xl font-extrabold">{menu.menuCategories.length}</p><p className="text-xs">{t("Catégories")}</p></div><div><p className="text-2xl font-extrabold">{menu.products.length}</p><p className="text-xs">{t("Produits")}</p></div></div>
     </section>
     <nav className="flex flex-wrap gap-2" aria-label={t("Gestion du restaurant")}>
-      {([{id:"menu",label:t("Menu"),icon:Utensils},{id:"import",label:t("Importer avec IA"),icon:Camera},{id:"options",label:t("Sauces & suppléments"),icon:Layers},{id:"settings",label:t("Établissement"),icon:Settings}] as const).map(({id,label,icon:Icon})=><Button key={id} type="button" variant={tab===id?"default":"outline"} onClick={()=>{setTab(id);setEditor(undefined);}}><Icon size={17}/>{label}</Button>)}
+      {([{id:"import",label:t("Importer avec IA"),icon:Camera},{id:"menu",label:t("Menu"),icon:Utensils},{id:"options",label:t("Sauces & suppléments"),icon:Layers},{id:"settings",label:t("Établissement"),icon:Settings}] as const).map(({id,label,icon:Icon})=><Button key={id} type="button" aria-pressed={tab===id} variant={tab===id?"default":"outline"} onClick={()=>{setTab(id);setEditor(undefined);}}><Icon size={17}/>{label}</Button>)}
       {menu.published&&<Button asChild variant="outline"><Link href={"/commerces/"+menu.slug}>{t("Voir le menu public")}</Link></Button>}
     </nav>
     {error&&<p className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{t(error)}</p>}

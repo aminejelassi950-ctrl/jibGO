@@ -21,7 +21,10 @@ export async function limit(action: keyof typeof limits, request: Request, ident
   const keys = [{ value: "global", max: bounds.global }];
   if (ip && isIP(ip)) keys.push({ value: `ip:${ip}`, max: bounds.ip });
   if (identity) keys.push({ value: `identity:${identity}`, max: bounds.identity });
-  // Restart the preview login windows once; subsequent restarts keep the same counters.\n  // Production and all other rate-limit actions retain their existing buckets.\n  const namespace = env.JIBGO_PREVIEW && action === "login" ? "preview-login-20261229-v2" : action;\n  const now = new Date();
+  // Restart the preview login windows once; subsequent restarts keep the same counters.
+  // Production and all other rate-limit actions retain their existing buckets.
+  const namespace = env.JIBGO_PREVIEW && action === "login" ? "preview-login-20261229-v2" : action;
+  const now = new Date();
   const expires = new Date(now.getTime() + windowMs);
 
   if (randomInt(100) === 0) await db().rateLimit.deleteMany({ where: { expiresAt: { lte: now } } });

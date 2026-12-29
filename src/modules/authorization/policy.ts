@@ -11,7 +11,7 @@ export function destination(user: UserDto) {
   if (!user.onboardingComplete) return "/onboarding";
   if (hasRole(user, "ADMIN")) return "/admin";
   if (hasRole(user, "PROVIDER")) return "/provider/dashboard";
-  if (hasRole(user, "LIVREUR")) return "/livreur/dashboard";
+  if (hasRole(user, "LIVREUR")) return "/livreur/commandes";
   if (user.roles.some(({ role, approval }) => role !== "CLIENT" && approval === "PENDING")) return "/account";
   return "/";
 }

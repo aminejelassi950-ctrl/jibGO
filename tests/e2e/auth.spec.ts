@@ -366,8 +366,7 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
     const courier = await courierContext.newPage();
     const rival = await otherContext.newPage();
     await Promise.all([signIn(courier, admin, bootstrapPassword), signIn(rival, secondCourier, password)]);
-    await expect(rival).toHaveURL(/\/livreur\/dashboard$/);
-    await rival.getByRole("link", { name: "Voir les commandes à livrer" }).click();
+    await expect(rival).toHaveURL(/\/livreur\/commandes$/);
     await expect(rival.getByRole("heading", { name: "Commandes à livrer" })).toBeVisible();
     await courier.goto("/livreur/commandes");
     await courier.getByRole("link", { name: /Cuisine à livrer.*En attente/ }).click();

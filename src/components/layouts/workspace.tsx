@@ -9,7 +9,7 @@ import type { UserDto } from "@/modules/users/dto";
 const navigation = [
   { role: "CLIENT", label: "Commerces", href: "/", icon: ShoppingBag },
   { role: "PROVIDER", label: "Restaurant", href: "/provider/dashboard", icon: Store },
-  { role: "LIVREUR", label: "Livreur", href: "/livreur/dashboard", icon: Bike },
+  { role: "LIVREUR", label: "Livreur", href: "/livreur/commandes", icon: Bike },
   { role: "ADMIN", label: "Administration", href: "/admin", icon: ShieldCheck },
 ] as const;
 

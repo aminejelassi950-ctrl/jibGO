@@ -5,7 +5,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2", "pg", "nodemailer"],
   async redirects() {
-    return [{ source: "/client/dashboard", destination: "/", permanent: false }];
+    return [
+      { source: "/client/dashboard", destination: "/", permanent: false },
+      { source: "/livreur/dashboard", destination: "/livreur/commandes", permanent: false },
+    ];
   },
   async headers() {
     return [

@@ -244,7 +244,14 @@ test("only approved pickup staff see restaurant phone, address and GPS; checkout
       await page.getByLabel("Adresse e-mail").fill(email);
       await page.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
       await page.getByRole("button", { name: "Se connecter" }).click();
-      await expect(page).toHaveURL(canView ? /\/livreur\/dashboard$/ : origin + "/");
+      await expect(page).toHaveURL(canView ? /\/livreur\/commandes$/ : origin + "/");
+      if (canView) {
+        await expect(page.getByRole("heading", { name: "Commandes à livrer" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "À accepter" })).toBeVisible();
+        await expect(page.getByRole("heading", { name: "Mes commandes" })).toBeVisible();
+        await page.goto(`${origin}/livreur/dashboard`);
+        await expect(page).toHaveURL(origin + "/livreur/commandes");
+      }
       const response = await page.goto(`${origin}/commerces/${restaurant.slug}`);
       const gps = page.getByRole("link", { name: "Itinéraire GPS" });
       const phone = page.getByRole("link", { name: /Appeler Cuisine de test/ });
@@ -294,7 +301,7 @@ test("cancels customer orders from Mes paniers and prevents pickup after cancell
       await session.getByLabel("Adresse e-mail").fill(email);
       await session.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
       await session.getByRole("button", { name: "Se connecter" }).click();
-      await expect(session).toHaveURL(email === clientEmail ? origin + "/" : /\/livreur\/dashboard$/);
+      await expect(session).toHaveURL(email === clientEmail ? origin + "/" : /\/livreur\/commandes$/);
     }
     await courierPage.goto(`${origin}/livreur/commandes/${ids[1]}`);
     await expect(courierPage.getByRole("button", { name: "Confirmer le retrait" })).toBeVisible();

@@ -12,14 +12,22 @@ import { googleMapsLink, type LocationPoint } from "./schema";
 
 const endpoint = "/api/users/me/location";
 
-export function LocationForm({ initialPoint, maps, useCommunityMap = false, onSaved }: {
+type LocationFormProps = {
   initialPoint: LocationPoint | null;
   maps: MapConfiguration | null;
   useCommunityMap?: boolean;
   onSaved?: (point: LocationPoint | null) => void;
+};
+
+export function LocationForm(props: LocationFormProps) {
+  const picker = useLocationPicker(props.initialPoint);
+  return <LocationEditor {...props} picker={picker} />;
+}
+
+export function LocationEditor({ initialPoint, maps, useCommunityMap = false, onSaved, picker }: LocationFormProps & {
+  picker: ReturnType<typeof useLocationPicker>;
 }) {
   const [saved, setSaved] = useState(initialPoint);
-  const picker = useLocationPicker(initialPoint);
   const { point, locating } = picker;
   const unchanged = point && saved && point.lat === saved.lat && point.lng === saved.lng;
 

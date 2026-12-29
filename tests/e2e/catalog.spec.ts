@@ -358,8 +358,18 @@ test("customer sign-in opens the mobile shopping homepage and saves delivery loc
   await expect(page.getByRole("link", { name: /Épicerie de test/ })).toBeVisible();
   const getSaved = async () => (await (await page.request.get("/api/users/me/location")).json()).data;
   const choose = page.getByRole("button", { name: /Choisir ma localisation/ });
+  // GPS must start on the first click, not on page load or a second button.
+  await page.evaluate(() => {
+    const locate = navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);
+    navigator.geolocation.getCurrentPosition = (...args) => {
+      document.documentElement.dataset.gpsRequested = "true";
+      setTimeout(() => locate(...args), 300);
+    };
+  });
+  await expect(page.locator("html")).not.toHaveAttribute("data-gps-requested", "true");
   await choose.click();
-  await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-gps-requested", "true");
+  await expect(page.getByRole("button", { name: "Recherche de votre position…" })).toBeDisabled();
   await expect(page.getByText("Précision estimée à 8 m")).toBeVisible();
   expect(await getSaved()).toBeNull();
   await page.getByRole("button", { name: "Enregistrer la localisation" }).click();
@@ -376,8 +386,17 @@ test("customer sign-in opens the mobile shopping homepage and saves delivery loc
   await page.getByRole("link", { name: "JIBGO, accueil" }).first().click();
   await expect(page).toHaveURL(origin + "/");
   await page.getByRole("button", { name: /Modifier ma localisation/ }).click();
-  await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
   await expect(page.getByText("Précision estimée à 8 m")).toBeVisible();
+  await page.getByRole("button", { name: /Modifier ma localisation/ }).click();
+  await page.evaluate(() => {
+    navigator.geolocation.getCurrentPosition = (_success, error) => {
+      error?.({ code: 1 } as GeolocationPositionError);
+    };
+  });
+  await page.getByRole("button", { name: /Modifier ma localisation/ }).click();
+  await expect(page.getByText("Autorisez l’accès à votre position dans le navigateur, puis réessayez.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Utiliser ma position actuelle" })).toBeEnabled();
+  expect(await getSaved()).toEqual({ lat: 36.875, lng: 10.338 });
   await page.goto("/client/dashboard");
   await expect(page).toHaveURL(origin + "/");
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);

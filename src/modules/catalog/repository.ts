@@ -1,3 +1,4 @@
+import type { LocationPoint } from "@/modules/location/schema";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import type { storeTypeSchema } from "./schema";
@@ -19,8 +20,19 @@ const productCard = {
 export type CatalogStore = Prisma.StoreGetPayload<{ select: typeof storeCard }>;
 export type CatalogProduct = Prisma.ProductGetPayload<{ select: typeof productCard }>;
 
-export function listStores(type?: z.output<typeof storeTypeSchema>) {
-  return db().store.findMany({ where: { published: true, type }, select: storeCard, orderBy: [{ name: "asc" }, { id: "asc" }] });
+export async function listStores(type?: z.output<typeof storeTypeSchema>, point?: LocationPoint | null): Promise<CatalogStore[]> {
+  const where = { published: true, type };
+  const orderBy = [{ name: "asc" as const }, { id: "asc" as const }];
+  if (!point) return db().store.findMany({ where, select: storeCard, orderBy });
+  const stores = await db().store.findMany({ where, select: { ...storeCard, latitude: true, longitude: true }, orderBy });
+  const radians = (n: number) => n * Math.PI / 180;
+  const distance = (store: typeof stores[number]) => {
+    if (store.latitude === null || store.longitude === null) return Infinity;
+    return Math.sin(radians(store.latitude - point.lat) / 2) ** 2
+      + Math.cos(radians(point.lat)) * Math.cos(radians(store.latitude)) * Math.sin(radians(store.longitude - point.lng) / 2) ** 2;
+  };
+  // Sort by proximity without sending private pickup coordinates to customers.
+  return stores.sort((a, b) => distance(a) - distance(b)).map(({ id, slug, name, type, description, logo, cover }) => ({ id, slug, name, type, description, logo, cover }));
 }
 
 export function findStore(slug: string) {

@@ -56,7 +56,7 @@ describe("role policies", () => {
   });
 
   it("routes incomplete, pending, and multi-role users to the appropriate space", () => {
-    expect(destination(client)).toBe("/client/dashboard");
+    expect(destination(client)).toBe("/");
     expect(destination({ ...client, onboardingComplete: false })).toBe("/onboarding");
     expect(destination({ ...client, roles: [...client.roles, { role: "LIVREUR", approval: "PENDING" }] })).toBe("/account");
     expect(destination({ ...client, roles: [{ role: "LIVREUR", approval: "APPROVED" }, { role: "ADMIN", approval: "APPROVED" }] })).toBe("/admin");

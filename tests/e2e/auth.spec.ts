@@ -126,7 +126,7 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
   expect(new URL(page.url()).hash).toBe("");
 
   await signIn(page, email, password);
-  await expect(page).toHaveURL(/\/client\/dashboard$/);
+  await expect(page).toHaveURL(origin + "/");
   const header = page.getByRole("banner");
   await expect(header.getByRole("link", { name: "Mon profil" })).toHaveAttribute("href", "/account");
   await header.getByRole("link", { name: "JIBGO, accueil" }).click();
@@ -151,7 +151,7 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
   for (const path of ["/login", "/register?role=PROVIDER"]) {
     const response = await page.request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);
-    expect(response.headers().location).toBe("/account");
+    expect(response.headers().location).toBe("/");
   }
   const signedInRegistration = await page.request.post("/api/auth/register", {
     headers: sameOrigin, data: {
@@ -201,7 +201,7 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
   })).status()).toBe(400);
 
   await signIn(page, email, newPassword);
-  await expect(page).toHaveURL(/\/client\/dashboard$/);
+  await expect(page).toHaveURL(origin + "/");
   profile = (await (await me(page.request)).json()).data;
   expect(profile.phone).toBe("+21622888888");
   const signedOutContext = await browser.newContext({ storageState: await page.context().storageState(), baseURL: origin });
@@ -343,7 +343,7 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
     );
 
     await signIn(page, applicant, password);
-    await expect(page).toHaveURL(/\/client\/dashboard$/);
+    await expect(page).toHaveURL(origin + "/");
     const place = async () => {
       const response = await page.request.post("/api/orders", { headers: sameOrigin, data: {
         storeId, items: [{ productId, quantity: 2, customization: { harissaLevel: 0, removedIngredients: ["Olives"], supplementSlugs: ["fromage"] } }],
@@ -419,7 +419,7 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
 
 test("approves and revokes a role, audits changes, and suspends an existing session", async ({ page, browser }) => {
   await signIn(page, applicant, password);
-  await expect(page).toHaveURL(/\/client\/dashboard$/);
+  await expect(page).toHaveURL(origin + "/");
   await page.goto("/account");
   await page.getByLabel("Nom du restaurant").fill("La Table de Marsa");
   await page.getByRole("button", { name: "Envoyer la demande" }).click();

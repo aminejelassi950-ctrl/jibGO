@@ -3,6 +3,8 @@ import Link from "next/link";
 import { ArrowRight, Bike, MapPin, ShoppingBag, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { currentUser } from "@/modules/authorization/server";
+import { hasRole } from "@/modules/authorization/policy";
+import { ShoppingHome } from "@/modules/catalog/shopping-home";
 
 const spaces = [
   { icon: ShoppingBag, tone: "bg-[#e1f4ea] text-[#00634f]", title: "Client", description: "Préparez votre compte pour le lancement de JIBGO.", role: "CLIENT" },
@@ -10,8 +12,9 @@ const spaces = [
   { icon: Bike, tone: "bg-[#e8edfb] text-[#374f87]", title: "Livreur", description: "Indiquez votre véhicule et postulez pour livrer à La Marsa.", role: "LIVREUR" },
 ];
 
-export default async function Home() {
+export default async function Home({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const user = await currentUser();
+  if (user && hasRole(user, "CLIENT")) return <ShoppingHome user={user} typeParam={(await searchParams).type} />;
   return <main id="contenu" className="mx-auto max-w-[1280px] px-5 md:px-12">
     <section className={`grid gap-3 pt-6 md:grid-cols-[1.06fr_1fr] md:gap-4 md:pt-11 ${user ? "pb-12" : ""}`} aria-labelledby="accueil-titre">
       <div className="flex flex-col items-start justify-center rounded-[28px] bg-[#f6f5ec] px-6 py-10 sm:px-10 md:px-10 lg:px-[52px] lg:py-16">

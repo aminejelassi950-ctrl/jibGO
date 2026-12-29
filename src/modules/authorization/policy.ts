@@ -13,5 +13,5 @@ export function destination(user: UserDto) {
   if (hasRole(user, "PROVIDER")) return "/provider/dashboard";
   if (hasRole(user, "LIVREUR")) return "/livreur/dashboard";
   if (user.roles.some(({ role, approval }) => role !== "CLIENT" && approval === "PENDING")) return "/account";
-  return "/client/dashboard";
+  return "/";
 }

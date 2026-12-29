@@ -1,0 +1,34 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ChevronDown, MapPin } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { LocationForm } from "./form";
+import type { MapConfiguration } from "./picker";
+import type { LocationPoint } from "./schema";
+
+export function HomeLocation({ initialPoint, maps }: { initialPoint: LocationPoint | null; maps: MapConfiguration | null }) {
+  const [saved, setSaved] = useState(initialPoint);
+  const [expanded, setExpanded] = useState(false);
+  const router = useRouter();
+  return <div className="mt-5 grid gap-3">
+    <Button type="button" variant="outline" aria-expanded={expanded} aria-controls="home-location-picker"
+      className="h-auto min-h-14 w-full justify-start gap-3 rounded-2xl border-[#dce9de] bg-white px-4 py-3 text-left md:max-w-[460px]"
+      onClick={() => setExpanded(!expanded)}>
+      <MapPin className="size-5 shrink-0 text-primary" aria-hidden />
+      <span className="min-w-0 flex-1 whitespace-normal">
+        <span className="block text-xs text-muted-foreground">Livrer à</span>
+        <span className="block font-extrabold text-primary">{saved ? "Modifier ma localisation" : "Choisir ma localisation"}</span>
+      </span>
+      <ChevronDown aria-hidden className={`shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
+    </Button>
+    <div id="home-location-picker" hidden={!expanded}>
+      {expanded && <LocationForm initialPoint={saved} maps={maps} useCommunityMap onSaved={(point) => {
+        setSaved(point);
+        setExpanded(false);
+        router.refresh();
+      }} />}
+    </div>
+  </div>;
+}

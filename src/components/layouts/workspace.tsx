@@ -7,7 +7,7 @@ import { hasRole } from "@/modules/authorization/policy";
 import type { UserDto } from "@/modules/users/dto";
 
 const navigation = [
-  { role: "CLIENT", label: "Client", href: "/client/dashboard", icon: ShoppingBag },
+  { role: "CLIENT", label: "Commerces", href: "/", icon: ShoppingBag },
   { role: "PROVIDER", label: "Restaurant", href: "/provider/dashboard", icon: Store },
   { role: "LIVREUR", label: "Livreur", href: "/livreur/dashboard", icon: Bike },
   { role: "ADMIN", label: "Administration", href: "/admin", icon: ShieldCheck },
@@ -22,7 +22,7 @@ export function Workspace({ user, children }: { user: UserDto; children: React.R
       </div>
       {user.onboardingComplete && <nav aria-label="Mes espaces" className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-1.5 px-5 pb-2 md:px-12">
         {navigation.filter(({ role }) => hasRole(user, role)).map(({ role, label, href, icon: Icon }) =>
-          <Button key={role} variant="ghost" asChild className="min-h-11 rounded-full px-3 text-sm font-bold"><Link href={href}><Icon aria-hidden /> {label}</Link></Button>)}
+          <Button key={role} variant="ghost" asChild className="min-h-11 rounded-full px-3 text-sm font-bold">{href === "/" ? <a href={href}><Icon aria-hidden /> {label}</a> : <Link href={href}><Icon aria-hidden /> {label}</Link>}</Button>)}
       </nav>}
     </header>
     <main id="contenu" className="mx-auto max-w-[1280px] px-5 py-9 md:px-12 md:py-12">{children}</main>

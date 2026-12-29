@@ -12,9 +12,11 @@ import { googleMapsLink, type LocationPoint } from "./schema";
 
 const endpoint = "/api/users/me/location";
 
-export function LocationForm({ initialPoint, maps }: {
+export function LocationForm({ initialPoint, maps, useCommunityMap = false, onSaved }: {
   initialPoint: LocationPoint | null;
   maps: MapConfiguration | null;
+  useCommunityMap?: boolean;
+  onSaved?: (point: LocationPoint | null) => void;
 }) {
   const [saved, setSaved] = useState(initialPoint);
   const picker = useLocationPicker(initialPoint);
@@ -26,6 +28,7 @@ export function LocationForm({ initialPoint, maps }: {
       value ? api<LocationPoint>(endpoint, value, "PUT") : api<null>(endpoint, undefined, "DELETE"),
     onSuccess: (value) => {
       setSaved(value);
+      onSaved?.(value);
       if (!value) picker.clear();
       toast.success(value ? "Localisation enregistrée." : "Localisation supprimée.");
     },
@@ -35,7 +38,7 @@ export function LocationForm({ initialPoint, maps }: {
     event.preventDefault();
     if (point && !unchanged && !mutation.isPending) mutation.mutate(point);
   }}>
-    <LocationPicker picker={picker} maps={maps} />
+    <LocationPicker picker={picker} maps={maps} useCommunityMap={useCommunityMap} />
     <FormError message={mutation.error?.message} />
     <div className="flex flex-wrap items-center gap-2">
       <Submit busy={mutation.isPending} disabled={locating || !point || Boolean(unchanged)}>Enregistrer la localisation</Submit>

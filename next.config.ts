@@ -4,6 +4,9 @@ const privateCache = [{ key: "Cache-Control", value: "private, no-store" }];
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ["@node-rs/argon2", "pg", "nodemailer"],
+  async redirects() {
+    return [{ source: "/client/dashboard", destination: "/", permanent: false }];
+  },
   async headers() {
     return [
       {
@@ -20,7 +23,7 @@ const nextConfig: NextConfig = {
         "/api/:path*", "/admin/:path*", "/account/:path*", "/onboarding", "/:space(client|provider|livreur)/:path*", "/:page(login|register|forgot-password|reset-password|verify-email)"].map(
         (source) => ({ source, headers: privateCache }),
       ),
-      ...["/account/location", "/paniers/:slug"].map((source) => ({
+      ...["/", "/account/location", "/paniers/:slug"].map((source) => ({
         source,
         headers: [
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(self)" },

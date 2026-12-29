@@ -118,7 +118,11 @@ export function SignupForm({ google, initialRole, user, returnTo, onComplete }: 
       const updated = await api<UserDto>("/api/users/me", input, "PATCH");
       toast.success("Votre profil est prêt.");
       if (onComplete) onComplete(updated);
-      else router.replace(destination(updated));
+      else if (destination(updated) === "/") {
+        // Reapply the homepage document permissions for the location picker.
+        window.location.replace("/");
+        return null;
+      } else router.replace(destination(updated));
       router.refresh();
       return null;
     },

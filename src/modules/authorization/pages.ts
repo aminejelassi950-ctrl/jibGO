@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { currentUser } from "./server";
+import { destination } from "./policy";
 
 export async function pageUser(allowIncomplete = false) {
   const user = await currentUser();
@@ -10,5 +11,5 @@ export async function pageUser(allowIncomplete = false) {
 
 export async function redirectSignedInUser() {
   const user = await currentUser();
-  if (user) redirect(user.onboardingComplete ? "/account" : "/onboarding");
+  if (user) redirect(destination(user));
 }

@@ -244,7 +244,7 @@ test("only approved pickup staff see restaurant phone, address and GPS; checkout
       await page.getByLabel("Adresse e-mail").fill(email);
       await page.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
       await page.getByRole("button", { name: "Se connecter" }).click();
-      await expect(page).toHaveURL(canView ? /\/livreur\/dashboard$/ : /\/client\/dashboard$/);
+      await expect(page).toHaveURL(canView ? /\/livreur\/dashboard$/ : origin + "/");
       const response = await page.goto(`${origin}/commerces/${restaurant.slug}`);
       const gps = page.getByRole("link", { name: "Itinéraire GPS" });
       const phone = page.getByRole("link", { name: /Appeler Cuisine de test/ });
@@ -294,7 +294,7 @@ test("cancels customer orders from Mes paniers and prevents pickup after cancell
       await session.getByLabel("Adresse e-mail").fill(email);
       await session.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
       await session.getByRole("button", { name: "Se connecter" }).click();
-      await expect(session).toHaveURL(email === clientEmail ? /\/client\/dashboard$/ : /\/livreur\/dashboard$/);
+      await expect(session).toHaveURL(email === clientEmail ? origin + "/" : /\/livreur\/dashboard$/);
     }
     await courierPage.goto(`${origin}/livreur/commandes/${ids[1]}`);
     await expect(courierPage.getByRole("button", { name: "Confirmer le retrait" })).toBeVisible();
@@ -334,4 +334,44 @@ test("cancels customer orders from Mes paniers and prevents pickup after cancell
     await owner.close();
     await rider.close();
   }
+});
+
+test("customer sign-in opens the mobile shopping homepage and saves delivery location there", async ({ page, context }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await context.setGeolocation({ latitude: 36.875, longitude: 10.338, accuracy: 8 });
+  await context.grantPermissions(["geolocation"], { origin });
+  await page.route("https://maps.googleapis.com/maps/api/js?*", route => route.abort());
+  await page.goto("/login");
+  await page.getByLabel("Adresse e-mail").fill(clientEmail);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(demoPassword);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page).toHaveURL(origin + "/");
+  await expect(page.getByRole("heading", { name: "Restaurants et épiceries" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Cuisine de test/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Épicerie de test/ })).toBeVisible();
+  const getSaved = async () => (await (await page.request.get("/api/users/me/location")).json()).data;
+  const choose = page.getByRole("button", { name: /Choisir ma localisation/ });
+  await choose.click();
+  await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
+  await expect(page.getByText("Précision estimée à 8 m")).toBeVisible();
+  expect(await getSaved()).toBeNull();
+  await page.getByRole("button", { name: "Enregistrer la localisation" }).click();
+  await expect(page.getByRole("button", { name: /Modifier ma localisation/ })).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(getSaved).toEqual({ lat: 36.875, lng: 10.338 });
+  await expect(page.getByText(/Les commerces les plus proches/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Modifier ma localisation/ })).toBeVisible();
+  await page.getByRole("link", { name: "Restaurants", exact: true }).click();
+  await expect(page).toHaveURL(origin + "/?type=RESTAURANT");
+  await expect(page.getByRole("link", { name: /Épicerie de test/ })).toHaveCount(0);
+  await page.getByRole("link", { name: /Cuisine de test/ }).click();
+  await expect(page).toHaveURL(origin + "/commerces/" + restaurant.slug);
+  await page.getByRole("link", { name: "JIBGO, accueil" }).first().click();
+  await expect(page).toHaveURL(origin + "/");
+  await page.getByRole("button", { name: /Modifier ma localisation/ }).click();
+  await page.getByRole("button", { name: "Utiliser ma position actuelle" }).click();
+  await expect(page.getByText("Précision estimée à 8 m")).toBeVisible();
+  await page.goto("/client/dashboard");
+  await expect(page).toHaveURL(origin + "/");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });

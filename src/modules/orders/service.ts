@@ -2,7 +2,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 import { conflict, forbidden } from "@/lib/errors";
 import { hasRole } from "@/modules/authorization/policy";
-import { quoteCart } from "@/modules/cart/service";
+import { quoteCartWithCosts } from "@/modules/cart/service";
 import { catalogImage } from "@/modules/catalog/schema";
 import { profileDto } from "@/modules/users/dto";
 import { lockUser, profileSelect } from "@/modules/users/repository";
@@ -39,7 +39,7 @@ export function placeOrder(userId: string, input: DeliveryOrderInput) {
       return { id: existing.id };
     }
 
-    const quote = await quoteCart(input, tx);
+    const quote = await quoteCartWithCosts(input, tx);
     if (quote.totalMillimes !== input.expectedTotalMillimes) {
       throw conflict("Le prix du panier a changé. Vérifiez le nouveau total avant de confirmer.");
     }
@@ -52,6 +52,7 @@ export function placeOrder(userId: string, input: DeliveryOrderInput) {
           productId, name, image, quantity, sellingPriceMillimes, ingredients, harissaLevel, removedIngredients, supplementNames, supplements,
         })),
         subtotalMillimes: BigInt(quote.subtotalMillimes),
+        restaurantCostMillimes: quote.restaurantCostMillimes === null ? null : BigInt(quote.restaurantCostMillimes),
         serviceFeeMillimes: quote.serviceFeeMillimes, deliveryFeeMillimes: quote.deliveryFeeMillimes,
         totalMillimes: BigInt(quote.totalMillimes),
       },
@@ -112,7 +113,8 @@ export async function findCourierOrder(courierId: string, id: string) {
     where: { id, ...courierScope(courierId) },
     select: {
       ...cardSelect, courierId: true, items: true, phone: true, latitude: true, longitude: true,
-      storeId: true, acceptedAt: true, pickedUpAt: true,
+      storeId: true, acceptedAt: true, pickedUpAt: true, deliveredAt: true,
+      restaurantCostMillimes: true, restaurantCostReported: true, courierCommissionMillimes: true,
       subtotalMillimes: true, serviceFeeMillimes: true, deliveryFeeMillimes: true,
       store: { select: { name: true, logo: true, address: true, phone: true, latitude: true, longitude: true } },
     },
@@ -131,6 +133,10 @@ export async function findCourierOrder(courierId: string, id: string) {
     pickup: order.store,
     acceptedAt: order.acceptedAt,
     pickedUpAt: order.pickedUpAt,
+    deliveredAt: order.deliveredAt,
+    restaurantCostMillimes: order.courierId === courierId && order.restaurantCostMillimes !== null ? Number(order.restaurantCostMillimes) : null,
+    restaurantCostReported: order.restaurantCostReported,
+    courierCommissionMillimes: order.courierCommissionMillimes === null ? null : Number(order.courierCommissionMillimes),
     subtotalMillimes: Number(order.subtotalMillimes),
     serviceFeeMillimes: order.serviceFeeMillimes,
     deliveryFeeMillimes: order.deliveryFeeMillimes,
@@ -144,17 +150,42 @@ export async function findCourierOrder(courierId: string, id: string) {
           : undefined,
       };
     }),
-    customer: order.courierId === courierId && order.status !== "CANCELLED" ? { phone: order.phone, lat: order.latitude, lng: order.longitude } : null,
+    customer: order.courierId === courierId && ["ACCEPTED", "PICKED_UP"].includes(order.status) ? { phone: order.phone, lat: order.latitude, lng: order.longitude } : null,
   };
 }
 
 export type CourierOrder = NonNullable<Awaited<ReturnType<typeof findCourierOrder>>>;
 
-export function updateCourierOrder(courierId: string, id: string, status: CourierOrderUpdate) {
+export function updateCourierOrder(courierId: string, id: string, status: CourierOrderUpdate, reportedCostMillimes?: number) {
   return db().$transaction(async (tx) => {
     await lockUser(tx, courierId);
     const user = await tx.user.findUnique({ where: { id: courierId }, select: profileSelect });
     if (!user || !hasRole(profileDto(user), "LIVREUR")) throw forbidden();
+
+    if (status === "DELIVERED") {
+      const order = await tx.deliveryOrder.findFirst({
+        where: { id, courierId },
+        select: { status: true, subtotalMillimes: true, restaurantCostMillimes: true },
+      });
+      if (!order || (order.status !== "PICKED_UP" && order.status !== "DELIVERED")) {
+        throw conflict("Vous devez récupérer cette commande avant de confirmer sa livraison.");
+      }
+      if (order.status === "DELIVERED") return { status: order.status };
+      if (order.restaurantCostMillimes === null && (reportedCostMillimes === undefined ||
+          !Number.isSafeInteger(reportedCostMillimes) || reportedCostMillimes < 0 ||
+          BigInt(reportedCostMillimes) > order.subtotalMillimes)) {
+        throw conflict("Indiquez le montant payé au commerce, compris entre zéro et le sous-total.");
+      }
+      const restaurantCost = order.restaurantCostMillimes ?? BigInt(reportedCostMillimes!);
+      const courierCommission = (order.subtotalMillimes - restaurantCost) / 2n;
+      const delivered = await tx.deliveryOrder.updateMany({
+        where: { id, courierId, status: "PICKED_UP" },
+        data: { status, deliveredAt: new Date(), restaurantCostMillimes: restaurantCost,
+          restaurantCostReported: order.restaurantCostMillimes === null, courierCommissionMillimes: courierCommission },
+      });
+      if (delivered.count) return { status };
+      throw conflict("Cette commande ne peut plus être livrée.");
+    }
 
     const changed = status === "ACCEPTED"
       ? await tx.deliveryOrder.updateMany({
@@ -168,7 +199,7 @@ export function updateCourierOrder(courierId: string, id: string, status: Courie
     if (changed.count) return { status };
 
     const assigned = await tx.deliveryOrder.findFirst({ where: { id, courierId }, select: { status: true } });
-    if (assigned && assigned.status !== "CANCELLED" && (status === "ACCEPTED" || assigned.status === "PICKED_UP")) return assigned;
+    if (assigned && assigned.status !== "CANCELLED" && (status === "ACCEPTED" || (assigned.status === "PICKED_UP" || assigned.status === "DELIVERED"))) return assigned;
     if (assigned?.status === "CANCELLED") throw conflict("Cette commande a été annulée par le client.");
     throw conflict(status === "ACCEPTED" ? "Cette commande n’est plus disponible." : "Vous devez accepter cette commande avant le retrait.");
   });

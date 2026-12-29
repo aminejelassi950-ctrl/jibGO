@@ -7,7 +7,7 @@ export function PATCH(request: Request, { params }: { params: Promise<{ id: stri
   return respond(async () => {
     const courier = await requireRole("LIVREUR");
     const id = parse(orderIdSchema, (await params).id);
-    const { status } = await json(request, courierOrderUpdateSchema);
-    return reply(await updateCourierOrder(courier.id, id, status));
+    const input = await json(request, courierOrderUpdateSchema);
+    return reply(await updateCourierOrder(courier.id, id, input.status, input.status === "DELIVERED" ? input.restaurantCostMillimes : undefined));
   });
 }

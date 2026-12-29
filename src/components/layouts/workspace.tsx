@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, Bike, LayoutDashboard, ShieldCheck, ShoppingBag, Store } from "lucide-react";
+import { ArrowLeft, Bike, LayoutDashboard, ShieldCheck, ShoppingBag, Store, Wallet } from "lucide-react";
 import { AccountHeader } from "@/components/shared/account-header";
 import { Brand } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ const navigation = [
   { role: "CLIENT", label: "Commerces", href: "/", icon: ShoppingBag },
   { role: "PROVIDER", label: "Restaurant", href: "/provider/dashboard", icon: Store },
   { role: "LIVREUR", label: "Livreur", href: "/livreur/commandes", icon: Bike },
+  { role: "LIVREUR", label: "Revenus", href: "/livreur/revenus", icon: Wallet },
   { role: "ADMIN", label: "Administration", href: "/admin", icon: ShieldCheck },
 ] as const;
 
@@ -21,8 +22,8 @@ export function Workspace({ user, children }: { user: UserDto; children: React.R
         <AccountHeader id={user.id} firstName={user.firstName} lastName={user.lastName} image={user.image} onboardingComplete={user.onboardingComplete} />
       </div>
       {user.onboardingComplete && <nav aria-label="Mes espaces" className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-1.5 px-5 pb-2 md:px-12">
-        {navigation.filter(({ role }) => hasRole(user, role)).map(({ role, label, href, icon: Icon }) =>
-          <Button key={role} variant="ghost" asChild className="min-h-11 rounded-full px-3 text-sm font-bold">{href === "/" ? <a href={href}><Icon aria-hidden /> {label}</a> : <Link href={href}><Icon aria-hidden /> {label}</Link>}</Button>)}
+        {navigation.filter(({ role }) => hasRole(user, role)).map(({ label, href, icon: Icon }) =>
+          <Button key={href} variant="ghost" asChild className="min-h-11 rounded-full px-3 text-sm font-bold">{href === "/" ? <a href={href}><Icon aria-hidden /> {label}</a> : <Link href={href}><Icon aria-hidden /> {label}</Link>}</Button>)}
       </nav>}
     </header>
     <main id="contenu" className="mx-auto max-w-[1280px] px-5 py-9 md:px-12 md:py-12">{children}</main>

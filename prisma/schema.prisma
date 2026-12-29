@@ -233,6 +233,7 @@ enum DeliveryOrderStatus {
   PENDING
   ACCEPTED
   PICKED_UP
+  DELIVERED
   CANCELLED
 }
 
@@ -256,6 +257,10 @@ model DeliveryOrder {
   acceptedAt           DateTime?
   pickedUpAt           DateTime?
   cancelledAt          DateTime?
+  deliveredAt          DateTime?
+  restaurantCostMillimes BigInt?
+  restaurantCostReported Boolean @default(false)
+  courierCommissionMillimes BigInt?
   user                 User     @relation("CustomerOrders", fields: [userId], references: [id], onDelete: Restrict)
   courier              User?    @relation("CourierOrders", fields: [courierId], references: [id], onDelete: Restrict)
   store                Store    @relation(fields: [storeId], references: [id], onDelete: Restrict)
@@ -265,4 +270,5 @@ model DeliveryOrder {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@index([courierId, createdAt])
+  @@index([courierId, deliveredAt])
 }

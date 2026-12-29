@@ -15,7 +15,11 @@ export type DeliveryOrderInput = z.output<typeof deliveryOrderSchema>;
 
 export const orderIdSchema = z.cuid();
 export const customerOrderUpdateSchema = z.strictObject({ status: z.literal("CANCELLED") });
-export const courierOrderUpdateSchema = z.strictObject({ status: z.enum(["ACCEPTED", "PICKED_UP"]) });
+export const courierOrderUpdateSchema = z.discriminatedUnion("status", [
+  z.strictObject({ status: z.literal("ACCEPTED") }),
+  z.strictObject({ status: z.literal("PICKED_UP") }),
+  z.strictObject({ status: z.literal("DELIVERED"), restaurantCostMillimes: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER).optional() }),
+]);
 export type CourierOrderUpdate = z.output<typeof courierOrderUpdateSchema>["status"];
 
 export const orderedItemsSchema = z.array(z.object({

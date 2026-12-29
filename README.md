@@ -139,3 +139,11 @@ Native authentication and the APK are future work. [OAuth for native apps](https
 - `tests/` contains Vitest unit and PostgreSQL integration tests and Playwright browser tests.
 
 Prisma 7 is pinned for compatibility with the Auth.js Prisma adapter. The PostgreSQL driver can emit an upstream deprecation warning during overlapping queries inside Prisma transactions. The integration and browser checks exercise those transactions on pg 8. The Next.js integration uses the Auth.js v5 prerelease. SMTP uses the patched standalone Nodemailer release. Launch work includes business-approved terms and privacy text, live Google and SMTP acceptance, durable retries for transactional mail, delivery observability, expired-token retention policy, and a decision on administrator MFA. [Prisma and Auth.js compatibility](https://www.prisma.io/docs/guides/authentication/authjs/nextjs)
+
+### Courier daily revenue
+
+Approved couriers can open `/livreur/revenus` and select a calendar date in the Africa/Tunis timezone. Only their orders explicitly confirmed as delivered and paid count; accepting or picking up a delivery does not book earnings. The order's restaurant-cost snapshot includes both products and supplements. If the original purchase price was unavailable (including older orders), the courier must declare the actual amount paid to the commerce when confirming delivery; this amount is visibly marked as declared.
+
+All calculations use integer millimes. Product commission = order subtotal minus restaurant cost. The courier receives the complete delivery fee plus half the product commission (rounded down to a millime); JIBGO receives the remaining commission plus service fees. Cash collected equals restaurant purchases plus courier revenues plus JIBGO dues. The report shows calculated dues, not payment/remittance history. The financial snapshot and delivery timestamp are retained, so later catalog edits or repeated delivery confirmations cannot change historical earnings.
+
+Only the explicitly flagged preview environment with mail disabled seeds the two temporary test accounts and ten synthetic delivered orders (marked “démo”) over five days when importing Benkay. These are strictly for disposable test data, not real customer operations. Reimports do not duplicate the sample deliveries or overwrite existing accounts.

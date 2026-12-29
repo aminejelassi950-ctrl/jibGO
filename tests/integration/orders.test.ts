@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { courierDayReport, shiftDay, tunisDate } from "@/modules/orders/earnings";
 import { db } from "@/lib/db";
 import type { DeliveryOrderStatus } from "@/generated/prisma/client";
 import { cancelCustomerOrder, findCourierOrder, listCourierOrders, listCustomerOrders, updateCourierOrder } from "@/modules/orders/service";
@@ -94,5 +95,37 @@ describe.skipIf(!url)("Customer order cancellation", () => {
     const stored = await db().deliveryOrder.findUniqueOrThrow({ where: { id: order.id } });
     expect(["CANCELLED", "PICKED_UP"]).toContain(stored.status);
     expect(Boolean(stored.cancelledAt)).not.toBe(Boolean(stored.pickedUpAt));
+  });
+});
+
+describe.skipIf(!url)("Courier delivery accounting", () => {
+  it("only records completed deliveries, freezes the split, and excludes other couriers", async () => {
+    const day = tunisDate();
+    const order = await fixture("PICKED_UP");
+    await db().deliveryOrder.update({ where: { id: order.id }, data: { restaurantCostMillimes: 7001n } });
+    const before = await courierDayReport(rider, day);
+    expect(before.orders.some((row) => row.id === order.id)).toBe(false);
+    await expect(updateCourierOrder(other, order.id, "DELIVERED")).rejects.toMatchObject({ status: 403 });
+    expect(await updateCourierOrder(rider, order.id, "DELIVERED", 10000)).toEqual({ status: "DELIVERED" });
+    const stored = await db().deliveryOrder.findUniqueOrThrow({ where: { id: order.id } });
+    expect(stored).toMatchObject({ restaurantCostMillimes: 7001n, courierCommissionMillimes: 1499n, restaurantCostReported: false, deliveredAt: expect.any(Date) });
+    expect(await updateCourierOrder(rider, order.id, "DELIVERED")).toEqual({ status: "DELIVERED" });
+    expect((await db().deliveryOrder.findUniqueOrThrow({ where: { id: order.id } })).deliveredAt).toEqual(stored.deliveredAt);
+    const report = await courierDayReport(rider, tunisDate(stored.deliveredAt!));
+    expect(report.orders.filter((row) => row.id === order.id)).toEqual([expect.objectContaining({ income: 3499, due: 2000, restaurant: 7001, cash: 12500 })]);
+    expect((await courierDayReport(rider, shiftDay(day, -1))).orders.some((row) => row.id === order.id)).toBe(false);
+    expect((await courierDayReport(other, day)).orders).toEqual([]);
+    expect(await findCourierOrder(rider, order.id)).toMatchObject({ status: "DELIVERED", customer: null });
+    await expect(cancelCustomerOrder(owner, order.id)).rejects.toMatchObject({ status: 409 });
+  });
+
+  it("requires a declared cost for older orders and refuses to complete an uncollected order", async () => {
+    const uncollected = await fixture("ACCEPTED");
+    await expect(updateCourierOrder(rider, uncollected.id, "DELIVERED", 8000)).rejects.toMatchObject({ status: 409 });
+    const old = await fixture("PICKED_UP");
+    await expect(updateCourierOrder(rider, old.id, "DELIVERED")).rejects.toMatchObject({ status: 409 });
+    await expect(updateCourierOrder(rider, old.id, "DELIVERED", 10001)).rejects.toMatchObject({ status: 409 });
+    expect(await updateCourierOrder(rider, old.id, "DELIVERED", 8000)).toEqual({ status: "DELIVERED" });
+    expect(await db().deliveryOrder.findUniqueOrThrow({ where: { id: old.id } })).toMatchObject({ restaurantCostMillimes: 8000n, restaurantCostReported: true, courierCommissionMillimes: 1000n });
   });
 });

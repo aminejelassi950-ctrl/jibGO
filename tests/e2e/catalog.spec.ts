@@ -201,6 +201,8 @@ test("quotes server-side selling prices and rejects mixed shops", async ({ reque
   expect(data).toMatchObject({ serviceFeeMillimes: 1_500, deliveryFeeMillimes: 2_000, totalMillimes: 18_500 });
   expect(data.lines[0]).toMatchObject({ sellingPriceMillimes: brik.selling, quantity: 2 });
   expect(data.lines[0]).not.toHaveProperty("storePriceMillimes");
+  expect(data).not.toHaveProperty("restaurantCostMillimes");
+  expect(data.lines[0]).not.toHaveProperty("storeCostMillimes");
 
   const mixed = await request.post("/api/cart/quote", {
     headers: { Origin: origin },

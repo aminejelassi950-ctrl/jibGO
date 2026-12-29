@@ -55,6 +55,10 @@ export default async function CourierOrderPage({ params }: { params: Promise<{ i
             <dt className="text-muted-foreground">Acceptée le</dt>
             <dd className="mt-0.5 font-semibold"><time dateTime={order.acceptedAt.toISOString()}>{formatDate(order.acceptedAt)}</time></dd>
           </div>}
+          {order.deliveredAt && <div>
+            <dt className="text-muted-foreground">Livrée le</dt>
+            <dd className="mt-0.5 font-semibold"><time dateTime={order.deliveredAt.toISOString()}>{formatDate(order.deliveredAt)}</time></dd>
+          </div>}
           {order.pickedUpAt && <div>
             <dt className="text-muted-foreground">Retrait confirmé le</dt>
             <dd className="mt-0.5 font-semibold"><time dateTime={order.pickedUpAt.toISOString()}>{formatDate(order.pickedUpAt)}</time></dd>
@@ -80,14 +84,14 @@ export default async function CourierOrderPage({ params }: { params: Promise<{ i
 
           <section className="rounded-[24px] border bg-white p-5" aria-labelledby="courier-dropoff">
             <h2 id="courier-dropoff" className="text-lg font-extrabold">Livraison au client</h2>
-            {order.status === "CANCELLED" ? <p className="mt-2 text-sm text-muted-foreground">Commande annulée : aucune livraison à effectuer.</p> : order.customer ? <div className="mt-3 flex flex-wrap gap-2">
+            {order.status === "CANCELLED" ? <p className="mt-2 text-sm text-muted-foreground">Commande annulée : aucune livraison à effectuer.</p> : order.status === "DELIVERED" ? <p className="mt-2 text-sm text-muted-foreground">Livraison terminée.</p> : order.customer ? <div className="mt-3 flex flex-wrap gap-2">
               <Button asChild variant="outline" className="min-h-11 rounded-full">
                 <a href={`tel:${order.customer.phone}`} aria-label={`Appeler le client au ${order.customer.phone}`}><Phone aria-hidden /> {order.customer.phone}</a>
               </Button>
               <DirectionsButton destination={`${order.customer.lat},${order.customer.lng}`}>GPS client</DirectionsButton>
             </div> : <p className="mt-2 text-sm text-muted-foreground">Le numéro et le point de livraison seront disponibles après acceptation.</p>}
           </section>
-          <CourierActions key={order.status} orderId={order.id} courierId={user.id} status={order.status} />
+          <CourierActions key={order.status} orderId={order.id} courierId={user.id} status={order.status} restaurantCostMillimes={order.restaurantCostMillimes} subtotalMillimes={order.subtotalMillimes} totalMillimes={order.totalMillimes} />
         </div>
       </div>
     </div>

@@ -333,13 +333,13 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
       [storeId, `course-test-${run}`],
     );
     await client.query(
-      `INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes", image, ingredients, "harissaDefault")
-       VALUES ($1, $2, 'mlewi', 'Mlewi à livrer', 'Mlewis', 7500, $3, ARRAY['Thon', 'Olives'], 50)`,
+      `INSERT INTO "Product" (id, "storeId", slug, name, category, "sellingPriceMillimes", "storePriceMillimes", image, ingredients, "harissaDefault")
+       VALUES ($1, $2, 'mlewi', 'Mlewi à livrer', 'Mlewis', 7500, 6500, $3, ARRAY['Thon', 'Olives'], 50)`,
       [productId, storeId, cataloguePhoto],
     );
     await client.query(
-      `INSERT INTO "ProductSupplement" ("productId", slug, name, "sellingPriceMillimes", "sortOrder")
-       VALUES ($1, 'fromage', 'Fromage', 1000, 0)`, [productId],
+      `INSERT INTO "ProductSupplement" ("productId", slug, name, "sellingPriceMillimes", "storePriceMillimes", "sortOrder")
+       VALUES ($1, 'fromage', 'Fromage', 1000, 500, 0)`, [productId],
     );
 
     await signIn(page, applicant, password);
@@ -394,6 +394,22 @@ test("assigns a pending order once and shows pickup to the customer", async ({ p
     await courier.getByRole("button", { name: "Confirmer le retrait" }).click();
     await expect(courier.getByText("Récupérée", { exact: true })).toBeVisible();
     await expect(customerStatus.getByText("Récupérée", { exact: true })).toBeVisible({ timeout: 10_000 });
+    // Price changes after checkout must not affect the delivery settlement.
+    await client.query('UPDATE "Product" SET "storePriceMillimes" = 7000 WHERE id = $1', [productId]);
+    await courier.getByRole("button", { name: "Confirmer la livraison", exact: true }).click();
+    await courier.getByRole("button", { name: "Oui, confirmer la livraison" }).click();
+    await expect(courier.getByText("Livrée", { exact: true })).toBeVisible();
+    await expect(customerStatus.getByText("Livrée", { exact: true })).toBeVisible({ timeout: 10_000 });
+    await courier.getByRole("link", { name: "Revenus", exact: true }).click();
+    await expect(courier.getByRole("heading", { name: "Mes revenus" })).toBeVisible();
+    const delivered = courier.getByRole("region", { name: "Livraisons du jour" });
+    await expect(delivered.getByRole("link", { name: "Cuisine à livrer" })).toBeVisible();
+    await expect(delivered.getByText("+ 3,500 DT", { exact: true })).toBeVisible();
+    await expect(delivered.getByText("3,000 DT", { exact: true }).first()).toBeVisible();
+    await rival.goto("/livreur/revenus");
+    await expect(rival.getByRole("region", { name: "Livraisons du jour" }).getByText("Aucune livraison terminée ce jour.")).toBeVisible();
+    await page.goto("/livreur/revenus");
+    await expect(page.getByRole("heading", { name: "Accès réservé" })).toBeVisible();
 
     await client.query('UPDATE "Product" SET image = $2, ingredients = ARRAY[\'Thon\', \'Olives\'] WHERE id = $1', [productId, cataloguePhoto]);
     const legacyOrderId = await place();

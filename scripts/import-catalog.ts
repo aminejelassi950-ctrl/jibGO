@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { catalogImportSchema } from "@/modules/catalog/schema";
 import { seedPreviewEarnings } from "./seed-preview-earnings";
 import { seedPreviewMerchant } from "./seed-preview-merchant";
+import { runPreviewAccountCleanup } from "./preview-account-cleanup";
 import { seedPreviewUsers } from "./seed-preview-users";
 
 async function main() {
@@ -27,6 +28,7 @@ async function main() {
   const database = db();
   let stage = "merchant-preview-seed";
   try {
+    await runPreviewAccountCleanup(database);
     await seedPreviewMerchant(database);
     stage = "catalog-write";
     await database.$transaction(async (tx) => {

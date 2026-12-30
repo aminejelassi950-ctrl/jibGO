@@ -93,6 +93,18 @@ const messages: Record<string, readonly [string,string]> = {
     "Create your account to join us at launch.",
     "A3mel comptek tawa bech tkoun m3ana men awel nhar."
   ],
+  "Créez votre compte pour commander sur JIBGO.": ["Create your account to order on JIBGO.", "A3mel comptek bech tcommandi 3la JIBGO."],
+  "Renseignez vos coordonnées pour terminer votre inscription.": ["Enter your contact details to finish signing up.", "Kammel les infos mte3ek bech t7ell comptek."],
+  "Inscription restaurant": ["Restaurant signup", "7ell compte restaurant"],
+  "Inscription livreur": ["Courier signup", "7ell compte livreur"],
+  "Rejoignez JIBGO, présentez votre restaurant et importez votre menu avec l’IA.": [
+    "Join JIBGO, showcase your restaurant and import your menu with AI.",
+    "Od5ol m3ana fi JIBGO, 3arref bel resto mte3ek w zid el menu bel IA."
+  ],
+  "Indiquez vos coordonnées et votre véhicule pour livrer avec JIBGO.": [
+    "Enter your contact details and vehicle to deliver with JIBGO.",
+    "7ot les infos mte3ek w chnowa tosou9 bech twassel m3a JIBGO."
+  ],
   "Créer mon compte": [
     "Create my account",
     "A3mel compte"

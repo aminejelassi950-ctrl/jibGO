@@ -11,10 +11,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowRight, Bike, ShoppingBag, Store } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { z } from "zod";
 import { api } from "@/lib/http-client";
-import { cn } from "@/lib/utils";
 import { Field, FormError, FormTitle, selectClass, Submit } from "@/components/shared/form";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -23,6 +22,7 @@ import { onboardingSchema, vehicles } from "@/modules/users/schema";
 import { vehicleLabels } from "@/modules/users/labels";
 import type { UserDto } from "@/modules/users/dto";
 import { destination } from "@/modules/authorization/policy";
+import { signupPath } from "./signup-paths";
 
 const loginError = "Connexion impossible. Vérifiez vos identifiants et la validation de votre adresse e-mail.";
 const primaryLink = "font-bold text-primary underline-offset-4 hover:underline";
@@ -83,21 +83,16 @@ export function LoginForm({ google, error, returnTo, compact }: { google: boolea
         <FormError message={mutation.error?.message ?? (error ? loginError : undefined)} />
         <Submit busy={mutation.isPending} className="w-full">{t("Se connecter")}{" "}<ArrowRight aria-hidden /></Submit>
       </form>
-      <p className="text-center text-sm text-muted-foreground">{t("Vous découvrez JIBGO ?")}{" "}<Link href={returnTo ? { pathname: "/register", query: { retour: returnTo } } : "/register"} className={primaryLink}>{t("Créer un compte")}</Link></p>
+      <p className="text-center text-sm text-muted-foreground">{t("Vous découvrez JIBGO ?")}{" "}<Link href={returnTo ? { pathname: signupPath("CLIENT"), query: { retour: returnTo } } : signupPath("CLIENT")} className={primaryLink}>{t("Créer un compte")}</Link></p>
     </div>
   </>;
 }
 
 type AccountRole = z.input<typeof onboardingSchema>["role"];
-const options = [
-  { role: "CLIENT", label: "Client", icon: ShoppingBag },
-  { role: "PROVIDER", label: "Restaurant", icon: Store },
-  { role: "LIVREUR", label: "Livreur", icon: Bike },
-] as const;
-
-export function SignupForm({ google, initialRole, user, returnTo, onComplete }: {
+export function SignupForm({ google, initialRole, user, returnTo, onComplete, dedicatedRole }: {
   google?: boolean;
   initialRole: AccountRole;
+  dedicatedRole?: boolean;
   user?: Pick<UserDto, "firstName" | "lastName" | "phone">;
   returnTo?: string;
   onComplete?: (user: UserDto) => void;
@@ -107,7 +102,7 @@ export function SignupForm({ google, initialRole, user, returnTo, onComplete }: 
   const registerMode = !user;
   const schema = registerMode ? registerSchema : onboardingSchema;
   type Signup = z.input<typeof registerSchema>;
-  const [role, setRole] = useState(initialRole);
+  const role = initialRole;
   const form = useForm<Signup>({
     shouldUnregister: true,
     defaultValues: {
@@ -152,22 +147,11 @@ export function SignupForm({ google, initialRole, user, returnTo, onComplete }: 
   </>;
 
   return <>
-    {!onComplete && <FormTitle title={registerMode ? t("Créer mon compte") : t("Complétez votre profil")}>
-      {registerMode ? t("Choisissez l’espace que vous souhaitez rejoindre.") : t("Renseignez vos coordonnées et choisissez votre espace.")}
+    {!onComplete && <FormTitle title={registerMode ? t(dedicatedRole && initialRole === "PROVIDER" ? "Inscription restaurant" : dedicatedRole && initialRole === "LIVREUR" ? "Inscription livreur" : "Créer mon compte") : t("Complétez votre profil")}>
+      {registerMode ? t(dedicatedRole && initialRole === "PROVIDER" ? "Rejoignez JIBGO, présentez votre restaurant et importez votre menu avec l’IA." : dedicatedRole && initialRole === "LIVREUR" ? "Indiquez vos coordonnées et votre véhicule pour livrer avec JIBGO." : "Créez votre compte pour commander sur JIBGO.") : t("Renseignez vos coordonnées pour terminer votre inscription.")}
     </FormTitle>}
     <form noValidate onSubmit={validateAndSubmit} className="grid gap-4">
-      {onComplete ? <input type="hidden" {...form.register("role")} value="CLIENT" /> : <fieldset>
-        <legend className="mb-2 text-sm font-bold">{t("Type de compte")}</legend>
-        <div className="grid grid-cols-3 gap-2">
-          {options.map(({ role: value, label, icon: Icon }) => <label key={value} className="relative">
-            <input type="radio" value={value} className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" {...form.register("role", { onChange: (event) => setRole(event.target.value as AccountRole) })} />
-            <span className={cn("flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-1 text-xs font-bold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring sm:text-sm",
-              role === value && "border-primary bg-[#e8f5ef] text-primary")}>
-              <Icon size={20} aria-hidden />{t(label)}
-            </span>
-          </label>)}
-        </div>
-      </fieldset>}
+      <input type="hidden" {...form.register("role")} value={initialRole} />
       <div className={paired}>
         <Field id="firstName" label={t("Prénom")} autoComplete="given-name" error={errors.firstName?.message} {...form.register("firstName")} />
         <Field id="lastName" label={t("Nom de famille")} autoComplete="family-name" error={errors.lastName?.message} {...form.register("lastName")} />

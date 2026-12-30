@@ -89,20 +89,54 @@ test.afterAll(async () => {
   }
 });
 
-test("selects Restaurant on a touch screen and honors the direct signup link", async ({ browser }) => {
+test("uses dedicated signup routes on a touch screen and honors legacy links", async ({ browser }) => {
   const context = await browser.newContext({ storageState: frenchStorageState, baseURL: origin, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
     const page = await context.newPage();
     await page.goto("/register");
-    await page.getByRole("radio", { name: "Restaurant" }).tap();
-    await expect(page.getByRole("radio", { name: "Restaurant" })).toBeChecked();
+    await expect(page).toHaveURL(origin + "/register/client");
+    await expect(page.locator('input[name="role"]')).toHaveValue("CLIENT");
+    await expect(page.getByRole("radio")).toHaveCount(0);
+    await expect(page.getByLabel("Nom du restaurant")).toHaveCount(0);
+    await expect(page.getByLabel("Type de véhicule")).toHaveCount(0);
+    await page.goto("/");
+    await page.locator('a[href="/register/restaurant"]').tap();
+    await expect(page).toHaveURL(origin + "/register/restaurant");
+    await expect(page.getByRole("radio")).toHaveCount(0);
     await expect(page.getByLabel("Nom du restaurant")).toBeVisible();
-    await page.getByRole("radio", { name: "Livreur" }).tap();
+    await page.goto("/");
+    await page.locator('a[href="/register/livreur"]').tap();
+    await expect(page).toHaveURL(origin + "/register/livreur");
+    await expect(page.getByRole("radio")).toHaveCount(0);
     await expect(page.getByLabel("Type de véhicule")).toBeVisible();
     await expect(page.getByLabel("Nom du restaurant")).toHaveCount(0);
     await page.goto("/register?role=PROVIDER");
-    await expect(page.getByRole("radio", { name: "Restaurant" })).toBeChecked();
+    await expect(page).toHaveURL(origin + "/register/restaurant");
     await expect(page.getByLabel("Nom du restaurant")).toBeVisible();
+    await expect(page.locator('input[name="role"]')).toHaveValue("PROVIDER");
+    expect((await page.request.get("/register/admin")).status()).toBe(404);
+    // Exercise real form validation and serialized role; intercept submission to avoid creating extra accounts.
+    for (const type of ["PROVIDER", "LIVREUR"] as const) {
+      await page.goto(type === "PROVIDER" ? "/register/restaurant" : "/register/livreur");
+      await page.getByLabel("Prénom").fill("Test");
+      await page.getByLabel("Nom", { exact: true }).fill("Marsa");
+      await page.getByLabel("Adresse e-mail").fill("test-route@jibgo.test");
+      await page.getByLabel("Téléphone tunisien").fill("22345678");
+      await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+      await page.getByLabel("Confirmer le mot de passe").fill(password);
+      if (type === "PROVIDER") await page.getByLabel("Nom du restaurant").fill("Test restaurant");
+      else await page.getByLabel("Type de véhicule").selectOption("SCOOTER");
+      await page.getByRole("checkbox", { name: /conditions/ }).check();
+      await page.getByRole("checkbox", { name: /confidentialité/ }).check();
+      await page.route("**/api/auth/register", route => route.fulfill({status:202,json:{data:{message:"Inscription test"}}}));
+      const requestPromise = page.waitForRequest(request => request.url().endsWith("/api/auth/register") && request.method() === "POST");
+      await page.getByRole("button", { name: "Créer mon compte" }).click();
+      const body = (await requestPromise).postDataJSON();
+      expect(body.role).toBe(type);
+      expect(body[type === "PROVIDER" ? "businessName" : "vehicleType"]).toBe(type === "PROVIDER" ? "Test restaurant" : "SCOOTER");
+      expect(body).not.toHaveProperty(type === "PROVIDER" ? "vehicleType" : "businessName");
+      await page.unroute("**/api/auth/register");
+    }
   } finally {
     await context.close();
   }
@@ -168,7 +202,7 @@ test("registers, verifies, logs in, owns the profile, resets, and revokes sessio
   await expect(page.getByRole("link", { name: /Boutique de test/ })).toHaveAttribute("href", "/paniers/boutique-test");
   await expect(page.getByRole("link", { name: /Restaurant de test/ })).toHaveAttribute("href", "/paniers/restaurant-test");
 
-  for (const path of ["/login", "/register?role=PROVIDER"]) {
+  for (const path of ["/login", "/register?role=PROVIDER", "/register/restaurant", "/register/client", "/register/livreur"]) {
     const response = await page.request.get(path, { maxRedirects: 0 });
     expect(response.status()).toBe(307);
     expect(response.headers().location).toBe("/");

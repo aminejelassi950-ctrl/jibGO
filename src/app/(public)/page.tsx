@@ -5,13 +5,14 @@ import { ArrowRight, Bike, MapPin, ShoppingBag, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { currentUser } from "@/modules/authorization/server";
 import { hasRole } from "@/modules/authorization/policy";
+import { signupPath } from "@/modules/auth/signup-paths";
 import { ShoppingHome } from "@/modules/catalog/shopping-home";
 
 const spaces = [
   { icon: ShoppingBag, tone: "bg-[#e1f4ea] text-[#00634f]", title: "Client", description: "Préparez votre compte pour le lancement de JIBGO.", role: "CLIENT" },
   { icon: Store, tone: "bg-[#fff1cc] text-[#795500]", title: "Restaurant", description: "Présentez votre établissement et déposez votre demande.", role: "PROVIDER" },
   { icon: Bike, tone: "bg-[#e8edfb] text-[#374f87]", title: "Livreur", description: "Indiquez votre véhicule et postulez pour livrer à La Marsa.", role: "LIVREUR" },
-];
+] as const;
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ type?: string }> }) {
   const t=await getT();
@@ -49,7 +50,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ t
       <h2 id="espaces-titre" className="text-[31px] leading-tight font-extrabold tracking-[-.055em] md:text-[40px]">{t("Un espace pour chacun.")}</h2>
       <ul className="mt-5 grid gap-3 md:grid-cols-3 md:gap-4">
         {spaces.map(({ icon: Icon, tone, title, description, role }) => <li key={role}>
-          <Link href={`/register?role=${role}`} className="group flex h-full flex-col rounded-[22px] border bg-white p-5 transition-colors hover:border-primary/40 hover:bg-[#f9fcfa] sm:p-6">
+          <Link href={signupPath(role)} className="group flex h-full flex-col rounded-[22px] border bg-white p-5 transition-colors hover:border-primary/40 hover:bg-[#f9fcfa] sm:p-6">
             <div className="flex items-start justify-between">
               <span className={`grid size-12 place-items-center rounded-[15px] ${tone}`}><Icon size={23} aria-hidden /></span>
               <ArrowRight aria-hidden size={18} className="mt-1 text-primary transition-transform group-hover:translate-x-1" />

@@ -150,13 +150,13 @@ Only the explicitly flagged preview environment with mail disabled seeds the two
 
 ### Espace restaurant et import IA
 
-An approved provider can create an independently owned draft restaurant at
+A verified provider with pending or approved restaurant status can prepare an independently owned draft restaurant at
 `/provider/dashboard`, create/rename/reorder categories, maintain products and
 availability, upload product photos, and reuse ingredient/sauce/supplement
 templates. Templates are copied to products (or merged across a category), so
 individual products can then be customized; updating a template does not silently
 change existing products. Store details and an explicit publication switch control
-customer visibility. Administrators configure markup at `/admin/pricing`.
+customer visibility. A pending provider cannot publish. New restaurant onboarding first requires a logo, a cover photo, a short description, an AI review (signed and bound to the owner and submitted assets), and explicit acceptance of the customer-facing JIBGO commission. The app records the consent version and timestamp. Image improvements are optional previews of edits to the owner’s original photos. After saving the presentation, the AI menu importer opens. Administrators configure markup at `/admin/pricing`.
 All amounts are integer millimes; default markups are 500 (<4 DT), 1000
 (4–10 DT inclusive), 1500 (>10–15 DT inclusive), and 2000 (>15 DT).
 Public prices are computed server-side, including selected paid supplements.
@@ -176,7 +176,7 @@ Non-food restaurant photos are skipped rather than invented into menu products.
 Review and edit all names, categories, prices, and approximate photo crops before
 saving. Missing or unclear prices require manual input. Generated photos are
 optional and marked as illustrations. Limits: 5 extractions and 4 image
-generations per provider per UTC day; shared limits 15/10 respectively.
+generations or branding edits per provider per UTC day; shared limits 15/10 respectively. Branding reviews have independent daily limits of 5 per provider and 15 globally.
 AI API calls are billed to the configured OpenAI project. No key is sent to clients.
 The explicit private preview account is seeded only if
 `JIBGO_PREVIEW=true`, `MAIL_TRANSPORT=disabled`, and the deployment secret

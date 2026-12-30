@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
 import { hash } from "@node-rs/argon2";
+import { issueBrandReview } from "../../src/modules/merchant/branding-review";
 import { randomUUID } from "node:crypto";
 const id="merchant-"+randomUUID();
 const email=id+"@jibgo.test";
@@ -31,8 +32,47 @@ test("merchant reviews mixed menu files and saves a pickup location",async({page
   await page.getByLabel("Mot de passe",{exact:true}).fill(password);
   await page.getByRole("button",{name:"Se connecter",exact:false}).click();
   await expect(page).toHaveURL(/provider\/dashboard/);
-  await page.getByRole("button",{name:"Créer mon menu"}).click();
+  await expect(page.getByRole("heading",{name:"Présentation du restaurant"})).toBeVisible();
+  const sample=Buffer.from(await page.evaluate(()=>{
+    const canvas=document.createElement("canvas");canvas.width=100;canvas.height=100;
+    const ctx=canvas.getContext("2d")!;ctx.fillStyle="#008f72";ctx.fillRect(0,0,100,100);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }),"base64");
+  const brandFile={name:"restaurant.png",mimeType:"image/png",buffer:sample};
+  await page.getByLabel("Courte description").fill("Restaurant de sandwichs à Tunis.");
+  await page.getByLabel("Choisir le logo").setInputFiles(brandFile);
+  await page.getByLabel("Choisir la couverture").setInputFiles({...brandFile,name:"cover.png"});
+  await page.route("**/api/provider/branding/improve",async route=>{
+    const input=route.request().postDataJSON();expect(input.kind).toBe("logo");
+    await route.fulfill({json:{data:{image:input.image}}});
+  });
+  await page.getByRole("button",{name:"Améliorer le logo avec IA"}).click();
+  await expect(page.getByRole("button",{name:"Utiliser cette amélioration"})).toBeVisible();
+  await page.getByRole("button",{name:"Utiliser cette amélioration"}).click();
+  await page.route("**/api/provider/branding/review",async route=>{
+    const input=route.request().postDataJSON();
+    expect(input.logo.length).toBeGreaterThan(30);expect(input.cover.length).toBeGreaterThan(30);
+    const improved="Sandwichs préparés à Tunis.";
+    await route.fulfill({json:{data:{improvedDescription:improved,logoFeedback:"Logo lisible",coverFeedback:"Couverture claire",warnings:[],reviewToken:issueBrandReview(id,input,improved,process.env.JIBGO_E2E_SECRET!)}}});
+  });
+  const next=page.getByRole("button",{name:"Enregistrer et importer mon menu"});
+  await expect(next).toBeDisabled();
+  await page.getByRole("button",{name:"Vérifier la présentation avec IA"}).click();
+  await expect(page.getByText("Description proposée par IA")).toBeVisible();
+  await page.getByRole("button",{name:"Utiliser cette description"}).click();
+  await expect(next).toBeDisabled();
+  await page.getByLabel("J’accepte que JIBGO ajoute une commission aux prix clients.").check();
+  await next.click();
   await expect(page.getByText("Brouillon · invisible aux clients")).toBeVisible();
+  const brand=(await (await page.request.get("/api/provider/menu")).json()).data;
+  expect(brand.description).toBe("Sandwichs préparés à Tunis.");
+  expect(brand.commissionAcceptedAt).toBeTruthy();
+  expect(brand.commissionConsentVersion).toBe("2026-12-30-v1");
+  expect(brand.logo).toContain("/api/catalog/store-photo/");
+  expect((await page.request.get(brand.logo)).status()).toBe(200);
+  const unauth=await page.context().browser()!.newContext({baseURL:"http://localhost:3107"});
+  try{expect((await unauth.request.get(brand.logo)).status()).toBe(404);}finally{await unauth.close();}
+
   await expect(page.getByRole("button",{name:"Importer avec IA"})).toHaveAttribute("aria-pressed","true");
   await expect(page.getByRole("heading",{name:"Importer un menu avec l’IA"})).toBeVisible();
   await page.getByRole("button",{name:"Menu",exact:true}).click();

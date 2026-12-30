@@ -33,10 +33,10 @@ export default async function StorePage({ params }: { params: Promise<{ slug: st
 
     <header className="mb-7 overflow-hidden rounded-[26px] border bg-white">
       {store.cover && <div className="relative h-44 bg-muted sm:h-60 lg:h-80">
-        <Image src={store.cover} alt="" fill sizes="(min-width: 1280px) 1184px, 100vw" className="object-cover object-[center_25%]" />
+        <Image unoptimized={store.cover.startsWith("/api/catalog/store-photo/")} src={store.cover} alt="" fill sizes="(min-width: 1280px) 1184px, 100vw" className="object-cover object-[center_25%]" />
       </div>}
       <div className="flex items-start gap-4 bg-[#f9faf7] p-5 sm:p-7">
-        {store.logo ? <Image src={store.logo} alt="" width={64} height={64}
+        {store.logo ? <Image unoptimized={store.logo.startsWith("/api/catalog/store-photo/")} src={store.logo} alt="" width={64} height={64}
           className="size-16 shrink-0 rounded-[18px] border bg-white object-contain p-1" /> :
           <div className="grid size-16 shrink-0 place-items-center rounded-[18px] bg-secondary text-primary"><Store aria-hidden /></div>}
         <div className="min-w-0">

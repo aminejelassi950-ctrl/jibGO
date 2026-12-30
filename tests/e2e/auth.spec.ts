@@ -89,6 +89,25 @@ test.afterAll(async () => {
   }
 });
 
+test("selects Restaurant on a touch screen and honors the direct signup link", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: frenchStorageState, baseURL: origin, viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    const page = await context.newPage();
+    await page.goto("/register");
+    await page.getByRole("radio", { name: "Restaurant" }).tap();
+    await expect(page.getByRole("radio", { name: "Restaurant" })).toBeChecked();
+    await expect(page.getByLabel("Nom du restaurant")).toBeVisible();
+    await page.getByRole("radio", { name: "Livreur" }).tap();
+    await expect(page.getByLabel("Type de véhicule")).toBeVisible();
+    await expect(page.getByLabel("Nom du restaurant")).toHaveCount(0);
+    await page.goto("/register?role=PROVIDER");
+    await expect(page.getByRole("radio", { name: "Restaurant" })).toBeChecked();
+    await expect(page.getByLabel("Nom du restaurant")).toBeVisible();
+  } finally {
+    await context.close();
+  }
+});
+
 test("registers, verifies, logs in, owns the profile, resets, and revokes sessions on logout", async ({ page, browser }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("à votre porte");
@@ -446,7 +465,8 @@ test("approves and revokes a role, audits changes, and suspends an existing sess
   await expect(page.getByText("En attente", { exact: true })).toBeVisible();
 
   await page.goto("/provider/dashboard");
-  await expect(page.getByRole("heading", { name: "Accès réservé" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Présentation du restaurant" })).toBeVisible();
+  await expect(page.getByText("Votre demande restaurant est en cours de validation.",{exact:false})).toBeVisible();
   const context = await browser.newContext({ storageState: frenchStorageState, baseURL: origin });
   const adminPage = await context.newPage();
   await signIn(adminPage, admin, bootstrapPassword);

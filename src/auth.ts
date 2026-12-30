@@ -7,6 +7,7 @@ import { db } from "@/lib/db";
 import { authenticate } from "@/modules/auth/service";
 import { loginSchema } from "@/modules/auth/schema";
 import { googleIdentity } from "@/modules/auth/google";
+import { accountType } from "@/modules/users/schema";
 import { validCheckoutPath } from "@/modules/cart/paths";
 
 export const { auth, handlers } = NextAuth(() => {
@@ -94,7 +95,11 @@ export const { auth, handlers } = NextAuth(() => {
           if (target.origin === env.AUTH_URL.origin) {
             const checkout = validCheckoutPath(target.pathname + target.search);
             if (checkout) return new URL(checkout, env.AUTH_URL).href;
-            if (["/account", "/account/continue", "/login", "/"].includes(target.pathname)) {
+            if (target.pathname === "/account/continue") {
+              const role = accountType.safeParse(target.searchParams.get("role"));
+              return new URL(role.success ? `/account/continue?role=${role.data}` : "/account/continue", env.AUTH_URL).href;
+            }
+            if (["/account", "/login", "/"].includes(target.pathname)) {
               return new URL(target.pathname, env.AUTH_URL).href;
             }
           }

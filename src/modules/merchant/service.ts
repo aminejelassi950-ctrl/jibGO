@@ -1,3 +1,5 @@
+import { commissionVersion } from "./branding-schema";
+import { brandBytes,verifyBrandReview } from "./branding-review";
 import { randomUUID } from "node:crypto";
 import { db } from "@/lib/db";
 import { AppError, conflict, forbidden } from "@/lib/errors";
@@ -7,7 +9,7 @@ import { supplementsSchema, type MenuCommand, type MenuSupplement } from "./sche
 
 const selectMenu = {
   id: true, slug: true, name: true, description: true, phone: true, address: true,
-  latitude: true, longitude: true, published: true,
+  latitude: true, longitude: true, published: true, logo:true,cover:true,brandingRequired:true,commissionAcceptedAt:true,commissionConsentVersion:true,
   menuCategories: { select: { id: true, name: true, sortOrder: true }, orderBy: { sortOrder: "asc" } },
   optionTemplates: { select: { id: true, name: true, ingredients: true, harissaDefault: true, supplements: true }, orderBy: { name: "asc" } },
   products: { select: { id: true, name: true, category: true, description: true, image: true, available: true, storePriceMillimes: true,
@@ -18,7 +20,7 @@ const selectMenu = {
 export async function merchantMenu(userId: string) {
   const menu = await db().store.findUnique({ where: { ownerId: userId }, select: selectMenu });
   if (!menu) return null;
-  return { ...menu, optionTemplates: menu.optionTemplates.map((template) => ({ ...template, supplements: supplementsSchema.parse(template.supplements) })) };
+  return { ...menu, commissionAcceptedAt:menu.commissionAcceptedAt?.toISOString()??null, optionTemplates: menu.optionTemplates.map((template) => ({ ...template, supplements: supplementsSchema.parse(template.supplements) })) };
 }
 export type MerchantMenu = NonNullable<Awaited<ReturnType<typeof merchantMenu>>>;
 
@@ -48,20 +50,34 @@ export async function changeMenu(userId: string, command: MenuCommand) {
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
     const account = await tx.user.findUnique({ where: { id: userId }, select: { status: true, emailVerified: true, firstName: true, lastName: true, phone: true, termsAcceptedAt: true, privacyAcceptedAt: true, roles: true } });
     if (!account || account.status !== "ACTIVE" || !account.emailVerified || !account.firstName || !account.lastName || !account.phone || !account.termsAcceptedAt || !account.privacyAcceptedAt ||
-      !account.roles.some((role) => role.role === "PROVIDER" && role.approval === "APPROVED")) throw forbidden();
+      !account.roles.some((role) => role.role === "PROVIDER" && (role.approval === "APPROVED"||role.approval==="PENDING"))) throw forbidden();
+    const approved=account.roles.some(role=>role.role==="PROVIDER"&&role.approval==="APPROVED");
 
-    const store = await tx.store.findUnique({ where: { ownerId: userId }, select: { id: true } });
+    const store = await tx.store.findUnique({ where: { ownerId: userId }, select: { id: true,published:true,brandingRequired:true,commissionAcceptedAt:true } });
+    if(!approved&&store?.published)throw forbidden();
+    if(command.action==="setupStore"){
+      verifyBrandReview(userId,command,command.reviewToken);
+      const logoPhoto=brandBytes(command.logo),coverPhoto=brandBytes(command.cover);
+      const values={name:command.name,description:command.description,logoPhoto,coverPhoto,brandingRequired:false,
+        commissionAcceptedAt:store?.commissionAcceptedAt??new Date(),commissionConsentVersion:commissionVersion};
+      const id=store?.id??(await tx.store.create({data:{ownerId:userId,slug:"restaurant-"+randomUUID(),type:"RESTAURANT",published:false,...values},select:{id:true}})).id;
+      await tx.store.update({where:{id},data:{...values,logo:"/api/catalog/store-photo/"+id+"/logo?v="+randomUUID(),cover:"/api/catalog/store-photo/"+id+"/cover?v="+randomUUID()}});
+      return;
+    }
     if (command.action === "createStore") {
       if (store) throw conflict("Vous avez déjà un commerce.");
-      await tx.store.create({ data: { ownerId: userId, slug: "restaurant-" + randomUUID(), name: command.name, type: "RESTAURANT", published: false } });
+      await tx.store.create({ data: { ownerId: userId, slug: "restaurant-" + randomUUID(), name: command.name, type: "RESTAURANT", published: false,brandingRequired:true } });
       return;
     }
     if (!store) throw notFound();
+    if(store.brandingRequired)throw conflict("Complétez la présentation et acceptez la commission avant publication.");
     const storeId = store.id;
     const categories = await tx.menuCategory.findMany({ where: { storeId }, orderBy: { sortOrder: "asc" } });
     const findCategory = (id: string) => { const category = categories.find((c) => c.id === id); if (!category) throw notFound(); return category; };
     const rules = await readPricing(tx);
     if (command.action === "settings") {
+      if(command.published&&!approved)throw forbidden();
+      if(command.published&&store.brandingRequired)throw conflict("Complétez la présentation et acceptez la commission avant publication.");
       if (command.published && !(await tx.product.count({ where: { storeId, available: true } }))) throw conflict("Ajoutez au moins un produit disponible avant publication.");
       const { action: _action, ...data } = command; void _action;
       await tx.store.update({ where: { id: storeId }, data });

@@ -27,7 +27,9 @@ describe.skipIf(!url)("merchant menu end-to-end service",()=>{
   it("creates isolated draft, reuses options, computes client and order money, protects pricing",async()=>{
     const rules=await readPricing();
     await changeMenu(merchant,{action:"createStore",name:"Test Restaurant"});
+    await db().store.update({where:{ownerId:merchant},data:{brandingRequired:false}});
     await changeMenu(other,{action:"createStore",name:"Other Restaurant"});
+    await db().store.update({where:{ownerId:other},data:{brandingRequired:false}});
     await changeMenu(merchant,{action:"saveCategory",name:"Sandwichs"});
     const store=(await merchantMenu(merchant))!;
     const categoryId=store.menuCategories[0].id;

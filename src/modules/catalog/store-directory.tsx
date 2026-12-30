@@ -30,10 +30,10 @@ export async function StoreDirectory({ stores, type, basePath = "/commerces" }: 
       {stores.map((store) => <li key={store.id}>
         <Link href={`/commerces/${store.slug}`} className="group block h-full overflow-hidden rounded-[24px] border bg-white hover:border-brand">
           {store.cover && <div className="relative aspect-[1.65] bg-muted">
-            <Image src={store.cover} alt="" fill sizes="(min-width: 1024px) 35vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+            <Image unoptimized={store.cover.startsWith("/api/catalog/store-photo/")} src={store.cover} alt="" fill sizes="(min-width: 1024px) 35vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
           </div>}
           <div className="flex items-start gap-3 p-4">
-            {store.logo ? <Image src={store.logo} alt="" width={48} height={48} className="size-12 shrink-0 rounded-[14px] border object-contain p-0.5" />
+            {store.logo ? <Image unoptimized={store.logo.startsWith("/api/catalog/store-photo/")} src={store.logo} alt="" width={48} height={48} className="size-12 shrink-0 rounded-[14px] border object-contain p-0.5" />
               : <div className="grid size-12 shrink-0 place-items-center rounded-[14px] bg-secondary text-primary">
                 {store.type === "RESTAURANT" ? <Utensils aria-hidden /> : <Store aria-hidden />}
               </div>}

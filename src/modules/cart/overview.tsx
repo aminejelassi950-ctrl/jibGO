@@ -30,7 +30,7 @@ function CartCard({ cart, logo }: { cart: BrowserCart; logo?: string | null }) {
   const quote = useCartQuote(cart);
   return <li>
         <a href={basketPath(cart.store.slug)} className="flex items-center gap-3 rounded-[20px] border bg-white p-4 hover:border-brand">
-          {logo ? <Image src={logo} alt="" width={52} height={52} className="size-13 shrink-0 rounded-xl border object-contain p-1" /> :
+          {logo ? <Image unoptimized={logo.startsWith("/api/catalog/store-photo/")} src={logo} alt="" width={52} height={52} className="size-13 shrink-0 rounded-xl border object-contain p-1" /> :
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><ShoppingBag size={20} aria-hidden /></span>
           }
           <span className="min-w-0 flex-1">

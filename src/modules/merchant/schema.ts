@@ -1,3 +1,4 @@
+import { brandingSaveSchema } from "./branding-schema";
 import { z } from "zod";
 import { ingredientListSchema, harissaLevelSchema, storeSlugSchema } from "@/modules/catalog/schema";
 
@@ -21,6 +22,7 @@ export const productForm = z.strictObject({
 export const importedProduct = z.strictObject({ name: label, category, description: z.string().trim().max(1000), cost: costSchema,
   ingredients: ingredientListSchema, harissaDefault: harissaLevelSchema.nullable(), photo: photoSchema, imageGenerated: z.boolean() });
 export const menuCommand = z.discriminatedUnion("action", [
+  brandingSaveSchema,
   z.strictObject({ action: z.literal("createStore"), name: label }),
   z.strictObject({ action: z.literal("settings"), name: label, description: z.string().trim().max(1000),
     phone: z.e164(), address: z.string().trim().min(1).max(300),

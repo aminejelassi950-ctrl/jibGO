@@ -160,7 +160,7 @@ export function SignupForm({ google, initialRole, user, returnTo, onComplete }: 
         <legend className="mb-2 text-sm font-bold">{t("Type de compte")}</legend>
         <div className="grid grid-cols-3 gap-2">
           {options.map(({ role: value, label, icon: Icon }) => <label key={value} className="relative">
-            <input type="radio" value={value} className="peer sr-only" {...form.register("role", { onChange: () => setRole(value) })} />
+            <input type="radio" value={value} className="peer absolute inset-0 z-10 size-full cursor-pointer opacity-0" {...form.register("role", { onChange: (event) => setRole(event.target.value as AccountRole) })} />
             <span className={cn("flex min-h-[72px] cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-1 text-xs font-bold peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring sm:text-sm",
               role === value && "border-primary bg-[#e8f5ef] text-primary")}>
               <Icon size={20} aria-hidden />{t(label)}
@@ -203,7 +203,7 @@ export function SignupForm({ google, initialRole, user, returnTo, onComplete }: 
       <Submit busy={mutation.isPending} className="w-full">{registerMode ? t("Créer mon compte") : onComplete ? t("Continuer vers la livraison") : t("Enregistrer mon profil")} <ArrowRight aria-hidden /></Submit>
     </form>
     {registerMode && <div className="mt-5 grid gap-4">
-      <GoogleButton enabled={Boolean(google)} returnTo={returnTo} />
+      <GoogleButton enabled={Boolean(google)} returnTo={returnTo ?? `${continueTo}?role=${role}`} />
       <p className="text-center text-sm text-muted-foreground">{t("Vous avez déjà un compte ?")}{" "}<Link href={loginHref} className={primaryLink}>{t("Se connecter")}</Link></p>
     </div>}
   </>;

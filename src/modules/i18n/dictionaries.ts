@@ -2412,6 +2412,146 @@ const messages: Record<string, readonly [string,string]> = {
   "Aucun plat ni article reconnu. Essayez une photo de plat ou un menu plus lisible.": [
     "No dish or menu item recognized. Try a clear dish photo or menu.",
     "Ma l9inech 7atta plat wala article. Jarreb taswira awdha7 mta3 plat wala menu."
+  ],
+  "Présentation du restaurant": [
+    "Restaurant presentation",
+    "3arrefna bel resto mte3ek"
+  ],
+  "Présentez votre restaurant aux clients. L’IA vous aide à améliorer votre texte et vos photos.": [
+    "Introduce your restaurant to customers. AI helps improve your text and photos.",
+    "3arref el clients b resto mte3ek! L'IA t3awnek t7assen description w tsawrek."
+  ],
+  "Courte description": [
+    "Short description",
+    "Description 9sira"
+  ],
+  "Votre spécialité, votre cuisine, ce qui rend votre restaurant unique…": [
+    "Your specialty, cuisine and what makes your restaurant unique…",
+    "Chnowa spécialité mte3ek? Chnowa yemayyaz resto mte3ek?"
+  ],
+  "Logo du restaurant": [
+    "Restaurant logo",
+    "Logo resto"
+  ],
+  "Photo de couverture": [
+    "Cover photo",
+    "Taswiret couverture"
+  ],
+  "Choisir le logo": [
+    "Choose logo",
+    "E5tar logo"
+  ],
+  "Choisir la couverture": [
+    "Choose cover",
+    "E5tar couverture"
+  ],
+  "Ajouter un logo et une photo de couverture.": [
+    "Add a logo and cover photo.",
+    "Zid logo w couverture."
+  ],
+  "Ajoutez un logo et une photo de couverture.": [
+    "Add a logo and cover photo.",
+    "Zid logo w couverture."
+  ],
+  "Impossible de charger la photo.": [
+    "Couldn't load the photo.",
+    "Ma najmnech nchargiw taswira."
+  ],
+  "Choisissez une photo JPG, PNG ou WebP de 15 Mo maximum.": [
+    "Choose a JPG, PNG or WebP photo of up to 15 MB.",
+    "E5tar taswira JPG, PNG wala WebP, max 15 Mo."
+  ],
+  "Améliorer le logo avec IA": [
+    "Improve logo with AI",
+    "7assen logo bel IA"
+  ],
+  "Améliorer la couverture avec IA": [
+    "Improve cover with AI",
+    "7assen couverture bel IA"
+  ],
+  "Proposition IA": [
+    "AI suggestion",
+    "Proposition mta3 l'IA"
+  ],
+  "Utiliser cette amélioration": [
+    "Use this improvement",
+    "Esta3mel hedhi"
+  ],
+  "Garder l’original": [
+    "Keep original",
+    "5alli l'original"
+  ],
+  "La vérification IA envoie votre description et vos photos à OpenAI. Vous gardez le choix final.": [
+    "AI review sends your description and photos to OpenAI. You make the final choice.",
+    "Nab3thou description w tsawer l OpenAI bech ythabet fihom. Enti ta5tar chnowa t5alli."
+  ],
+  "Vérification IA en cours…": [
+    "AI review in progress…",
+    "L'IA 9a3da tthabet…"
+  ],
+  "Vérifier la présentation avec IA": [
+    "Review presentation with AI",
+    "5alli l'IA tthabet"
+  ],
+  "Résultat de la vérification": [
+    "Review results",
+    "Résultat mta3 l'IA"
+  ],
+  "Description proposée par IA": [
+    "AI-suggested description",
+    "Description elli 9tar7etha l'IA"
+  ],
+  "Utiliser cette description": [
+    "Use this description",
+    "Esta3mel description hedhi"
+  ],
+  "Vérifiez les propositions. Toute modification de vos photos ou de votre texte nécessite une nouvelle vérification.": [
+    "Review the suggestions. Changes to your photos or text require a new review.",
+    "Thabet fel propositions. Ken tbaddel taswira wala texte, lezem l'IA t3awed tthabet."
+  ],
+  "Commission JIBGO": [
+    "JIBGO commission",
+    "Commission JIBGO"
+  ],
+  "JIBGO peut ajouter une petite commission aux prix affichés aux clients. Les prix que vous renseignez restent les montants dus à votre restaurant.": [
+    "JIBGO may add a small commission to the prices customers see. The prices you enter remain the amounts owed to your restaurant.",
+    "JIBGO tnajjem tzid commission s8ira 3al aswem elli ychoufhom el client. Enti to93od te5ou les aswem elli 7attithom lel resto mte3ek."
+  ],
+  "J’accepte que JIBGO ajoute une commission aux prix clients.": [
+    "I accept that JIBGO may add a commission to customer-facing prices.",
+    "Ne9bel elli JIBGO tzid commission 3al aswem mta3 el client."
+  ],
+  "Vous devez accepter la commission JIBGO.": [
+    "You must accept the JIBGO commission.",
+    "Lezem te9bel commission JIBGO."
+  ],
+  "Enregistrer et importer mon menu": [
+    "Save and import my menu",
+    "Sajjel w importi menu mte3i"
+  ],
+  "Enregistrer la présentation": [
+    "Save presentation",
+    "Sajjel présentation"
+  ],
+  "Renseignez le nom et une courte description.": [
+    "Enter the name and a short description.",
+    "7ot esm el resto w description 9sira."
+  ],
+  "Vérifiez votre présentation avec l’IA avant de l’enregistrer.": [
+    "Review your presentation with AI before saving.",
+    "5alli l'IA tthabet fel présentation 9bal ma tsajjel."
+  ],
+  "La vérification IA est incomplète. Réessayez.": [
+    "The AI review is incomplete. Try again.",
+    "L'IA ma kamletch tathbit. 3awed jarreb."
+  ],
+  "Votre demande restaurant est en cours de validation. Vous pouvez préparer votre menu en brouillon.": [
+    "Your restaurant application is under review. You can prepare your draft menu.",
+    "Talab resto mte3ek 9a3ed yetthabet. Tnajjem t7adher menu mte3ek en brouillon."
+  ],
+  "Complétez la présentation et acceptez la commission avant publication.": [
+    "Complete your presentation and accept the commission before publishing.",
+    "Kammel présentation w e9bel commission 9bal publication."
   ]
 };
 export type Translation = ((key:string, ...params: (string|number|null|undefined)[])=>string) & {locale:Locale};

@@ -60,6 +60,7 @@ describe("role policies", () => {
     expect(destination({ ...client, roles: [{ role: "LIVREUR", approval: "APPROVED" }] })).toBe("/livreur/commandes");
     expect(destination({ ...client, onboardingComplete: false })).toBe("/onboarding");
     expect(destination({ ...client, roles: [...client.roles, { role: "LIVREUR", approval: "PENDING" }] })).toBe("/account");
+    expect(destination({ ...client, roles: [...client.roles, { role: "PROVIDER", approval: "PENDING" }] })).toBe("/provider/dashboard");
     expect(destination({ ...client, roles: [{ role: "LIVREUR", approval: "APPROVED" }, { role: "ADMIN", approval: "APPROVED" }] })).toBe("/admin");
   });
 });

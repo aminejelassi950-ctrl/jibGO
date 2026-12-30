@@ -34,20 +34,20 @@ export function normalizeExtractedMenu(input:ParsedMenu,pageCount:number):Parsed
 export const imageGenerationSchema = z.strictObject({ name: z.string().trim().min(1).max(120), description: z.string().max(1000) });
 const invalid = (message:string) => new AppError(400,"VALIDATION",message);
 
-async function budget(userId:string, kind:"extract"|"image") {
+export async function budget(userId:string, kind:"extract"|"image"|"brand-review") {
   // Persist quotas across restarts. Protect the public preview from uncontrolled API charges.
   const now = new Date();
   const start=new Date(now);start.setUTCHours(0,0,0,0);
   const expires=new Date(start.getTime()+86400000);
   await db().$transaction(async tx=>{
-    for (const [identity,max] of [[userId,kind==="extract"?5:4],["global",kind==="extract"?15:10]] as const) {
+    for (const [identity,max] of [[userId,kind==="image"?4:5],["global",kind==="image"?10:15]] as const) {
       const key=createHash("sha256").update("menu-ai:"+kind+":"+identity+":"+start.toISOString().slice(0,10)).digest("hex");
       const [row]=await tx.$queryRaw<{hits:number}[]>`INSERT INTO "RateLimit" ("key","hits","expiresAt") VALUES (${key},1,${expires}) ON CONFLICT ("key") DO UPDATE SET "hits" = "RateLimit"."hits" + 1 RETURNING "hits"`;
       if(row.hits>max)throw new AppError(429,"RATE_LIMITED","Quota IA quotidien atteint. Réessayez demain.",Math.ceil((expires.getTime()-now.getTime())/1000));
     }
   });
 }
-async function callOpenAI(path:string,body:unknown){
+export async function callOpenAI(path:string,body:unknown){
   const key=process.env.OPENAI_API_KEY?.trim();
   if(!key)throw new AppError(503,"INTERNAL","L’IA n’est pas encore configurée.");
   let response:Response;

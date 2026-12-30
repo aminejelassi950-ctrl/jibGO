@@ -190,6 +190,11 @@ model Store {
   longitude   Float?
   logo        String?
   cover       String?
+  logoPhoto Bytes?
+  coverPhoto Bytes?
+  brandingRequired Boolean @default(false)
+  commissionAcceptedAt DateTime?
+  commissionConsentVersion String?
   published   Boolean    @default(false)
   ownerId     String? @unique
   owner       User? @relation("MerchantStore", fields: [ownerId], references: [id], onDelete: SetNull)

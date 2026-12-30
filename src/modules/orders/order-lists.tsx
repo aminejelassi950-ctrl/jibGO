@@ -21,7 +21,7 @@ function OrderRow({ order, href, address, userId }: { order: OrderCard; href: st
   return <li>
     <Link href={href} className="flex items-center gap-3 rounded-[20px] border bg-white p-4 hover:border-brand sm:gap-4">
       {order.store.logo
-        ? <Image src={order.store.logo} width={48} height={48} alt="" className="size-12 shrink-0 rounded-xl border object-contain p-1" />
+        ? <Image unoptimized={order.store.logo.startsWith("/api/catalog/store-photo/")} src={order.store.logo} width={48} height={48} alt="" className="size-12 shrink-0 rounded-xl border object-contain p-1" />
         : <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-secondary text-primary"><Package aria-hidden /></span>}
       <div className="min-w-0 flex-1">
         <p className="font-extrabold break-words">{order.storeName}</p>

@@ -5,7 +5,7 @@ import { ArrowLeft, Bike, LayoutDashboard, ShieldCheck, ShoppingBag, Store, Wall
 import { AccountHeader } from "@/components/shared/account-header";
 import { Brand } from "@/components/shared/brand";
 import { Button } from "@/components/ui/button";
-import { hasRole } from "@/modules/authorization/policy";
+import { hasRole, canManageRestaurant } from "@/modules/authorization/policy";
 import type { UserDto } from "@/modules/users/dto";
 
 const navigation = [
@@ -25,7 +25,7 @@ export async function Workspace({ user, children }: { user: UserDto; children: R
         <div className="flex min-w-0 items-center gap-2"><LanguageSwitcher/><AccountHeader id={user.id} firstName={user.firstName} lastName={user.lastName} image={user.image} onboardingComplete={user.onboardingComplete} /></div>
       </div>
       {user.onboardingComplete && <nav aria-label={t("Mes espaces")} className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-1.5 px-5 pb-2 md:px-12">
-        {navigation.filter(({ role }) => hasRole(user, role)).map(({ label, href, icon: Icon }) =>
+        {navigation.filter(({ role }) => role==="PROVIDER"?canManageRestaurant(user):hasRole(user, role)).map(({ label, href, icon: Icon }) =>
           <Button key={href} variant="ghost" asChild className="min-h-11 rounded-full px-3 text-sm font-bold">{href === "/" ? <a href={href}><Icon aria-hidden /> {t(label)}</a> : <Link href={href}><Icon aria-hidden /> {t(label)}</Link>}</Button>)}
       </nav>}
     </header>

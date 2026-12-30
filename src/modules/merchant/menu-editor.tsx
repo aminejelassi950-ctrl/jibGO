@@ -11,6 +11,7 @@ import { api } from "@/lib/http-client";
 import { formatMillimes } from "@/modules/catalog/money";
 import type { MerchantMenu } from "./service";
 import type { MenuCommand, MenuSupplement } from "./schema";
+import { BrandingEditor } from "./branding-editor";
 import { AiImport } from "./ai-import";
 import { LocationPicker, useLocationPicker, type MapConfiguration } from "@/modules/location/picker";
 
@@ -123,7 +124,7 @@ function TemplateEditor({ template, send, close, busy }: {template?:Template;sen
   </form>;
 }
 
-function RestaurantSettings({menu,maps,send,busy}:{menu:MerchantMenu;maps:MapConfiguration|null;send:Send;busy:boolean}){
+function RestaurantSettings({menu,maps,send,busy,approved}:{menu:MerchantMenu;maps:MapConfiguration|null;send:Send;busy:boolean;approved:boolean}){
   const t=useT();
   const picker=useLocationPicker(menu.latitude!==null&&menu.longitude!==null?{lat:menu.latitude,lng:menu.longitude}:null);
   return <section className={panel}>
@@ -145,19 +146,19 @@ function RestaurantSettings({menu,maps,send,busy}:{menu:MerchantMenu;maps:MapCon
         <LocationPicker picker={picker} maps={maps} useCommunityMap/>
         <p className="text-sm text-muted-foreground">{picker.point?t("Point de retrait sélectionné. Enregistrez pour confirmer."):t("Sélectionnez un point de retrait avant d’enregistrer.")}</p>
       </div>
-      <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="published" defaultChecked={menu.published}/>{" "}{t("Publier le menu pour les clients")}</label>
+      <label className="flex items-center gap-2 font-bold"><input type="checkbox" name="published" defaultChecked={menu.published} disabled={!approved}/>{" "}{t("Publier le menu pour les clients")}</label>
       <Button disabled={busy||picker.locating||!picker.point}>{t("Enregistrer")}</Button>
     </form>
   </section>;
 }
 
-export function MenuEditor({ initial, businessName, maps }: { initial: MerchantMenu | null; businessName: string; maps: MapConfiguration | null }){
+export function MenuEditor({ initial, businessName, maps,approved }: { initial: MerchantMenu | null; businessName: string; maps: MapConfiguration | null;approved:boolean }){
   const t=useT();
   const [menu,setMenu]=useState(initial);
   const [busy,setBusy]=useState(false);
   const [message,setMessage]=useState("");
   const [error,setError]=useState("");
-  const [tab,setTab]=useState<"menu"|"options"|"settings"|"import">("import");
+  const [tab,setTab]=useState<"menu"|"options"|"settings"|"import"|"branding">("import");
   const [editor,setEditor]=useState<{categoryId:string;product?:Product}>();
   const [template,setTemplate]=useState<Template|undefined>();
   const [editingTemplate,setEditingTemplate]=useState(false);
@@ -166,16 +167,19 @@ export function MenuEditor({ initial, businessName, maps }: { initial: MerchantM
     try{setMenu(await api<MerchantMenu>("/api/provider/menu",command));setMessage(t("Modifications enregistrées."));return true;}
     catch(e){setError((e as Error).message);return false;}finally{setBusy(false);}
   }
-  if (!menu) return <section className={panel}><h2 className={heading}>{t("Créer votre restaurant")}</h2><p className="my-2 text-sm text-muted-foreground">{t("Votre menu reste en brouillon tant que vous ne le publiez pas.")}</p>
-    <form className="grid gap-3 max-w-lg" onSubmit={e=>{e.preventDefault();void send({action:"createStore",name:String(new FormData(e.currentTarget).get("name"))});}}>
-      <Field label={t("Nom du restaurant")}><input required maxLength={120} name="name" className={field} defaultValue={businessName}/></Field><Button disabled={busy}>{t("Créer mon menu")}</Button></form>{error&&<p role="alert" className="text-red-700">{t(error)}</p>}</section>;
+  if(!menu||menu.brandingRequired)return <div className="grid gap-4">
+    {!approved&&<p className="rounded-xl border bg-amber-50 p-3 text-sm">{t("Votre demande restaurant est en cours de validation. Vous pouvez préparer votre menu en brouillon.")}</p>}
+    <BrandingEditor initial={menu} businessName={businessName} busy={busy} send={send} onboarding onComplete={()=>setTab("import")}/>
+    {error&&<p role="alert" className="text-red-700">{t(error)}</p>}
+  </div>;
   return <div className="grid gap-4">
     <section className="flex flex-wrap justify-between gap-3 rounded-3xl bg-primary p-5 text-primary-foreground">
       <div><p className="text-xs font-semibold uppercase tracking-widest opacity-80">{t("Mon établissement")}</p><h2 className="text-2xl font-extrabold">{menu.name}</h2><p className="mt-1 text-sm">{menu.published?t("En ligne"):t("Brouillon · invisible aux clients")}</p></div>
       <div className="flex items-center gap-6"><div><p className="text-2xl font-extrabold">{menu.menuCategories.length}</p><p className="text-xs">{t("Catégories")}</p></div><div><p className="text-2xl font-extrabold">{menu.products.length}</p><p className="text-xs">{t("Produits")}</p></div></div>
     </section>
+    {!approved&&<p className="rounded-xl border bg-amber-50 p-3 text-sm">{t("Votre demande restaurant est en cours de validation. Vous pouvez préparer votre menu en brouillon.")}</p>}
     <nav className="flex flex-wrap gap-2" aria-label={t("Gestion du restaurant")}>
-      {([{id:"import",label:t("Importer avec IA"),icon:Camera},{id:"menu",label:t("Menu"),icon:Utensils},{id:"options",label:t("Sauces & suppléments"),icon:Layers},{id:"settings",label:t("Établissement"),icon:Settings}] as const).map(({id,label,icon:Icon})=><Button key={id} type="button" aria-pressed={tab===id} variant={tab===id?"default":"outline"} onClick={()=>{setTab(id);setEditor(undefined);}}><Icon size={17}/>{label}</Button>)}
+      {([{id:"import",label:t("Importer avec IA"),icon:Camera},{id:"menu",label:t("Menu"),icon:Utensils},{id:"options",label:t("Sauces & suppléments"),icon:Layers},{id:"branding",label:t("Présentation du restaurant"),icon:Camera},{id:"settings",label:t("Établissement"),icon:Settings}] as const).map(({id,label,icon:Icon})=><Button key={id} type="button" aria-pressed={tab===id} variant={tab===id?"default":"outline"} onClick={()=>{setTab(id);setEditor(undefined);}}><Icon size={17}/>{label}</Button>)}
       {menu.published&&<Button asChild variant="outline"><Link href={"/commerces/"+menu.slug}>{t("Voir le menu public")}</Link></Button>}
     </nav>
     {error&&<p className="rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{t(error)}</p>}
@@ -198,6 +202,7 @@ export function MenuEditor({ initial, businessName, maps }: { initial: MerchantM
     {tab==="options"&&<section className={panel}><div className="flex flex-wrap items-center justify-between gap-2"><h2 className={heading}>{t("Modèles réutilisables")}</h2><Button type="button" onClick={()=>{setTemplate(undefined);setEditingTemplate(true);}}><Plus/>{" "}{t("Nouveau modèle")}</Button></div><p className="mt-2 text-sm text-muted-foreground">{t("Créez les sauces, ingrédients et suppléments une fois, puis copiez-les dans un produit ou toute une catégorie. Vous pouvez ensuite personnaliser chaque article.")}</p>
       <div className="my-4 grid gap-2">{menu.optionTemplates.map(template=><div key={template.id} className="rounded-xl border p-3 flex flex-wrap justify-between items-center gap-2"><div><p className="font-bold">{template.name}</p><p className="text-xs text-muted-foreground">{template.ingredients.length}{" "}{t("ingrédients ·")}{" "}{template.supplements.length}{" "}{t("suppléments")}</p></div><Button type="button" size="sm" variant="outline" onClick={()=>{setTemplate(template);setEditingTemplate(true);}}>{t("Modifier")}</Button></div>)}</div>
       {editingTemplate&&<TemplateEditor key={template?.id??"new"} template={template} send={send} close={()=>setEditingTemplate(false)} busy={busy}/>}</section>}
-    {tab==="settings"&&<RestaurantSettings menu={menu} maps={maps} send={send} busy={busy}/>}
+    {tab==="branding"&&<BrandingEditor initial={menu} businessName={businessName} busy={busy} send={send} onboarding={false} onComplete={()=>setTab("import")}/>}
+    {tab==="settings"&&<RestaurantSettings menu={menu} maps={maps} send={send} busy={busy} approved={approved}/>}
   </div>;
 }

@@ -34,6 +34,7 @@ export async function seedPreviewMerchant(database:ReturnType<typeof db>) {
   // Preserve restaurant edits across deploys. Seed only a new merchant store.
   if(await merchantMenu(user.id))return;
   await changeMenu(user.id,{action:"createStore",name:"Restaurant démo JIBGO"});
+  await database.store.update({where:{ownerId:user.id},data:{brandingRequired:false}});
   await changeMenu(user.id,{action:"saveTemplate",name:"Sauces et extras sandwichs",ingredients:["Mayonnaise","Salade méchouia","Olives"],harissaDefault:50,
     supplements:[{slug:"fromage",name:"Fromage",storePriceMillimes:1500},{slug:"oeuf",name:"Œuf",storePriceMillimes:1000}]});
   await changeMenu(user.id,{action:"importProducts",products:[
